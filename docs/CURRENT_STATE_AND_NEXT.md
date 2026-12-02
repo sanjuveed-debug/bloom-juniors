@@ -40,9 +40,16 @@ reward checks and the shared game-feel regression (27/27) pass. Tests use
 synthetic local profiles, controlled speech and blocked external/cloud calls.
 Production build and public account-config preflight pass.
 
-Release verification pending. This improves the counting interaction and its
-animation; real-child preference, physical-device feel and actual activation,
-completion/return gains remain unverified. Goal stays active.
+Published source `9ae0d22` on the existing feature branch to
+https://4b5207eb.bloom-juniors.pages.dev / https://bloomjuniors.com/.
+Live main/global styles, three-age/shared-library/parent/founder/story-stage JS
+and relevant CSS exactly match the tested build. Public account configuration,
+guest entry, main/service-worker assets, test-fixture exclusion and public mobile
+story ending/account/free links/reload/replay pass. Positive signed-in production
+counting was not exercised; no family record, account creation or campaign was
+used. This improves the counting interaction and its animation; real-child
+preference, physical-device feel and actual activation/completion/return gains
+remain unverified. Goal stays active.
 
 ## First-session measurement follows the current homes - 2026-12-03
 
