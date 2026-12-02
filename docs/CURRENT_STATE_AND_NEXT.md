@@ -24,7 +24,13 @@ narration/manual continuation, saved-scene resume, centred toast, touch target,
 keyboard dismissal and overflow at 320/360/390/1366px, including normal and reduced
 motion. Mobile visual review and the existing story ending/handoff check pass.
 Voice/analytics were intentionally blocked; this does not establish audio delivery
-or improved real-child completion. Production build/release verification pending.
+or improved real-child completion. The production build passes. Published source
+`70e2544` on the existing feature branch to
+https://f5cc9337.bloom-juniors.pages.dev / https://bloomjuniors.com/.
+Live entry/account/guest assets and service worker match the tested build; review
+fixtures remain excluded. The public story ending/handoff/replay check passes.
+The new mobile verifier also passes against production across all five viewport/
+motion scenarios, with voice/analytics blocked and isolated guest storage.
 
 Next: observe scheduled health without extra messages and gather fresh child
 activation/completion/return evidence. These visible friction fixes are progress,
