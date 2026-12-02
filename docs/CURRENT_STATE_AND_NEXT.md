@@ -21,7 +21,14 @@ accessible from home; this correction concerns the older story library.
 Pages viewed and completion are participation evidence, not proof of reading,
 understanding or retention. Fresh family outcomes and positive authenticated
 founder production reporting remain unverified. No real email or campaign was
-sent during verification. Release publication and live checks follow below.
+sent during verification. Published source `72ddb3f` on the existing feature
+branch to https://4eddddac.bloom-juniors.pages.dev / https://bloomjuniors.com/.
+Live entry/account/guest assets and service worker match the tested build;
+fixtures remain excluded. Public mobile story ending, account/free-activity
+links, reload and replay pass. Local mobile story checks cover 320/360/390/1366px
+and narration failure/resume; report sign-in/restoration/retry checks pass with
+mocked email delivery. Real family behaviour and physical-device audio were
+not exercised by these checks. Goal remains active.
 
 ## Complete paged founder source reads - 2026-12-02
 
