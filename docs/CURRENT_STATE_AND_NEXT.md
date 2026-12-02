@@ -27,8 +27,14 @@ child names are escaped in HTML and stripped of subject line breaks.
 learning edit, failed-write retry, provider receipt requirement, bounded batches,
 name injection and prior auth/confirmation checks. The synthetic founder browser
 check also verifies the provider-accepted/recording-failed warning without calling
-the campaign endpoint. No real mail or family progress was read/changed. Build
-and deployment checks are pending.
+the campaign endpoint. No real mail or family progress was read/changed. The
+production build and zero-row version-filter/public-config checks pass. Published
+source `fe139bd` on the existing feature branch to
+https://4508af94.bloom-juniors.pages.dev / https://bloomjuniors.com/.
+Live entry/account/founder/guest bundles and service worker match; fixtures remain
+excluded. Public story ending/links/replay pass. Anonymous campaign POST is
+rejected before sending. Authenticated safety paths are tested with synthetic
+records and a mocked provider, not a live-family campaign.
 
 Next: complete/paginate founder source reads without expanding an unsafe campaign
 path, and obtain fresh authorized usage evidence when browser access is available.
