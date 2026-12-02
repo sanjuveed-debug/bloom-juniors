@@ -1,5 +1,25 @@
 # Bloom Juniors: Current State and Next
 
+## Coding-maze route cancellation and visibility - 2026-12-02
+
+Puzzle Quest's asynchronous runner used an uncancelled timeout, checked its
+boolean only before waiting and had no unmount cleanup. A queued move could
+continue after leaving, including late narration or a last-move reward. Runs
+now have an identity checked after each wait, reject duplicate Go immediately,
+and cancel on Back, reset, level/start changes and unmount. The existing shared
+visibility timers pause the remaining move delay while hidden and resume it
+when visible. Direction and Back buttons now have explicit accessible names.
+Maze geometry, content, ordinary completion rewards and retry flow are retained.
+
+692 unit tests pass. Five new tests execute the actual component's hooks and
+handlers: normal/duplicate Go, Back and unmount racing with an already-dequeued
+last move, a stale runner versus a fresh run, and collision/incomplete retries.
+The synthetic mobile browser journey through the real home/library/router
+confirms exit cannot award later and a hidden route pauses, resumes and rewards
+once. Speech and cloud access are mocked; this is not physical-device or child
+engagement evidence. Production build passes. Release/live checks follow below.
+Goal remains active; no retention improvement has been established.
+
 ## Movement timers are participation, not correct answers - 2026-12-02
 
 The follow-on reward audit found Fun Exercise storing each timer sequence as a

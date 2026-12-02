@@ -5,6 +5,7 @@ import { useSpeech } from '../hooks/useSpeech'
 import { useModuleStart } from '../hooks/useModuleStart'
 import { THEMES } from '../themes'
 import { bonusLevel } from '../utils/puzzleLevels.js'
+import { useVisibilityTimers } from '../hooks/useVisibilityTimers'
 
 const GRID_SIZE = 5
 const AVATARS = {
@@ -56,7 +57,7 @@ const DIRS = [
 
 export default function DirectionalPuzzle({ avatar, progress, onAddStars, onBack, profileName }) {
   const theme = THEMES[avatar] || THEMES.rumi
-  const { speak } = useSpeech()
+  const { speak, stopSpeaking } = useSpeech()
   const startSignal = useModuleStart('logic')
   const [levelIndex, setLevelIndex] = useState(() =>
     Math.max(0, Math.min(progress?.logic?.maxLevel || 0, MAX_LEVEL_INDEX))
@@ -70,7 +71,8 @@ export default function DirectionalPuzzle({ avatar, progress, onAddStars, onBack
   const [trail, setTrail] = useState([])
   const [status, setStatus] = useState('idle') // idle | success | fail
   const [score, setScore] = useState(0)
-  const runRef = useRef(false)
+  const runRef = useRef(null)
+  const { track, clearAll } = useVisibilityTimers()
 
   const level = levelAt(Math.max(0, Math.min(levelIndex, MAX_LEVEL_INDEX)))
   const gridSize = level.grid
@@ -81,13 +83,17 @@ export default function DirectionalPuzzle({ avatar, progress, onAddStars, onBack
   const isGoal = (x, y) => x === level.goal[0] && y === level.goal[1]
 
   useEffect(() => {
+    runRef.current = null
+    clearAll()
+    setRunning(false)
     setPos([...level.start])
     setSequence([])
     setTrail([])
     setStatus('idle')
     if (startSignal) speak(`Level ${level.id}: ${level.name}. Help get to the goal. Add your moves, then press Go`, { mood: 'instruct' })
+    return () => { runRef.current = null; clearAll() }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [levelIndex, startSignal])
+  }, [levelIndex, startSignal, clearAll])
 
   const addMove = useCallback((dir) => {
     if (running) return
@@ -100,9 +106,10 @@ export default function DirectionalPuzzle({ avatar, progress, onAddStars, onBack
   }, [])
 
   const runSequence = useCallback(async () => {
-    if (running || sequence.length === 0) return
+    if (runRef.current || running || sequence.length === 0) return
+    const run = {}
+    runRef.current = run
     setRunning(true)
-    runRef.current = true
     setStatus('idle')
     setTrail([])
 
@@ -111,8 +118,8 @@ export default function DirectionalPuzzle({ avatar, progress, onAddStars, onBack
     speak('Running', { mood: 'celebrate' })
 
     for (let i = 0; i < sequence.length; i++) {
-      if (!runRef.current) break
-      await new Promise(r => setTimeout(r, 500))
+      await new Promise(resolve => track(resolve, 500))
+      if (runRef.current !== run) return
       const [dx, dy] = sequence[i].dir
       const nx = cx + dx, ny = cy + dy
 
@@ -120,7 +127,7 @@ export default function DirectionalPuzzle({ avatar, progress, onAddStars, onBack
         speak('Oh no. Hit a wall. Try a different path', { mood: 'instruct' })
         setStatus('fail')
         setRunning(false)
-        runRef.current = false
+        runRef.current = null
         return
       }
       cx = nx; cy = ny
@@ -134,7 +141,7 @@ export default function DirectionalPuzzle({ avatar, progress, onAddStars, onBack
         setScore(newScore)
         confetti({ particleCount: 120, spread: 120, origin: { x: 0.5, y: 0.5 } })
         setRunning(false)
-        runRef.current = false
+        runRef.current = null
         onAddStars('logic', 2, {
           total: 1,
           correct: 1,
@@ -151,12 +158,13 @@ export default function DirectionalPuzzle({ avatar, progress, onAddStars, onBack
       setStatus('fail')
     }
     setRunning(false)
-    runRef.current = false
+    runRef.current = null
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [running, sequence, level, gridSize, speak, onAddStars, score])
+  }, [running, sequence, level, gridSize, speak, onAddStars, score, track])
 
   const reset = () => {
-    runRef.current = false
+    runRef.current = null
+    clearAll()
     setRunning(false)
     setPos([...level.start])
     setSequence([])
@@ -169,12 +177,19 @@ export default function DirectionalPuzzle({ avatar, progress, onAddStars, onBack
     else { speak(`${profileName || 'You'} completed all levels. You are a coding superstar`, { mood: 'celebrate' }); onBack() }
   }
 
+  const leave = () => {
+    runRef.current = null
+    clearAll()
+    stopSpeaking()
+    onBack()
+  }
+
   const cellSize = Math.floor(280 / gridSize)
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: `linear-gradient(160deg, ${theme.bg}, ${theme.card})` }}>
       <div className="flex items-center justify-between px-4 pt-safe pb-2">
-        <motion.button whileTap={{ scale: 0.9 }} onClick={onBack}
+        <motion.button aria-label="Back to adventure" whileTap={{ scale: 0.9 }} onClick={leave}
           className="w-10 h-10 rounded-full flex items-center justify-center shadow"
           style={{ background: theme.card, color: theme.text }}>←</motion.button>
         <div className="text-center">
@@ -248,6 +263,7 @@ export default function DirectionalPuzzle({ avatar, progress, onAddStars, onBack
           {DIRS.map(d => (
             <motion.button
               key={d.name}
+              aria-label={d.name}
               whileTap={{ scale: 0.85 }}
               onClick={() => addMove(d)}
               disabled={running}
