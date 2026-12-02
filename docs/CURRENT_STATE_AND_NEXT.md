@@ -36,8 +36,14 @@ direct Explore/classroom/premium/family settings checks and the shared game-feel
 regression (27/27) pass. Production build/public config preflight pass. Synthetic
 local profiles, controlled voice and blocked external/cloud APIs are used.
 
-Release verification pending. Physical-device audio/touch feel and actual family
-activation, completion and return use remain unverified. Goal stays active.
+Published source `45a31fb` on the existing feature branch to
+https://dbe0e866.bloom-juniors.pages.dev / https://bloomjuniors.com/.
+Live three-age/shared-library/parent JS and relevant CSS exactly match the tested
+build. Public account configuration, guest entry/main/service-worker assets,
+fixture exclusion and public mobile story ending/account/free links/reload/replay
+pass. Positive signed-in production play was not exercised; no family record,
+account creation or campaign was used. Physical-device audio/touch feel and
+actual family activation, completion and return use remain unverified. Goal stays active.
 
 ## Direct picture-card Explore for Tiny Stars and Super Kids - 2026-12-03
 
