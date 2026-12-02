@@ -26,6 +26,7 @@ function fixture() {
     blendScore: 5, blendRound: 5, BLEND_ROUNDS: 6, questionSignaturesRef: { current: new Set() }, timersRef: { current: new Set() },
     avatarTheme: { correct: ['Well done'], wrong: ['Listen again'] }, profileName: 'Synthetic child',
     speak() {}, reactYaagvi() {}, confetti() {}, defer() {}, nextRound() {},
+    timers: {}, activeRef: { current: true },
     buildSoundPopCompletion, buildCorrectWithContextSSML() {}, buildRetrySSML() {}, buildBlendSSML() {},
     getSoundSpeechCue: () => ({ prompt: 'm sound' }),
     speakThenAdvance: (_speak, _text, _options, advance) => pending.push(advance),

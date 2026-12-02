@@ -1,5 +1,34 @@
 # Bloom Juniors: Current State and Next
 
+## Phonics background/resume and feedback ownership - 2026-12-02
+
+The new real-router browser check reproduced Sound Pop advancing from round one
+while document.hidden was true. Its raw feedback and blend/defer timers now use
+the existing visibility scheduler, which preserves remaining visible delay.
+The shared narration helper accepts this scheduler plus an owner-active guard;
+the existing array/Set timer-bucket path is retained for other callers. Even an
+onEnd callback after the minimum elapsed passes through the paused scheduler.
+An explicit Back action cancels queued work before navigating, and layout cleanup
+invalidates the owner before passive speech cleanup on unmount. Scheduled
+callbacks and late voice endings cannot act after that invalidation.
+
+No new timer implementation or dependency was introduced. Existing minimum and
+safety delays remain; interrupted/missing narration uses the remaining visible
+fallback delay after return rather than auto-advancing while hidden. This does
+not promise uninterrupted physical-device audio. Other legacy callers have not
+been migrated to visibility scheduling by this change.
+
+708 unit tests pass, including five new helper tests for legacy compatibility,
+paused minimum/fallback timing, voice completion while hidden after the minimum,
+late completion after exit and once-only advancement. The new synthetic mobile
+router check fails on the old code and passes after the fix for Sound Pop and
+Sound Buttons background/resume plus exit without rewards. Controlled speech
+callbacks and synthetic visibility are used, with cloud/APIs blocked. The full
+retry/report regression and production build pass, as does the production public
+account configuration check. Release/live verification follows. Real-device
+visibility/audio and child learning/retention gains remain unverified. Goal stays
+active.
+
 ## Phonics retries stay playable and keep honest evidence - 2026-12-02
 
 Sound Pop's Quick Tip close/backdrop path hid the tip after two mistakes but left

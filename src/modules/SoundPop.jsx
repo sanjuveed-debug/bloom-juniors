@@ -1,5 +1,5 @@
 import { selectSoundDistractors } from '../utils/soundDistractors.js'
-import { useState, useCallback, useEffect, useRef } from 'react'
+import { useState, useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import confetti from '../lib/celebrate.js'
 import { useSpeech } from '../hooks/useSpeech'
@@ -12,6 +12,7 @@ import { useLearningCompanion } from '../components/LearningCompanionContext'
 import InteractiveYaagvi, { useYaagviReactions } from '../components/InteractiveYaagvi'
 import AdventureCompleteBanner from '../components/AdventureCompleteBanner'
 import { questionSignature } from '../utils/adaptiveLearning'
+import { useVisibilityTimers } from '../hooks/useVisibilityTimers'
 
 // ── RWI-aligned phonics sound bank ────────────────────────────────────────────
 // Set 0 Letter Sounds   : m  a  s  d  t  i  n  p  g  o  c  k  u  b  f  e  l  h  r  j  v  y  w  z  x
@@ -989,7 +990,7 @@ export default function SoundPop({ avatar, progress, onAddStars, onBack, profile
   const guidedStarted = useRef(false)
   const theme       = THEMES[avatar] || THEMES.rumi
   const avatarTheme = companion === 'bumi' ? BUMI_THEME : AVATAR_THEMES[avatar] || AVATAR_THEMES.rumi
-  const { speak }   = useSpeech()
+  const { speak, stopSpeaking } = useSpeech()
   const reducedMotion = useReducedMotion()
   const usedMapRef  = useRef({})
 
@@ -1019,25 +1020,30 @@ export default function SoundPop({ avatar, progress, onAddStars, onBack, profile
   const supportedAnswersRef = useRef(0)
   const choiceLockedRef = useRef(false)
   const totalRounds = guidedMission ? 5 : 10
-  const timersRef = useRef(new Set())
+  const timers = useVisibilityTimers()
+  const { track, clearAll } = timers
+  const activeRef = useRef(true)
   const questionSignaturesRef = useRef(new Set())
   const { reaction: yaagviReaction, react: reactYaagvi } = useYaagviReactions({
     activityKey: `${mode || 'menu'}-${round}-${question?.targetKey || ''}-${selected || ''}`,
     active: mode === 'pop' && Boolean(question) && selected === null,
   })
 
-  useEffect(() => () => {
-    timersRef.current.forEach(clearTimeout)
-    timersRef.current.clear()
-  }, [])
+  useLayoutEffect(() => {
+    activeRef.current = true
+    return () => { activeRef.current = false; clearAll() }
+  }, [clearAll])
+
+  const leave = () => {
+    activeRef.current = false
+    clearAll()
+    stopSpeaking()
+    onBack()
+  }
 
   const defer = useCallback((fn, ms) => {
-    const id = window.setTimeout(() => {
-      timersRef.current.delete(id)
-      fn()
-    }, ms)
-    timersRef.current.add(id)
-  }, [])
+    track(() => { if (activeRef.current) fn() }, ms)
+  }, [track])
 
   const pickNextSound = useCallback(() => {
     if (soundQueueRef.current.length === 0) {
@@ -1195,7 +1201,7 @@ export default function SoundPop({ avatar, progress, onAddStars, onBack, profile
             speak('Tap each sound button in order', { mood: 'instruct', voice: 'gb' })
           }, 450)
         }
-      }, timersRef, { minMs: blendWord.word === 'map' ? 2800 : 1800, maxMs: 6000 })
+      }, null, { minMs: blendWord.word === 'map' ? 2800 : 1800, maxMs: 6000, scheduler: timers, isActive: () => activeRef.current })
     } else {
       if (!roundHadWrongRef.current) setWrongSounds(prev => [...prev, `blend:${blendWord.word}`])
       roundHadWrongRef.current = true
@@ -1203,7 +1209,7 @@ export default function SoundPop({ avatar, progress, onAddStars, onBack, profile
       speakThenAdvance(speak, 'Not quite. Listen again!', { mood: 'phonics', voice: 'gb', ssmlInner: `Not quite.<break time="300ms"/>${buildBlendSSML(blendWord.sounds, blendWord.word)}` }, () => {
         setBlendPicked(null)
         choiceLockedRef.current = false
-      }, timersRef, { minMs: 1000, maxMs: 6000 })
+      }, null, { minMs: 1000, maxMs: 6000, scheduler: timers, isActive: () => activeRef.current })
     }
   }
 
@@ -1259,7 +1265,7 @@ export default function SoundPop({ avatar, progress, onAddStars, onBack, profile
             setRound(r => r + 1)
             nextRound()
           }
-        }, timersRef, { minMs: 1400, maxMs: 6000 })
+        }, null, { minMs: 1400, maxMs: 6000, scheduler: timers, isActive: () => activeRef.current })
     } else {
       const newWrong = consecutiveWrong + 1
       setStreak(0)
@@ -1281,7 +1287,7 @@ export default function SoundPop({ avatar, progress, onAddStars, onBack, profile
             setFeedback(null)
             choiceLockedRef.current = false
           }
-        }, timersRef, { minMs: 1600, maxMs: 6000 })
+        }, null, { minMs: 1600, maxMs: 6000, scheduler: timers, isActive: () => activeRef.current })
     }
   }, [selected, question, streak, score, correctAnswers, consecutiveWrong, round, totalRounds, wrongSounds,
       speak, nextRound, onAddStars, avatarTheme, profileName, reactYaagvi])
@@ -1332,7 +1338,7 @@ export default function SoundPop({ avatar, progress, onAddStars, onBack, profile
           <AdventureCompleteBanner icon="🎤" />
           <motion.button
             whileTap={{ scale: 0.9 }}
-            onClick={onBack}
+            onClick={leave}
             className="bubble-btn px-8 py-4 text-xl"
             style={{ background: `linear-gradient(135deg, ${theme.primary}, ${theme.accent})` }}
           >
@@ -1348,7 +1354,7 @@ export default function SoundPop({ avatar, progress, onAddStars, onBack, profile
     return (
       <div className="min-h-screen flex flex-col" style={{ background: `linear-gradient(160deg, ${theme.bg}, ${theme.card})` }}>
         <div className="flex items-center px-4 pt-safe pb-2">
-          <motion.button whileTap={{ scale: 0.9 }} onClick={onBack}
+          <motion.button aria-label="Back to adventure" whileTap={{ scale: 0.9 }} onClick={leave}
             className="w-10 h-10 rounded-full flex items-center justify-center shadow"
             style={{ background: theme.card, color: theme.text }}>
             ←
@@ -1405,7 +1411,7 @@ export default function SoundPop({ avatar, progress, onAddStars, onBack, profile
       <div className="min-h-screen flex flex-col" style={{ background: `linear-gradient(160deg, ${theme.bg}, ${theme.card})` }}>
         {/* Header */}
         <div className="flex items-center justify-between px-4 pt-safe pb-2">
-          <motion.button whileTap={{ scale: 0.9 }} onClick={onBack}
+          <motion.button aria-label="Back to adventure" whileTap={{ scale: 0.9 }} onClick={leave}
             className="w-10 h-10 rounded-full flex items-center justify-center shadow"
             style={{ background: theme.card, color: theme.text }}>
             ←
@@ -1563,7 +1569,7 @@ export default function SoundPop({ avatar, progress, onAddStars, onBack, profile
     <div className="min-h-screen flex flex-col" style={{ background: `linear-gradient(160deg, ${theme.bg}, ${theme.card})` }}>
       {/* Header */}
       <div className="flex items-center justify-between px-4 pt-safe pb-2">
-        <motion.button whileTap={{ scale: 0.9 }} onClick={onBack}
+        <motion.button aria-label="Back to adventure" whileTap={{ scale: 0.9 }} onClick={leave}
           className="w-10 h-10 rounded-full flex items-center justify-center shadow"
           style={{ background: theme.card, color: theme.text }}>
           ←
