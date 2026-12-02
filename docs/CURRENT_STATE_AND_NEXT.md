@@ -24,7 +24,13 @@ story's real ending, handoff/replay, explicit Keep, first-report preservation,
 no invented scores/books, PIN recap and import storage-failure/retry. The public
 handoff has a separate fixture-free verifier for live checks. Voice is mocked or
 blocked in these checks; no parent accounts, emails or family records were
-created. Publication/live verification follows.
+created. Published source `cddb4ab` to the existing feature branch and
+https://c9d8929c.bloom-juniors.pages.dev / https://bloomjuniors.com/. The live
+public mobile ending/account/free-activity links, reload and replay passed.
+After propagation, entry/account bundle, guest assets and service worker match
+the tested build; review fixtures are absent. Existing public cloud settings and
+zero-row database check passed. Release hash assertions now identify the asset
+when an edge has not yet propagated, rather than reporting only two hashes.
 
 Still unproven: physical-device audio, new-family activation and return uptake.
 Next inspect whether first-mission return setup should recognize standalone story
