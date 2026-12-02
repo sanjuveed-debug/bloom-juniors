@@ -1,5 +1,52 @@
 # Bloom Juniors: Current State and Next
 
+## Account isolation follow-up - 2026-12-02
+
+Ongoing audit reproduced a shared-cache defect: signing into a different account
+whose cloud child list was empty could show the previous family's cached list.
+The parent cache could also be paired with another account during a failed or
+late restore. The fixes below are in verification, not yet published.
+
+- Child-list/active-child caches now use the authenticated account ID. Initial
+  SDK session, sign-in/sign-out, same-account refocus and verified local offline
+  unlock are handled separately. Prior accounts' caches and profile progress
+  are retained. Unowned legacy device lists are retained but never silently
+  attached/uploaded to a new account; existing cloud child lists rebuild the
+  appropriate account cache on first online load.
+- Cached parent details gain an owner ID after verified cloud restore, login or
+  registration. Legacy parent email may bind only to a matching authenticated
+  identity. Failed cloud reads cannot reuse another owner's parent details.
+  A verified parent PIN can still open its own bound offline child cache.
+- Late parent lookup results/errors and the old restore watchdog cannot undo
+  a newer sign-in. Expected-owner checks on profile saves stop in-flight setup
+  from transferring into a different account. Creation reservations are tied to
+  both owner and profile; an old completion cannot activate a child or unlock
+  a newer account's creation. Teacher setup explicitly restores its own session
+  after persistence rather than depending on an earlier auth event.
+- App entry recognizes the scoped cache keys and tolerates unavailable browser
+  storage. Teacher UAT cache inspection follows the new keys and filters to its
+  own synthetic pupil. No database migration or server authorization relaxation.
+- Newly created, unconfirmed child profiles carry a local pending-save marker.
+  They survive an older cloud snapshot and retry only for their original owner;
+  successful saves clear the marker. Confirmed children missing from an
+  authoritative cloud list are not recreated from stale caches. A failed retry
+  keeps pending metadata instead of claiming success. This marker is not sent
+  as a database column. Learning progress is not automatically deleted.
+- Actual-hook browser checks pass: `verify-profile-cache.mjs`,
+  `verify-parent-cache.mjs`, `verify-progress-restore.mjs`. All use synthetic
+  accounts and mocked cloud boundaries; no real sign-in/signup or family record
+  was used. Site-design/all age home checks also passed. 616 unit tests passed;
+  the production-configured build and deployment are recorded after final checks.
+
+Prior reliability batch is live at https://678a512e.bloom-juniors.pages.dev;
+source `f281971` pushed. Live account chunk matched the production-configured
+build, public routes/backgrounds passed, actual story audio returned HTTP 200
+and advanced to scene two. This supersedes its pending status below.
+
+Next: check profile creation failures and unfinished setup recovery, and review
+return/activation aggregates if real production access becomes available. Keep
+the goal active; no claim that all app defects or product-market fit are solved.
+
 ## Ongoing success goal: reliability and measurement pass - 2026-12-02
 
 Founder explicitly asked to keep working and fix the app toward success. An

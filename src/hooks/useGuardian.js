@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   loadGuardian, normalizeGuardianData, saveGuardian,
-  loadSession, createSession, clearSession, clearGuardian, verifyGuardianLogin,
+  loadSession, createSession, clearSession, clearGuardian, verifyGuardianLogin, guardianOwnsSession,
 } from '../utils/guardian'
 import { isSupabaseConfigured, supabase } from '../lib/supabase.js'
 import {
@@ -23,6 +23,7 @@ export function useGuardian() {
   const [session, setSession] = useState(loadSession)
   const [initializing, setInitializing] = useState(isSupabaseConfigured)
   const [authError, setAuthError] = useState('')
+  const cloudIdentityRef = useRef(null)
 
   const isLoggedIn = Boolean(guardian && session)
 
@@ -31,6 +32,7 @@ export function useGuardian() {
 
     let active = true
     let restoreTimedOut = false
+    let authGeneration = 0
     // Auth refresh may wait on a stalled network or browser auth lock. Never
     // hold the whole app behind it; keep existing local data available.
     const restoreTimer = setTimeout(() => {
@@ -41,9 +43,11 @@ export function useGuardian() {
     }, 8000)
 
     async function hydrate() {
+      const generation = authGeneration
       try {
         const { data } = await supabase.auth.getSession()
-        if (!active || restoreTimedOut) return
+        if (!active || restoreTimedOut || generation !== authGeneration) return
+        cloudIdentityRef.current = data.session?.user || null
 
         if (!data.session) {
           setSession(null)
@@ -57,23 +61,36 @@ export function useGuardian() {
           )
           cloudGuardian = await Promise.race([loadCloudGuardian(), timeout])
         } catch (error) {
-          if (error.message !== 'timeout') {
+          if (active && generation === authGeneration && !restoreTimedOut && error.message !== 'timeout') {
             setAuthError('Cloud sync is unavailable. Local login can still work on this device.')
           }
         }
-        if (!active || restoreTimedOut) return
+        if (!active || restoreTimedOut || generation !== authGeneration) return
 
         if (cloudGuardian) {
+          cloudGuardian = { ...cloudGuardian, ownerId: data.session.user?.id || null }
           saveGuardian(cloudGuardian)
           setGuardian(cloudGuardian)
+        } else {
+          const cached = loadGuardian()
+          if (!guardianOwnsSession(cached, data.session)) {
+            setGuardian(null)
+            setSession(null)
+            setAuthError('Parent details could not be restored for this account. Please sign in again. Older device data is retained.')
+            return
+          }
+          if (!cached.ownerId && data.session.user?.id) {
+            const bound = { ...cached, ownerId: data.session.user.id }
+            saveGuardian(bound)
+            setGuardian(bound)
+          }
         }
-        // Always restore session when Supabase session is valid, even if cloud fetch failed.
-        // Prevents unnecessary re-login prompts when network is slow.
+        // A slow cloud read may reuse only this account's cached parent details.
         const s = { loggedInAt: Date.now(), expiresAt: data.session.expires_at * 1000 }
         try { localStorage.setItem('eduapp_session_v1', JSON.stringify(s)) } catch {}
         setSession(s)
       } catch {
-        if (active && !restoreTimedOut) {
+        if (active && !restoreTimedOut && generation === authGeneration) {
           setAuthError('Login restore failed. Please sign in again.')
           setSession(null)
         }
@@ -86,10 +103,23 @@ export function useGuardian() {
     hydrate()
 
     const { data: listener } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      if (!active) return
+      const changedOwner = cloudIdentityRef.current?.id !== nextSession?.user?.id
+      if (event === 'SIGNED_OUT' || (changedOwner && (event !== 'INITIAL_SESSION' || cloudIdentityRef.current))) {
+        authGeneration++
+        clearTimeout(restoreTimer)
+        setInitializing(false)
+      }
+      cloudIdentityRef.current = nextSession?.user || null
       if (!nextSession) {
         setSession(null)
         setGuardian(loadGuardian())
-      } else if (event === 'TOKEN_REFRESHED' || event === 'SIGNED_IN') {
+      } else if (['INITIAL_SESSION', 'TOKEN_REFRESHED', 'SIGNED_IN'].includes(event)) {
+        if (!guardianOwnsSession(loadGuardian(), nextSession)) {
+          setSession(null)
+          setGuardian(null)
+          return
+        }
         const s = { loggedInAt: Date.now(), expiresAt: nextSession.expires_at * 1000 }
         try { localStorage.setItem('eduapp_session_v1', JSON.stringify(s)) } catch {}
         setSession(s)
@@ -152,6 +182,7 @@ export function useGuardian() {
         loggedInAt: Date.now(),
         expiresAt: authData.session.expires_at * 1000,
       }
+      next.ownerId = authData.user.id
       try { localStorage.setItem('eduapp_session_v1', JSON.stringify(registeredSession)) } catch {}
     } else {
       registeredSession = createSession()
@@ -206,7 +237,7 @@ export function useGuardian() {
     let teacherRole = data.inviteToken ? 'teacher' : data.schoolName ? 'admin' : 'teacher'
 
     // 2. Create school if this is the founding teacher
-    if ((data.schoolName || data.inviteToken) && !jwt) {
+    if (!jwt || !session?.user?.id) {
       const message = 'Teacher setup needs an active login session. Please confirm email-login settings and try again.'
       setAuthError(message)
       throw new Error(message)
@@ -269,6 +300,7 @@ export function useGuardian() {
 
     const next = normalizeGuardianData({
       ...baseTeacher,
+      ownerId: session?.user?.id,
       classId: cloudClass?.id || null,
       className: cloudClass?.name || baseTeacher.className,
       classCode: cloudClass?.classCode || '',
@@ -299,6 +331,9 @@ export function useGuardian() {
 
     saveGuardian(next)
     setGuardian(next)
+    const teacherSession = { loggedInAt: Date.now(), expiresAt: session.expires_at * 1000 }
+    try { localStorage.setItem('eduapp_session_v1', JSON.stringify(teacherSession)) } catch {}
+    setSession(teacherSession)
     trackEvent('sign_up', {
       method: 'teacher',
       teacher_role: teacherRole,
@@ -313,6 +348,9 @@ export function useGuardian() {
     const requestedEmail = email?.trim() || localGuardian?.email || ''
 
     if (localGuardian && !accountPassword) {
+      if (cloudIdentityRef.current && !guardianOwnsSession(localGuardian, { user: cloudIdentityRef.current })) {
+        return 'A different account is signed in. Use email and password to switch accounts safely.'
+      }
       if (verifyGuardianLogin(localGuardian, requestedEmail, pin)) {
         const s = createSession()
         setGuardian(localGuardian)
@@ -408,6 +446,7 @@ export function useGuardian() {
         return false
       }
 
+      cloudGuardian = { ...cloudGuardian, ownerId: data.user?.id || null }
       saveGuardian(cloudGuardian)
       setGuardian(cloudGuardian)
       setSession({ loggedInAt: Date.now(), expiresAt: data.session.expires_at * 1000 })

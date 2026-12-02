@@ -1286,7 +1286,7 @@ export default function App() {
     updateGuardian,
     verifyParentPin,
   } = useGuardian()
-  const { profiles, activeId, activeProfile, createProfile, createProfileAndWait, createProfilesBulk, switchProfile, deleteProfile, updateProfile, resetProfiles } = useProfiles()
+  const { profiles, activeId, activeProfile, createProfile, createProfileAndWait, createProfilesBulk, switchProfile, deleteProfile, updateProfile, resetProfiles } = useProfiles(isLoggedIn ? guardian?.ownerId : null)
   const [ageGroup, setAgeGroup] = useState(null)
   const [showProfiles, setShowProfiles] = useState(false)
   const [classroomAddMode, setClassroomAddMode] = useState(false)
@@ -1298,14 +1298,15 @@ export default function App() {
       window.location.pathname === '/teacher-invite' ||
       window.location.pathname === '/class' ||
       window.location.pathname === '/founder'
-    const hasAccount = Object.keys(localStorage).some(k =>
+    let hasAccount = false
+    try { hasAccount = Object.keys(localStorage).some(k =>
       k.startsWith('yaagvi_') ||
       k === 'eduapp_guardian_v1' ||
       k === 'eduapp_session_v1' ||
-      k === 'eduapp_profiles_v1' ||
-      k === 'eduapp_active_profile' ||
+      k.startsWith('eduapp_profiles_v1') ||
+      k.startsWith('eduapp_active_profile') ||
       k.startsWith('eduapp_progress_')
-    )
+    ) } catch {}
     return !forceApp && !hasAccount
   })
 

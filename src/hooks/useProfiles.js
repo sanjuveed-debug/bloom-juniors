@@ -15,10 +15,14 @@ export const PROFILE_COLORS = [
   { bg: 'linear-gradient(135deg, #22C55E, #6BCB77)', color: '#22C55E', name: 'Green'  },
 ]
 
-function loadProfiles() {
+function cacheKey(base, owner = '') { return owner ? `${base}:${owner}` : base }
+
+function loadProfiles(owner = '') {
+  if (owner === null) return []
   try {
-    const raw = localStorage.getItem(PROFILES_KEY)
+    const raw = localStorage.getItem(cacheKey(PROFILES_KEY, owner))
     if (!raw) {
+      if (owner) return []
       // Migrate existing single-profile data
       const legacy = localStorage.getItem('yaagvi_progress_v1')
       if (legacy) {
@@ -30,69 +34,84 @@ function loadProfiles() {
       }
       return []
     }
-    return JSON.parse(raw)
+    const parsed = JSON.parse(raw)
+    return Array.isArray(parsed) ? parsed : []
   } catch { return [] }
 }
 
-function loadActiveId() {
-  const stored = localStorage.getItem(ACTIVE_KEY)
+function loadActiveId(owner = '') {
+  if (owner === null) return null
+  let stored
+  try { stored = localStorage.getItem(cacheKey(ACTIVE_KEY, owner)) } catch {}
   if (stored) return stored
   // Auto-select if only one profile
-  const profiles = loadProfiles()
+  const profiles = loadProfiles(owner)
   if (profiles.length === 1) return profiles[0].id
   return null
 }
 
-function saveProfiles(profiles) {
-  try { localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles)) } catch {}
+function pendingProfiles(owner, cloudProfiles) {
+  const cloudIds = new Set(cloudProfiles.map(profile => profile.id))
+  return loadProfiles(owner).filter(profile => profile.pendingCloudSave === true && !cloudIds.has(profile.id))
 }
 
-function saveActiveId(id) {
-  try { localStorage.setItem(ACTIVE_KEY, id || '') } catch {}
+function saveProfiles(profiles, owner = '') {
+  if (owner === null) return
+  try { localStorage.setItem(cacheKey(PROFILES_KEY, owner), JSON.stringify(profiles)) } catch {}
 }
 
-function clearStoredProfiles() {
+function saveActiveId(id, owner = '') {
+  if (owner === null) return
+  try { localStorage.setItem(cacheKey(ACTIVE_KEY, owner), id || '') } catch {}
+}
+
+function clearStoredProfiles(owner = '') {
+  if (owner === null) return
   try {
-    localStorage.removeItem(PROFILES_KEY)
-    localStorage.removeItem(ACTIVE_KEY)
+    localStorage.removeItem(cacheKey(PROFILES_KEY, owner))
+    localStorage.removeItem(cacheKey(ACTIVE_KEY, owner))
   } catch {}
 }
 
-export function useProfiles() {
-  const [profiles, setProfiles] = useState(loadProfiles)
-  const [activeId, setActiveId] = useState(loadActiveId)
+export function useProfiles(localOwnerId = null) {
+  const ownerRef = useRef(isSupabaseConfigured ? null : '')
+  const [profiles, setProfiles] = useState(() => loadProfiles(ownerRef.current))
+  const [activeId, setActiveId] = useState(() => loadActiveId(ownerRef.current))
   const restoreGenerationRef = useRef(0)
 
+  const saveOwnedProfile = useCallback(async (profile, owner) => {
+    await saveCloudProfile(profile, owner)
+    const acknowledge = list => list.map(item => item.id === profile.id ? { ...item, pendingCloudSave: false } : item)
+    saveProfiles(acknowledge(loadProfiles(owner)), owner)
+    if (ownerRef.current === owner) setProfiles(acknowledge)
+  }, [])
+
+  // A parent PIN can reopen this account's offline cache while cloud auth is
+  // unavailable. The cache identity was bound at a verified cloud sign-in.
+  useEffect(() => {
+    if (!isSupabaseConfigured || ownerRef.current || !localOwnerId) return
+    ownerRef.current = localOwnerId
+    setProfiles(loadProfiles(localOwnerId))
+    setActiveId(loadActiveId(localOwnerId))
+  }, [localOwnerId])
+
   const applyCloudProfiles = useCallback((cloudProfiles) => {
-    if (!cloudProfiles?.length) return false
-    setProfiles(cloudProfiles)
-    saveProfiles(cloudProfiles)
+    if (!Array.isArray(cloudProfiles)) return false
+    const pending = pendingProfiles(ownerRef.current, cloudProfiles)
+    const nextProfiles = [...cloudProfiles, ...pending]
+    setProfiles(nextProfiles)
+    saveProfiles(nextProfiles, ownerRef.current)
     setActiveId(prev => {
-      if (prev && cloudProfiles.some(p => p.id === prev)) return prev
-      const next = cloudProfiles.length === 1 ? cloudProfiles[0].id : null
-      saveActiveId(next)
+      if (prev && nextProfiles.some(p => p.id === prev)) return prev
+      const next = nextProfiles.length === 1 ? nextProfiles[0].id : null
+      saveActiveId(next, ownerRef.current)
       return next
     })
     return true
   }, [])
 
-  // Load cloud profiles on mount (handles page refresh when already signed in)
-  useEffect(() => {
-    if (!isSupabaseConfigured) return
-
-    let active = true
-    const generation = restoreGenerationRef.current
-    loadCloudProfiles().then(cloudProfiles => {
-      if (!active || generation !== restoreGenerationRef.current) return
-      if (!applyCloudProfiles(cloudProfiles)) {
-        loadProfiles().forEach(profile => saveCloudProfile(profile).catch(() => reportSyncError()))
-      }
-    }).catch(() => { if (active && generation === restoreGenerationRef.current) reportSyncError() })
-
-    return () => { active = false }
-  }, [applyCloudProfiles])
-
-  // Reload cloud profiles when user signs in (handles fresh-device login flow)
+  // INITIAL_SESSION also restores refreshes; caches belong to an authenticated
+  // account, so an empty new account never inherits another family's children.
   useEffect(() => {
     if (!isSupabaseConfigured) return
 
@@ -100,14 +119,33 @@ export function useProfiles() {
     let firstAttemptTimer = null
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === 'SIGNED_OUT') { restoreGenerationRef.current++; return }
-      if (event === 'SIGNED_IN' && session) {
+      if (cancelRetry) return
+      if (event === 'SIGNED_OUT') {
+        restoreGenerationRef.current++
+        ownerRef.current = null
+        setProfiles([])
+        setActiveId(null)
+        return
+      }
+      if (['INITIAL_SESSION', 'SIGNED_IN'].includes(event) && session?.user?.id) {
+        const owner = session.user.id
+        if (ownerRef.current !== owner) {
+          ownerRef.current = owner
+          setProfiles(loadProfiles(owner))
+          setActiveId(loadActiveId(owner))
+        }
         const generation = ++restoreGenerationRef.current
         // Retry with back-off: JWT may not be accepted server-side for a brief window after SIGNED_IN fires
         const attempt = (n) => {
           if (cancelRetry || generation !== restoreGenerationRef.current) return
           loadCloudProfiles()
-            .then(cloudProfiles => { if (!cancelRetry && generation === restoreGenerationRef.current) applyCloudProfiles(cloudProfiles) })
+            .then(cloudProfiles => {
+              if (cancelRetry || generation !== restoreGenerationRef.current) return
+              if (!Array.isArray(cloudProfiles)) return
+              const pending = pendingProfiles(owner, cloudProfiles)
+              applyCloudProfiles(cloudProfiles)
+              pending.forEach(profile => saveOwnedProfile(profile, owner).catch(() => { if (ownerRef.current === owner) reportSyncError() }))
+            })
             .catch(() => {
               if (cancelRetry || generation !== restoreGenerationRef.current) return
               if (n < 3) setTimeout(() => attempt(n + 1), 800 * n || 400)
@@ -123,16 +161,16 @@ export function useProfiles() {
       clearTimeout(firstAttemptTimer)
       subscription.unsubscribe()
     }
-  }, [applyCloudProfiles])
+  }, [applyCloudProfiles, saveOwnedProfile])
 
-  const creatingRef = useRef(false)
+  const creatingRef = useRef(null)
 
   const reserveProfile = useCallback((name, colorIdx, ageGroup, emoji, maxPerGroup) => {
-    if (creatingRef.current) return null
+    if (isSupabaseConfigured && !ownerRef.current) return null
+    if (creatingRef.current && creatingRef.current.owner === ownerRef.current) return null
     const groupCount = profiles.filter(profile => (profile.ageGroup || 'early') === ageGroup).length
     if (groupCount >= maxPerGroup) return null
 
-    creatingRef.current = true
     const newProfile = {
       id: crypto.randomUUID(),
       name: name.trim(),
@@ -140,36 +178,39 @@ export function useProfiles() {
       ageGroup,
       emoji,
       createdAt: Date.now(),
+      pendingCloudSave: isSupabaseConfigured,
     }
+    creatingRef.current = { id: newProfile.id, owner: ownerRef.current }
     setProfiles(prev => {
       const next = [...prev, newProfile]
-      saveProfiles(next)
+      saveProfiles(next, ownerRef.current)
       return next
     })
     return newProfile
   }, [profiles])
 
-  const releaseProfileReservation = () => {
-    window.setTimeout(() => { creatingRef.current = false }, 0)
+  const releaseProfileReservation = id => {
+    window.setTimeout(() => { if (creatingRef.current?.id === id) creatingRef.current = null }, 0)
   }
 
   const createProfile = useCallback((name, colorIdx = 0, ageGroup = 'early', emoji = null, maxPerGroup = 2) => {
     const newProfile = reserveProfile(name, colorIdx, ageGroup, emoji, maxPerGroup)
     if (!newProfile) return null
-    if (isSupabaseConfigured) saveCloudProfile(newProfile).catch(() => reportSyncError())
-    releaseProfileReservation()
+    if (isSupabaseConfigured) saveOwnedProfile(newProfile, ownerRef.current).catch(() => reportSyncError())
+    releaseProfileReservation(newProfile.id)
     return newProfile.id
-  }, [reserveProfile])
+  }, [reserveProfile, saveOwnedProfile])
 
   const createProfileAndWait = useCallback(async (name, colorIdx = 0, ageGroup = 'early', emoji = null, maxPerGroup = 2) => {
     const newProfile = reserveProfile(name, colorIdx, ageGroup, emoji, maxPerGroup)
     if (!newProfile) return null
+    const owner = ownerRef.current
     try {
       if (isSupabaseConfigured) {
         let lastError = null
         for (let attempt = 0; attempt < 3; attempt += 1) {
           try {
-            await saveCloudProfile(newProfile)
+            await saveOwnedProfile(newProfile, owner)
             lastError = null
             break
           } catch (error) {
@@ -182,11 +223,12 @@ export function useProfiles() {
           throw lastError
         }
       }
+      if (owner !== ownerRef.current) throw new Error('Account changed before child setup finished')
       return newProfile.id
     } finally {
-      releaseProfileReservation()
+      releaseProfileReservation(newProfile.id)
     }
-  }, [reserveProfile])
+  }, [reserveProfile, saveOwnedProfile])
 
   const createProfilesBulk = useCallback((entries = [], ageGroup = 'early', maxPerGroup = 30) => {
     const currentGroup = profiles.filter(profile => (profile.ageGroup || 'early') === ageGroup)
@@ -220,38 +262,39 @@ export function useProfiles() {
         ageGroup: entry?.ageGroup || ageGroup,
         emoji: entry?.emoji || null,
         createdAt: Date.now() + accepted.length,
+        pendingCloudSave: isSupabaseConfigured,
       })
     }
 
     if (accepted.length > 0) {
       setProfiles(prev => {
         const next = [...prev, ...accepted]
-        saveProfiles(next)
+        saveProfiles(next, ownerRef.current)
         return next
       })
       if (isSupabaseConfigured) {
-        accepted.forEach(profile => saveCloudProfile(profile).catch(() => reportSyncError()))
+        accepted.forEach(profile => saveOwnedProfile(profile, ownerRef.current).catch(() => reportSyncError()))
       }
     }
 
     return { created: accepted, rejected }
-  }, [profiles])
+  }, [profiles, saveOwnedProfile])
 
   const switchProfile = useCallback((id) => {
     setActiveId(id)
-    saveActiveId(id)
+    saveActiveId(id, ownerRef.current)
   }, [])
 
   const deleteProfile = useCallback((id) => {
     setProfiles(prev => {
       const next = prev.filter(p => p.id !== id)
-      saveProfiles(next)
+      saveProfiles(next, ownerRef.current)
       return next
     })
     try { localStorage.removeItem(`eduapp_progress_${id}`) } catch {}
     if (isSupabaseConfigured) deleteCloudProfile(id).catch(() => reportSyncError())
     setActiveId(prev => {
-      if (prev === id) { saveActiveId(null); return null }
+      if (prev === id) { saveActiveId(null, ownerRef.current); return null }
       return prev
     })
   }, [])
@@ -259,16 +302,16 @@ export function useProfiles() {
   const updateProfile = useCallback((id, patch) => {
     setProfiles(prev => {
       const next = prev.map(p => p.id === id ? { ...p, ...patch } : p)
-      saveProfiles(next)
+      saveProfiles(next, ownerRef.current)
       const changed = next.find(p => p.id === id)
-      if (isSupabaseConfigured && changed) saveCloudProfile(changed).catch(() => reportSyncError())
+      if (isSupabaseConfigured && changed) saveOwnedProfile(changed, ownerRef.current).catch(() => reportSyncError())
       return next
     })
-  }, [])
+  }, [saveOwnedProfile])
 
   const resetProfiles = useCallback(() => {
     restoreGenerationRef.current++
-    clearStoredProfiles()
+    clearStoredProfiles(ownerRef.current)
     setProfiles([])
     setActiveId(null)
   }, [])

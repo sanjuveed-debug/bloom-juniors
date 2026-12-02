@@ -48,10 +48,11 @@ try {
     await page.waitForTimeout(8000)
   }
 
-  const localState = await page.evaluate(() => ({
+  const localState = await page.evaluate(expectedName => ({
     guardian: JSON.parse(localStorage.getItem('eduapp_guardian_v1') || '{}'),
-    profiles: JSON.parse(localStorage.getItem('eduapp_profiles_v1') || '[]'),
-  }))
+    profiles: Object.keys(localStorage).filter(key => key === 'eduapp_profiles_v1' || key.startsWith('eduapp_profiles_v1:'))
+      .flatMap(key => JSON.parse(localStorage.getItem(key) || '[]')).filter(profile => profile.name === expectedName),
+  }), pupilName)
   classCode = classCode || localState.guardian.classCode || ''
 
   const classPage = await browser.newPage({ viewport: { width: 1366, height: 768 } })

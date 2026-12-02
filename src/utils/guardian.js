@@ -25,6 +25,7 @@ export function isValidEmail(value) {
 
 export function normalizeGuardianData(source = {}) {
   return {
+    ownerId:         source.ownerId ? String(source.ownerId) : null,
     guardianName:    cleanText(source.guardianName),
     relationship:    cleanText(source.relationship, 40),
     email:           cleanEmail(source.email),
@@ -41,6 +42,13 @@ export function normalizeGuardianData(source = {}) {
     className:       source.className   ? cleanText(source.className, 60)   : '',
     classCode:       source.classCode   ? cleanText(source.classCode, 20).toUpperCase() : '',
   }
+}
+
+export function guardianOwnsSession(guardian, session) {
+  if (!guardian || !session?.user) return false
+  if (guardian.ownerId) return guardian.ownerId === session.user.id
+  const email = String(guardian.email || '').trim().toLowerCase()
+  return Boolean(email) && email === String(session.user.email || '').trim().toLowerCase()
 }
 
 export function isGuardianRegistered(guardian) {

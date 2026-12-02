@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import {
   isGuardianRegistered,
   normalizeGuardianData,
+  guardianOwnsSession,
 } from '../src/utils/guardian.js'
 
 test('normalizeGuardianData trims contact fields and restricts the parent PIN', () => {
@@ -18,6 +19,7 @@ test('normalizeGuardianData trims contact fields and restricts the parent PIN', 
   })
 
   assert.deepEqual(guardian, {
+    ownerId: null,
     guardianName: 'Sanju Veed',
     relationship: 'Parent',
     email: 'sanju@example.com',
@@ -34,6 +36,14 @@ test('normalizeGuardianData trims contact fields and restricts the parent PIN', 
     className: '',
     classCode: '',
   })
+})
+
+test('cached parent details are bound to the authenticated owner, with legacy email migration', () => {
+  assert.equal(guardianOwnsSession({ ownerId: 'old', email: 'same@example.test' }, { user: { id: 'new', email: 'same@example.test' } }), false)
+  assert.equal(guardianOwnsSession({ ownerId: 'owner', email: 'old@example.test' }, { user: { id: 'owner', email: 'changed@example.test' } }), true)
+  assert.equal(guardianOwnsSession({ email: ' Parent@Example.test ' }, { user: { id: 'owner', email: 'parent@example.test' } }), true)
+  assert.equal(guardianOwnsSession({ email: 'old@example.test' }, { user: { id: 'new', email: 'new@example.test' } }), false)
+  assert.equal(guardianOwnsSession({}, {}), false)
 })
 
 test('isGuardianRegistered requires full guardian details and consent', () => {

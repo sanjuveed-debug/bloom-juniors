@@ -12,7 +12,7 @@ try {
     const url = new URL(route.request().url())
     if (url.origin !== origin || url.pathname.startsWith('/api/')) return route.abort()
     if (url.pathname === '/src/lib/supabase.js') return route.fulfill({ contentType: 'application/javascript', body: 'export const isSupabaseConfigured = true; export const supabase = null;' })
-    if (url.pathname === '/src/services/cloudStore.js' && !url.search) return route.fulfill({ contentType: 'application/javascript', body: `
+    if (url.pathname === '/src/services/cloudStore.js' && !url.searchParams.has('merge-only')) return route.fulfill({ contentType: 'application/javascript', body: `
       export { mergeProgress } from '/src/services/cloudStore.js?merge-only';
       window.cloudSaves = [];
       export const loadCloudProgress = () => new Promise(resolve => { window.resolveCloud = resolve });

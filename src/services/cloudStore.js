@@ -579,8 +579,11 @@ export async function loadCloudProfiles() {
   }))
 }
 
-export async function saveCloudProfile(profile) {
+export async function saveCloudProfile(profile, expectedUserId) {
   const userId = await getCloudUserId()
+  if (expectedUserId !== undefined && (!expectedUserId || userId !== expectedUserId)) {
+    throw new Error('Account changed before the child profile could be saved')
+  }
   if (!userId) return null
   let guardian = null
   try { guardian = await loadCloudGuardian() } catch {}
