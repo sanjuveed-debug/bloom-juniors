@@ -27,6 +27,7 @@ import SpiritualityModule from './modules/SpiritualityModule'
 import GamesModule       from './modules/GamesModule'
 import PiggyBankGame     from '../modules/PiggyBankGame'
 import { VoiceContext }  from '../contexts/VoiceContext'
+import ActivityLibrary from '../components/ActivityLibrary.jsx'
 import { PREMIUM_GATING_ENABLED, PREMIUM_KS2_MODULES } from '../config/premiumContent.js'
 import { usePremium } from '../hooks/usePremium'
 import PremiumLockModal from '../components/PremiumLockModal'
@@ -654,7 +655,7 @@ export default function KS2App({ profileId, profileName, profileAgeGroup, onSwit
     setScreen(to)
     let skipArrival = false
     try { skipArrival = sessionStorage.getItem('bloom_living_launch') === to; if (skipArrival) sessionStorage.removeItem('bloom_living_launch') } catch {}
-    if (!skipArrival && !['first-mission', 'starter-path'].includes(interestSource) && ['timestables','fractions','reading','spelling','wordproblems','piggybank','grammar','science','worldmap','spirituality','games','exercise'].includes(to)) setModuleArrival(to)
+    if (!skipArrival && !['first-mission', 'starter-path', 'library'].includes(interestSource) && ['timestables','fractions','reading','spelling','wordproblems','piggybank','grammar','science','worldmap','spirituality','games','exercise'].includes(to)) setModuleArrival(to)
   }, [hasAllAccess, update])
   // Per-session idempotency guard: moduleId:date → only one completion per module per day
 
@@ -825,6 +826,12 @@ export default function KS2App({ profileId, profileName, profileAgeGroup, onSwit
   if (!classroomMode && screen === 'market') {
     return <VoiceContext.Provider value="en-GB-SoniaNeural"><MarketMission progress={progress} update={update} onExplore={() => gatedNavigate('library')} onBack={() => gatedNavigate('home')} /></VoiceContext.Provider>
   }
+  if (!classroomMode && screen === 'library') return <VoiceContext.Provider value="en-GB-SoniaNeural"><ActivityLibrary ageGroup="junior" progress={progress}
+    onLaunch={id => gatedNavigate(id, 'library')} onHome={() => gatedNavigate('home')} onGuided={() => gatedNavigate('journey')}
+    onParents={parentPin || verifyParentPin ? () => gatedNavigate('parent') : undefined} />
+    <PremiumLockModal show={Boolean(lockedModule)} moduleLabel={SECTIONS.flatMap(s => s.modules).find(m => m.id === lockedModule)?.label} theme={theme}
+      onClose={() => setLockedModule(null)} onParentZone={parentPin || verifyParentPin ? () => { setLockedModule(null); setScreen('parent') } : undefined} />
+  </VoiceContext.Provider>
   if (!classroomMode && screen === 'home') {
     return <MarketHome progress={progress} profileName={profileName}
       onPlay={() => { if (progress.marketMission?.state?.phase === 'complete') update(p => applyMarketAction(p, {type:'REPLAY'})); gatedNavigate('market') }}

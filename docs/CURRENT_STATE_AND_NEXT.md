@@ -1,5 +1,37 @@
 # Bloom Juniors: Current State and Next
 
+## Direct picture-card Explore for Tiny Stars and Super Kids - 2026-12-03
+
+Explore previously fell through to the legacy guided dashboard. Fresh children
+could see only the starter assignment; returning children needed extra map/tab
+controls to find a named activity. Both family age routers now open the shared
+picture-card library directly, regardless of starter progress. A card starts its
+activity without a second arrival gate. Guided adventures remains an explicit
+link to the existing starter/dashboard/maps/games; classroom navigation is unchanged.
+
+The library reuses the foundation module catalog, selected family companion,
+house backgrounds and vector artwork. Cards have separate manual Hear controls
+(no nested buttons or automatic narration), meaningful pictures, named actions,
+44px+ targets, keyboard launch and heading focus. Home and the existing protected
+Parents flow are available. World Faiths respects the existing hide/pause/preview
+family settings. Launches still use the age router's access checks; an enabled
+premium gate shows the existing prompt on this screen. The beta flag stays free.
+Browsing/starting grants no completion or reward. Interest starts record library
+as their source. Saved history, progression and reward rules are unchanged.
+
+723 unit tests and the production build pass. New real-router browser checks
+cover fresh/returning profiles, direct keyboard launch, manual narration, heading
+focus, guided/classroom paths, parent PIN, three family content exclusions and an
+enabled premium gate. Layout/touch targets pass at 320/390/1366px and 200% text.
+Screenshots were inspected. Real local Tiny/Junior completion checks still match
+four/six displayed stars to saved totals/session history, with no award on exit.
+Broader public/auth/three-age-home/library/parent/mobile/desktop/keyboard checks pass.
+Tests use synthetic local profiles with external/cloud requests and speech controlled.
+
+Release verification pending. This removes demonstrated navigation friction;
+it does not establish better child engagement or retention. Physical-device
+audio/touch feel and actual family outcomes remain unverified. Goal stays active.
+
 ## A truthful, accessible and useful activity ending - 2026-12-03
 
 The shared completion screen previously clamped rewards to 1?3 stars, called all

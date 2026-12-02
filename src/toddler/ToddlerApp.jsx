@@ -22,6 +22,7 @@ import { grantWonderSeed } from '../utils/wonderWorld.js'
 import { sendAutoDigest } from '../utils/weeklyDigest.js'
 import { useSpeech } from '../hooks/useSpeech'
 import { VoiceContext } from '../contexts/VoiceContext'
+import ActivityLibrary from '../components/ActivityLibrary.jsx'
 import { trackActivityComplete, trackEvent, trackRetentionOpen } from '../utils/analytics.js'
 import { recordActivationTelemetry, recordRetentionOpen } from '../utils/retentionTelemetry.js'
 import { dailySeedFor, seededShuffle, getToddlerLevel, getToddlerSessionSize } from '../utils/seededRandom'
@@ -1389,7 +1390,7 @@ export default function ToddlerApp({ profileId, profileName, profileAgeGroup, on
     setScreen(to)
     let skipArrival = false
     try { skipArrival = sessionStorage.getItem('bloom_living_launch') === to; if (skipArrival) sessionStorage.removeItem('bloom_living_launch') } catch {}
-    if (!skipArrival && !['first-mission', 'starter-path'].includes(interestSource) && ['colours','shapes','numbers','animals','fruits','bodyparts','alphabet','quizshow'].includes(to)) setModuleArrival(to)
+    if (!skipArrival && !['first-mission', 'starter-path', 'library'].includes(interestSource) && ['colours','shapes','numbers','animals','fruits','bodyparts','alphabet','quizshow'].includes(to)) setModuleArrival(to)
   }, [update])
 
   // Auto-assign default buddy on first visit so child skips the buddy picker
@@ -1504,6 +1505,9 @@ export default function ToddlerApp({ profileId, profileName, profileAgeGroup, on
   if (!classroomMode && screen === 'tiny-picnic') {
     return <VoiceContext.Provider value="en-US-AnaNeural"><TinyPicnic progress={progress} update={update} onExplore={() => openModule('library')} onBack={() => openModule('home')} /></VoiceContext.Provider>
   }
+  if (!classroomMode && screen === 'library') return <VoiceContext.Provider value="en-US-AnaNeural"><ActivityLibrary ageGroup="toddler" progress={progress}
+    onLaunch={id => openModule(id, 'library')} onHome={() => openModule('home')} onGuided={() => openModule('journey')}
+    onParents={parentPin || verifyParentPin ? () => openModule('parent') : undefined} /></VoiceContext.Provider>
   if (!classroomMode && screen === 'home') {
     return <VoiceContext.Provider value="en-US-AnaNeural"><TinyHome profileName={profileName} progress={progress}
       onPlay={() => { if (progress.collectionAdventures?.tiny?.state?.phase === 'complete') update(p => applyCollectionAction(p, 'tiny', {type:'REPLAY'})); openModule('tiny-picnic') }}

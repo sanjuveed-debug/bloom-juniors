@@ -1,0 +1,15 @@
+.activity-library.child-home{padding-bottom:max(24px,env(safe-area-inset-bottom))}
+.activity-library-nav{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.activity-library-nav button,.activity-library-guided button,.activity-library-hear{min-height:48px;border:1px solid #a8b7a1;background:#fffdf4;border-radius:16px;padding:10px 16px;color:#304d3c;font:inherit;font-weight:800;cursor:pointer}
+.activity-library-welcome{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}
+.activity-library-welcome p{color:#52634f;line-height:1.5}
+.activity-library-welcome>div:last-child{flex:0 0 100px}
+.activity-library .child-activity{display:flex;flex-direction:column;border:1px solid #bdcbb5;background:#fffdf4;border-radius:22px}
+.activity-library-open{display:block;width:100%;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;flex:1;border-radius:22px}
+.activity-library .child-tile-label{padding:16px}
+.activity-library .child-tile-label h2{margin:0 0 8px}
+.activity-library-hear{align-self:flex-start;margin:0 16px 16px}
+.activity-library-guided{margin-top:28px;padding-block:12px;line-height:1.5}
+.activity-library button:focus-visible{outline:3px solid #304d3c;outline-offset:3px}
+.activity-library .activity-library-open:focus-visible{outline-offset:-4px}
+@media(max-width:380px){.activity-library-welcome>div:last-child{display:none}}

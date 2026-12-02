@@ -20,12 +20,8 @@ try {
     })
     await page.goto(`${origin}/${age === 'tiny' ? 'test-tiny-profile.html' : 'test-market-profile.html'}`)
     await page.getByRole('button', { name: age === 'tiny' ? 'Explore' : /Explore all subjects/ }).click()
-    await page.getByRole('button', { name: /All activities/ }).click()
-    if (age === 'junior') await page.getByRole('button', { name: /Full map/i }).click()
-    await page.getByRole('button', { name: age === 'tiny' ? /CONTINUE:/i : /Number Castle/ }).click()
-    const arrival = page.getByRole('button', { name: age === 'tiny' ? /Play!/ : /Start mission/ })
-    await arrival.click()
-    await expect(arrival).toHaveCount(0)
+    await page.getByRole('button', { name: age === 'tiny' ? 'Play Rainbow Garden' : 'Play Times Tables', exact: true }).click()
+    await expect(page.getByRole('button', { name: age === 'tiny' ? /Play!/ : /Start mission/ })).toHaveCount(0)
     if (age === 'tiny') {
       const right = page.locator('main [data-companion-answer="correct"]')
       for (let question = 0; question < 4; question++) {

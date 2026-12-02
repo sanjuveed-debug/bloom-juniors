@@ -1,0 +1,57 @@
+import { useEffect, useRef } from 'react'
+import BloomLogo from './BloomLogo.jsx'
+import ActivityArtwork from './ActivityArtwork.jsx'
+import YaagviCharacter from './YaagviCharacter.jsx'
+import { useSpeech } from '../hooks/useSpeech.js'
+import { FOUNDATION_MODULE_CATALOG } from '../utils/foundationRecommendations.js'
+import { normalizeFoundationProfile } from '../utils/foundationProfile.js'
+import './simple-child-home.css'
+import './activity-library.css'
+
+const IDEAS = {
+  alphabet: 'Listen and find a letter.', numbers: 'Count a little collection.',
+  shapes: 'Find the matching shape.', colours: 'Spot colours all around you.',
+  animals: 'Meet an animal. Find its name.', fruits: 'Discover what grows on trees.',
+  bodyparts: 'Find the parts that help you move.',
+  timestables: 'Match a multiplication to its answer.', fractions: 'Explore equal parts of a whole.',
+  wordproblems: 'Use numbers to solve a little puzzle.', reading: 'Read a passage. Think about its meaning.',
+  spelling: 'Listen and build a word.', grammar: 'Explore how words work together.',
+  science: 'Ask a question about the world.', worldmap: 'Explore places around the world.',
+  spirituality: 'Discover beliefs and traditions.', piggybank: 'Explore saving and spending.',
+  exercise: 'Stand up and move your body.',
+}
+
+export default function ActivityLibrary({ ageGroup, progress, onLaunch, onHome, onGuided, onParents }) {
+  const { speak, stopSpeaking, primeSpeech } = useSpeech()
+  const heading = useRef(null)
+  useEffect(() => { heading.current?.focus({ preventScroll: true }) }, [])
+  const profile = normalizeFoundationProfile(progress.foundationProfile)
+  const activities = FOUNDATION_MODULE_CATALOG[ageGroup].filter(item => !item.sensitive ||
+    (!progress.hideSacred && profile.beliefMode !== 'pause-faith' && profile.previewMode === 'standard'))
+  const leave = action => { stopSpeaking(); action() }
+  return <div className="child-home activity-library">
+    <header className="child-header">
+      <div className="child-logo"><BloomLogo /></div>
+      <div className="activity-library-nav">
+        <button onClick={() => leave(onHome)}>Home</button>
+        {onParents && <button onClick={() => leave(onParents)}>Parents</button>}
+      </div>
+    </header>
+    <main className="child-main">
+      <div className="activity-library-welcome">
+        <div><p className="child-eyebrow">CHOOSE AN ADVENTURE</p><h1 ref={heading} tabIndex={-1}>What shall we try?</h1><p>Tap a picture to play. Tap Hear to listen.</p></div>
+        <div aria-hidden="true"><YaagviCharacter state="wave" autoIdle={1600} size={100} /></div>
+      </div>
+      <div className="child-library">
+        {activities.map(item => <article className="child-activity" key={item.id}>
+          <button className="activity-library-open" aria-label={`Play ${item.label}`} onClick={() => leave(() => onLaunch(item.id))}>
+            <div className="child-tile-art"><ActivityArtwork id={item.id} /></div>
+            <div className="child-tile-label"><h2>{item.label}</h2><span>{IDEAS[item.id]}</span></div>
+          </button>
+          <button className="activity-library-hear" aria-label={`Hear about ${item.label}`} onClick={() => { primeSpeech(); speak(`${item.label}. ${IDEAS[item.id]} Tap the picture to play.`) }}>Hear <span aria-hidden="true">♫</span></button>
+        </article>)}
+      </div>
+      <div className="activity-library-guided"><p>Want a path to follow, maps and more games?</p><button onClick={() => leave(onGuided)}>Guided adventures <span aria-hidden="true">→</span></button></div>
+    </main>
+  </div>
+}
