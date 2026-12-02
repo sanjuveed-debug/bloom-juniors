@@ -49,8 +49,14 @@ large-text and keyboard navigation pass. Synthetic data/controlled or blocked
 voice are used with external APIs blocked. The fixture's unwrapped debug output
 was fixed after proving its overflow existed before the modal opened.
 
-Production build passes; publication/live verification is recorded below after
-release. No account/family record or email/campaign was used. Actual signed-in
+Production build passes. Published source `ce307b8` on the existing feature
+branch to https://9e869b97.bloom-juniors.pages.dev / https://bloomjuniors.com/.
+Live shared completion and all three age app JS/CSS exactly match the tested
+build. Correct public account configuration, guest entry, service worker and
+fixture exclusion pass. Public mobile story ending/account/free-activity links,
+reload/replay and fit pass with voice blocked. Native completion interaction and
+saved reward checks used local real routers/synthetic boundaries; positive live
+authenticated completion was not exercised. No account/family record or email/campaign was used. Actual signed-in
 production play, physical iOS/Android modal/audio feel and engagement gains remain
 unverified. Goal stays active.
 
