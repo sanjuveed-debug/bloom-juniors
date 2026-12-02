@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 const origin = process.argv[2] || 'http://127.0.0.1:5176'
 const browser = await chromium.launch({ headless: true })
 try {
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', serviceWorkers: 'block' })
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
   await page.route('**/*', route => {

@@ -27,7 +27,13 @@ browser check verifies two watch endings, a saved-ending reload, a paused and
 resumed play ending, current event modes and the unchanged first report through
 the real gtag queue. External analytics/voice/APIs are blocked, so these checks
 cannot contaminate production analytics. All 714 unit tests and production build
-pass. Publication/live checks are recorded after release below.
+pass. Published source `9d872a8` on the existing feature branch to
+https://a9acd2eb.bloom-juniors.pages.dev / https://bloomjuniors.com/.
+The same event/replay/reload check passes against production with service workers
+also blocked, confirming the actual client gtag queue without sending GA data.
+Live story/stage/Bumi and account bundles match the tested build; guest entry,
+fixture exclusion and mobile ending/account/free-activity links, reload/replay
+and fit pass. This establishes emitted events, not GA4 delivery or real uptake.
 
 Actual GA4 totals remain unread. Integration discovery found Supermetrics
 Marketing Agent supports GA4 but it is not installed/connected; one suggestion
