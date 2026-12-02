@@ -56,6 +56,26 @@ test('teacher weekly, curriculum-area and termly accuracy exclude story pages wh
   assert.equal(onlyStory.areas.find(area => area.id === 'lit').accuracy, null)
 })
 
+test('legacy exercise timers remain participation across parent, teacher and email reports', () => {
+  const date = Date.now()
+  const progress = { totalStars: 5, sessions: [{ module: 'exercise', total: 8, correct: 8, accuracy: 100, stars: 5, date }],
+    exercise: { lastAccuracy: 100 }, learningJourney: { skills: { exercise: { attempts: 8, mastery: 100 } } } }
+  assert.equal(sessionAccuracy(progress.sessions[0]), null)
+  assert.equal(recordAdaptiveSession(progress, 'exercise', { total: 8, correct: 8 }), progress)
+  const story = buildParentProgressStory(progress, 'Synthetic child', 'early', date)
+  assert.equal(story.current.sessions, 1)
+  assert.equal(story.current.stars, 5)
+  assert.equal(story.current.accuracy, null)
+  assert.equal(story.skills.strongest, null)
+  const digest = buildDigestPayload({ progress, profileName: 'Synthetic child', parentEmail: 'parent@example.test' })
+  assert.equal(digest.modules[0].accuracy, null)
+  const legacy = { ...digest.modules[0], accuracy: 100 }
+  assert.equal(buildDigestHtml({ ...digest, modules: [legacy], topModule: legacy }).replace(/<[^>]+>/g, '').includes('100%'), false)
+  const insights = buildCohortInsights([{ ageGroup: 'early', progress }])
+  assert.equal(insights.accuracy28, null)
+  assert.equal(insights.areas.find(area => area.id === 'pd').accuracy, null)
+})
+
 function actualHandler(path, name) {
   const source = readFileSync(new URL(path, import.meta.url), 'utf8')
   let callback
@@ -110,4 +130,10 @@ test('actual early-app callback preserves story rewards/history but cannot log o
   const celebration = events.find(event => event.type === 'bloom:game-complete')
   assert.equal('total' in celebration.detail, false)
   assert.equal('correct' in celebration.detail, false)
+  complete('exercise', 1, { total: 8, correct: 8, exerciseSequencesPlayed: 1 })
+  assert.equal(progress.totalStars, 4)
+  assert.equal(sessions[1].exerciseSequencesPlayed, 1)
+  for (const key of ['total', 'correct', 'accuracy']) assert.equal(key in sessions[1], false)
+  const movement = events.find(event => event.type === 'bloom:game-complete' && event.detail.module === 'exercise')
+  assert.equal('correct' in movement.detail, false)
 })

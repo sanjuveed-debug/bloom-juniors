@@ -1,4 +1,4 @@
-export const isUnscoredModule = module => module === 'games' || module === 'story'
+export const isUnscoredModule = module => module === 'games' || module === 'story' || module === 'exercise'
 
 export function sessionAccuracy(session) {
   if (!session || isUnscoredModule(session.module)) return null

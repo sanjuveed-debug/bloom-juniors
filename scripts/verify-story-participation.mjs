@@ -10,8 +10,8 @@ try {
   page.on('pageerror', error => errors.push(error.message))
   await page.addInitScript(({ key }) => {
     if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({
-      avatar: 'rumi', totalStars: 3, sessions: [{ module: 'story', stars: 3, accuracy: 100, total: 6, correct: 6, date: Date.now() - 10000 }],
-      learningJourney: { skills: { story: { mastery: 100, attempts: 6, correct: 6, lastAccuracy: 100 } } },
+      avatar: 'rumi', totalStars: 8, sessions: [{ module: 'story', stars: 3, accuracy: 100, total: 6, correct: 6, date: Date.now() - 10000 }, { module: 'exercise', stars: 5, accuracy: 100, total: 8, correct: 8, date: Date.now() - 5000 }],
+      learningJourney: { skills: { story: { mastery: 100, attempts: 6, correct: 6, lastAccuracy: 100 }, exercise: { mastery: 100, attempts: 8, correct: 8, lastAccuracy: 100 } } },
       story: { booksRead: 1, storyStats: {} },
     }))
   }, { key })
@@ -29,6 +29,7 @@ try {
   await page.goto(`${origin}/test-picnic-profile.html?profile=${profile}`)
   await openParents()
   await expect(page.getByText('Story activity · no reading accuracy measured', { exact: true })).toBeVisible()
+  await expect(page.getByText('Movement activity · no answer accuracy measured', { exact: true })).toBeVisible()
   await expect(page.getByText('Learning Journey 🧭', { exact: true })).toHaveCount(0)
   await expect(page.getByText('100%', { exact: true })).toHaveCount(0)
   await page.goto(`${origin}/test-picnic-profile.html?profile=${profile}`)

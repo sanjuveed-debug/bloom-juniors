@@ -36,9 +36,7 @@ export function getExerciseCompletionReward({
     return {
       stars: 5,
       sessionData: {
-        total: totalExercises,
-        correct: totalExercises,
-        struggles: [],
+        exerciseSequencesPlayed: completed.size,
       },
     }
   }
@@ -46,7 +44,7 @@ export function getExerciseCompletionReward({
   if (sessionMode === 'single') {
     return {
       stars: 1,
-      sessionData: { total: 1, correct: 1, struggles: [] },
+      sessionData: { exerciseSequencesPlayed: 1 },
     }
   }
 

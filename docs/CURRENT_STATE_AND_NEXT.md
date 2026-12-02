@@ -1,5 +1,24 @@
 # Bloom Juniors: Current State and Next
 
+## Movement timers are participation, not correct answers - 2026-12-02
+
+The follow-on reward audit found Fun Exercise storing each timer sequence as a
+correct answer. It now records exerciseSequencesPlayed with the same one-star
+single-sequence and five-star full-sequence rewards. The existing distinct-
+sequence completion guard remains. App logging keeps this metadata and omits
+answer scores. The shared unscored-module guard also covers legacy exercise
+records in parent, teacher, termly, adaptive and personalised-story readers;
+cached email module scores are suppressed. Parent history explicitly calls it
+movement activity with no answer accuracy measured. Raw history is preserved.
+
+687 unit tests pass, including single/full rewards, actual App callback logging
+with forged scores, and legacy parent/teacher/email report behaviour. The actual
+home/story/Parent Zone browser check also seeds old exercise mastery and confirms
+it produces no mastery card or 100% claim. Production build passes. This does not
+verify physical movement, motor skill, child learning or retention. The junior
+movement path already awards participation without answer accuracy and was not
+changed. Release publication and live checks follow below; goal remains active.
+
 ## Story participation without invented reading accuracy - 2026-12-02
 
 The older Story Room library awarded a correct answer for every page viewed.

@@ -955,6 +955,7 @@ export default function ParentZone({ avatar, progress, progressReady = true, pro
                             {s.gamePoints ?? s.correct ?? 0} game points{s.gameMaxPoints || s.total ? ` / ${s.gameMaxPoints ?? s.total}` : ''} · play, not answer accuracy
                           </p>}
                           {s.module === 'story' && <p className="font-round mt-1 text-xs" style={{ color: theme.text }}>Story activity · no reading accuracy measured{s.pagesViewed ? ` · ${s.pagesViewed} pages viewed` : ''}</p>}
+                          {s.module === 'exercise' && <p className="font-round mt-1 text-xs" style={{ color: theme.text }}>Movement activity · no answer accuracy measured{s.exerciseSequencesPlayed ? ` · ${s.exerciseSequencesPlayed} exercise sequences played` : ''}</p>}
                         </div>
                         <div className="flex flex-col items-end gap-0.5">
                           <span className="font-bubble text-sm" style={{ color: '#F59E0B' }}>⭐{s.stars || 0}</span>

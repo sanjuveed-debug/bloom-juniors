@@ -604,6 +604,7 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
         date: Date.now(),
         struggles,
         ...(module === 'story' ? { storyId: sessionData.storyId, storyTitle: sessionData.storyTitle, pagesViewed: sessionData.pagesViewed, phonicsFound: sessionData.phonicsFound } : {}),
+        ...(module === 'exercise' ? { exerciseSequencesPlayed: sessionData.exerciseSequencesPlayed } : {}),
         ...(Number.isFinite(Number(sessionData.firstTryCorrect))
           ? { firstTryCorrect: Number(sessionData.firstTryCorrect) }
           : {}),

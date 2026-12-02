@@ -112,7 +112,7 @@ test('getExerciseCompletionReward only awards the full workout bonus at the real
     }),
     {
       stars: 1,
-      sessionData: { total: 1, correct: 1, struggles: [] },
+      sessionData: { exerciseSequencesPlayed: 1 },
     },
   )
 
@@ -135,9 +135,7 @@ test('getExerciseCompletionReward only awards the full workout bonus at the real
     {
       stars: 5,
       sessionData: {
-        total: 8,
-        correct: 8,
-        struggles: [],
+        exerciseSequencesPlayed: 8,
       },
     },
   )

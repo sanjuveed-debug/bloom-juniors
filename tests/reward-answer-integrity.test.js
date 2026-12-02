@@ -14,7 +14,14 @@ test('completing only the final exercise cannot award eight completions', () => 
 test('full-workout bonus requires all eight distinct exercises', () => {
   const reward = getExerciseCompletionReward({ sessionMode: 'full', exerciseIndex: 7, totalExercises: 8, completedExercises: [0,1,2,3,4,5,6,7,7] })
   assert.equal(reward.stars, 5)
-  assert.equal(reward.sessionData.correct, 8)
+  assert.equal(reward.sessionData.exerciseSequencesPlayed, 8)
+  for (const field of ['total', 'correct', 'accuracy']) assert.equal(field in reward.sessionData, false)
+})
+
+test('single exercise keeps its participation reward without claiming correct answers', () => {
+  const reward = getExerciseCompletionReward({ sessionMode: 'single', exerciseIndex: 2, totalExercises: 8, completedExercises: [2] })
+  assert.equal(reward.stars, 1)
+  assert.deepEqual(reward.sessionData, { exerciseSequencesPlayed: 1 })
 })
 test('shared currencies produce one visible option and equivalent values are accepted', () => {
   const france = { name: 'France', currency: 'Euro' }, germany = { name: 'Germany', currency: 'Euro' }
