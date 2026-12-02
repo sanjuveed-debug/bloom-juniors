@@ -17,8 +17,14 @@ last move, a stale runner versus a fresh run, and collision/incomplete retries.
 The synthetic mobile browser journey through the real home/library/router
 confirms exit cannot award later and a hidden route pauses, resumes and rewards
 once. Speech and cloud access are mocked; this is not physical-device or child
-engagement evidence. Production build passes. Release/live checks follow below.
-Goal remains active; no retention improvement has been established.
+engagement evidence. Production build passes. Published source `f45a969` on the
+existing feature branch to https://9e67163d.bloom-juniors.pages.dev /
+https://bloomjuniors.com/. Live maze, entry, account and guest bundles match the
+tested build, including service worker; fixtures remain excluded. Public mobile
+story ending, account/free-activity links, reload/replay and fit pass. No real
+account or campaign was used. Positive signed-in production maze interaction
+and physical-device visibility behaviour remain unverified. Goal remains active;
+no retention improvement has been established.
 
 ## Movement timers are participation, not correct answers - 2026-12-02
 
