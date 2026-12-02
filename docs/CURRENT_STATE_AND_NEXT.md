@@ -34,7 +34,11 @@ The current batch is unbounded and reads the Data API's default row window;
 external subrequests can exceed a free Worker's limit as the cohort grows. The
 actual hosting plan has not been established. Provider acceptance is not inbox
 receipt; physical-device delivery and fresh activation/return remain unproven.
-Goal remains active. Release details will be recorded after live verification.
+Published source `e878bdc` to the existing feature branch and
+https://1d559b71.bloom-juniors.pages.dev / https://bloomjuniors.com/.
+Live entry/account bundles, guest assets and service worker match the tested
+build after propagation; public mobile story ending/links/replay pass and test
+fixtures remain excluded. Goal remains active.
 
 ## Recipient-bound return links - 2026-12-02
 
