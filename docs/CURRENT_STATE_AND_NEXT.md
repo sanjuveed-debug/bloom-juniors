@@ -27,7 +27,20 @@ Founder dashboard now mounts the existing app-update notice, previously availabl
 only on public/parent pages. Updating remains an explicit grown-up action; no
 automatic activity reload. `verify-break-and-updates.mjs` passes: one focused
 break dialog, incorrect PIN stays locked, correct PIN resets, update/defer/failure
-states. These last UI fixes are awaiting their final build/publication.
+states. These UI fixes are published: source `c8f4cf1`, deployment
+https://7f4ac0c1.bloom-juniors.pages.dev. 616 unit tests and the production build
+passed. Live custom-domain entry/account bundle, guest assets and service worker
+match the tested artifact; review fixtures remain excluded. Goal stays active.
+
+Next concrete source audit target: `src/ks2/modules/GamesModule.jsx` sends arcade
+points as `correct`/`total` to `KS2App.handleModuleDone`. A 150-point Quest Dash
+finish can therefore become 150 correct answers/stars and adaptive trials. Keep
+game points/rewards separate from learning evidence and update parent summaries.
+Also check Quest Dash's collision loop: multiple hits in one frame can increment
+question index more than once while using the same captured score, and side
+effects run inside a React state updater. Reproduce these cases before changing.
+No game-scoring changes have been made yet. Profile deletion while a creation
+write is still in flight also deserves an explicit cancellation/retry test.
 
 ## Account isolation follow-up - 2026-12-02
 
