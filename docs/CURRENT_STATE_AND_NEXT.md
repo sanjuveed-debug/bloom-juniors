@@ -29,7 +29,14 @@ removed; no real email/push was sent or family progress read/changed. Local SQLi
 tests cover rolling expiry, account/kind isolation, receipt failures, uncertain
 retry cutoff, missing storage and cleanup. The production Pages EMAIL_LEDGER
 binding is attached, with all existing variables and preview settings retained.
-Schema and database identity are in workers/email-ledger; release checks pending.
+Schema and database identity are in workers/email-ledger. Published source
+`594307d` on the existing feature branch to
+https://abd9393c.bloom-juniors.pages.dev / https://bloomjuniors.com/.
+Live entry/account/guest assets and service worker match the tested build, with
+review fixtures excluded. Public mobile story ending/links/replay pass, and both
+email routes reject anonymous requests. The production ledger binding remains
+configured after deployment. No authenticated live report/cron was invoked; the D1
+concurrency check used the real database with a mocked provider, not inbox mail.
 
 Next: observe scheduled-job health without sending extra messages, then return to
 the child experience and fresh activation/completion/return evidence. Inbox and
