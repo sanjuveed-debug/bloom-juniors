@@ -33,7 +33,17 @@ mid-transition pause/resume and hidden-tab freeze, and reduced motion at
 320/360/390/1366px. Mobile and desktop opening/reveal screenshots were inspected.
 Synthetic guest storage and controlled/blocked voice are used, with external APIs
 blocked. Production configuration preflight passes without reading family rows.
-Production build/publication verification is recorded after release below.
+Production build passes. Published source `f82b877` on the existing feature
+branch to https://c7b41341.bloom-juniors.pages.dev / https://bloomjuniors.com/.
+Live story, stage, Bumi and production account bundles exactly match the tested
+build. Guest entry and fixture exclusion pass. The new full play/animation check
+also passes on production at 320/390/1366px, including reactions, camera/Bumi
+freeze, keyboard torch and reduced motion. Production voice is blocked in this
+check; automatic watch replay was verified locally with controlled narration,
+not with live production audio. Public mobile ending/account/free-activity links,
+reload/replay and fit pass. The existing full story regression also passes local
+play/watch, stale callbacks, guest import without scores/books, library routing
+and parent PIN recap. No real family/account/email was used.
 
 This is a richer presentation of one story, not a claim of feature-film animation
 or proven child appeal. Physical-device timing/audio and actual return-use gains
