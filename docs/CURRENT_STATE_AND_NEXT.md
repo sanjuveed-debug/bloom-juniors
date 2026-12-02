@@ -31,7 +31,13 @@ blocked APIs: no wrong-child mount, refresh before choice, own-child selection,
 other account, legacy choice, active match, wrong-age rejection, all three age
 apps, and classroom no-switch. Existing account-cache isolation was verified in
 earlier releases. No real accounts or reminder messages were created/sent.
-Publication/live artifact verification follows; goal remains active.
+Published source `a2bf773` to the existing feature branch and
+https://8b977e42.bloom-juniors.pages.dev / https://bloomjuniors.com/. Live entry,
+account bundle, guest assets and service worker match the tested build; review
+fixtures remain excluded. The live public story ending/parent links/replay pass.
+Production cloud settings and zero-row database access passed. Signed-in routing
+is covered locally with mocked auth; no live family record was touched. Goal
+remains active.
 
 Next: daily/automatic email reminder recipient validation, durable sending quota
 and retry idempotency, plus inactivity copy based on incomplete hydration or a
