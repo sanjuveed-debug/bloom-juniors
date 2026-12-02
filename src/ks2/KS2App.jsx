@@ -767,7 +767,7 @@ export default function KS2App({ profileId, profileName, profileAgeGroup, onSwit
       const reward = `${xpEarned} XP earned${treasure>0?` · ${treasure} expedition treasure`:''}.${coinAwarded?' +1 Bloom Coin for your Avatar Workshop!':''}`
       window.dispatchEvent(new CustomEvent('bloom:game-complete',{detail:{
         module:moduleId,
-        stars,
+        stars: correct,
         total,
         correct,
         eventId,

@@ -79,6 +79,9 @@ try {
   }
   await expect.poll(async()=> (await sessions()).length).toBe(1)
   const result=(await sessions())[0]
+  await expect(page.getByTestId('completion-stars')).toHaveAttribute('aria-label','14 stars earned')
+  await expect(page.getByRole('dialog')).toContainText('13 on first try · 2 after another go')
+  await expect(page.getByRole('region',{name:'Try together away from the screen'})).toContainText('book')
   assert.equal(result.correct,13)
   assert.equal(result.firstTryCorrect,13)
   assert.equal(result.supportedCorrect,2)

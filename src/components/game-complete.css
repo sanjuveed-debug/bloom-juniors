@@ -1,0 +1,3 @@
+.game-complete-dialog{position:fixed;inset:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;border:0;padding:12px;background:#241331e6;color:#351407;overflow-y:auto;overscroll-behavior:contain;font-family:Nunito,sans-serif;backdrop-filter:blur(10px)}
+.game-complete-dialog[open]{display:block}.game-complete-dialog::backdrop{background:#24133166}.game-complete-dialog button:focus-visible{outline:3px solid #6d315d;outline-offset:3px}.game-complete-dialog h2:focus{outline:none}
+@media(min-width:640px){.game-complete-dialog[open]{display:grid;place-items:center;padding:24px}}

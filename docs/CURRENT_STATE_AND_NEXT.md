@@ -1,5 +1,66 @@
 # Bloom Juniors: Current State and Next
 
+## A truthful, accessible and useful activity ending - 2026-12-03
+
+The shared completion screen previously clamped rewards to 1?3 stars, called all
+toddler clues found regardless of the correct count, and covered each activity's
+own take-home idea. It now shows the actual awarded quantity (including zero and
+14), distinguishes first choices from supported matches when supplied, and
+keeps unscored story/movement/play out of answer accuracy. Unsupported/malformed
+counts do not invent a reward. The early completion event now carries its
+existing first-try/support evidence to this screen.
+
+Tiny Stars and Super Kids completion events previously carried their 1?3
+performance rating even though saved totals/session rewards increase by the
+correct-answer count. Their completion event now carries that actual awarded
+count. Saved rewards, module ratings, history, progression and XP rules are not
+changed or migrated. Viewing the dialog, choosing Replay or leaving grants nothing by itself.
+
+A native modal dialog now makes the background inert, contains in-page keyboard
+navigation, focuses its heading, restores focus when possible, and locks/restores
+background scrolling. Escape and a visible 44px+ Finish for now action leave
+immediately, including during animation. Replay and the existing next/home
+callbacks remain explicit. Actions waiting for the reveal are actually hidden,
+so keyboard users cannot activate invisible controls. Native Tab can still reach
+browser chrome; it cannot reach controls in the background game.
+
+The celebration is a finite companion/chest reveal and one sparkle burst.
+Reduced motion and Skip remove the extra movement; Skip does not launch a fresh
+burst. The reveal clock pauses while hidden, is cancellable, and never rewinds
+an already-ready screen. Redundant Learned/treasure/next columns and promises of
+new content tomorrow were replaced with a compact saved-result/next summary.
+The selected family companion and existing reward artwork are retained.
+
+Every completion now exposes one concrete, optional off-screen family idea.
+A small shared prompt map covers core activities across all age bands and has a
+draw-and-discuss fallback. Early library/journal prompts reuse the same source
+for sounds, words, numbers, shapes and paths. First-mission/starter progress and
+optional reminder information remain available without pressuring a daily streak.
+
+723 unit tests pass, including five new summary/prompt checks. The native modal
+browser check covers 0/14/8-star cases, partial and supported results, phone fit,
+focus/scroll restoration, Escape/Finish, hidden/skipped reveal and reduced motion
+at 320/390/1366px. The shared game-feel regression passes 27/27 across all ages.
+Real local routers verify Tiny Stars four-star and Super Kids six-star awards
+against saved totals/history and no extra award on finishing. The full Star Catch
+flow verifies its 14-star quantity, 13 first choices/two retries, book prompt and
+parent recap. Public/sign-in/signup, all three age homes/libraries, parent PIN,
+large-text and keyboard navigation pass. Synthetic data/controlled or blocked
+voice are used with external APIs blocked. The fixture's unwrapped debug output
+was fixed after proving its overflow existed before the modal opened.
+
+Production build passes; publication/live verification is recorded below after
+release. No account/family record or email/campaign was used. Actual signed-in
+production play, physical iOS/Android modal/audio feel and engagement gains remain
+unverified. Goal stays active.
+
+Next observed product friction: Tiny Stars and Super Kids Explore paths can open
+another dashboard, then require All activities and a map/path choice before a
+named activity is reachable. The reward integration test followed these real
+routes. Reassess this navigation depth as a product issue; it is not yet a proven
+cause of family drop-off. Actual usage still requires the pending analytics
+connection, not another synthetic completion count.
+
 ## Star Catch: a word sky, readable choices and honest retry evidence - 2026-12-02
 
 Star Catch is guided matching practice. It now lights an illustrated twelve-star

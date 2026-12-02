@@ -23,7 +23,7 @@ for (const age of ['toddler', 'early', 'junior']) {
   const reveal = page.getByTestId('game-complete-reveal')
   await reveal.waitFor()
   check(`${age}: completion has age-appropriate celebration`, await reveal.getByText(titles[age]).count() === 1)
-  const scoreCopy = age === 'toddler' ? 'All 4 clues found!' : '4 of 4 clues solved'
+  const scoreCopy = '4 of 4 choices correct'
   check(`${age}: completion shows an honest completion result`, await reveal.getByText(scoreCopy).count() === 1)
   check(`${age}: completion shows a tangible reward`, await reveal.getByText(/treasure-map clue|treasure XP/i).count() >= 1)
   check(`${age}: completion does not start background Azure speech`, speechRequests === 0)
@@ -35,7 +35,7 @@ for (const age of ['toddler', 'early', 'junior']) {
   check(`${age}: replay returns to a fresh playable game`, await page.getByTestId('game-complete-reveal').count() === 0)
 
   await page.getByRole('button', { name: 'Finish and show reward' }).click()
-  await page.getByTestId('game-complete-reveal').getByRole('button', { name: /next adventure|continue/i }).click()
+  await page.getByTestId('completion-continue').click()
   await page.waitForFunction(() => window.__gameFeelHomeCount === 1)
   check(`${age}: continue returns to the adventure home flow`, await page.evaluate(() => window.__gameFeelHomeCount === 1))
   await page.close()

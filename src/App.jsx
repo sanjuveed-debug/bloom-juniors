@@ -728,6 +728,10 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
             module,
             stars: count,
             ...(unscored ? {} : { total, correct }),
+            ...(sessionData.firstTryCorrect !== undefined ? {
+              firstTryCorrect: sessionData.firstTryCorrect,
+              supportedCorrect: sessionData.supportedCorrect,
+            } : {}),
             eventId: learningEventId,
             firstMission,
             starterPath: starterBefore.active ? {

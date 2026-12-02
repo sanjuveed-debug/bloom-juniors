@@ -9,6 +9,7 @@ import './simple-child-home.css'
 import { resumeDiscovery } from '../utils/resumeDiscovery.js'
 import { PRACTICE_ACTIVITIES } from '../utils/foundationPractice.js'
 import StoryShadowStage from './StoryShadowStage.jsx'
+import { getActivityHomeIdea } from '../utils/activityHomeIdeas.js'
 
 export const CHILD_ACTIVITIES = [
   ...Object.entries(PRACTICE_ACTIVITIES).map(([id, item]) => ({ id, category: item.category, name: item.title, symbol: item.symbol, color: item.color, note: item.idea, prompt: item.prompt })),
@@ -17,12 +18,12 @@ export const CHILD_ACTIVITIES = [
   { id: 'mixing-lab', category: 'Discovery', name: 'Mixing Lab', symbol: '⚗', color: 'blue', image: '/yaagvi-secret-world.webp', note: 'Predict. Mix. Watch what happens.', prompt: 'What will vinegar do to baking soda?' },
   ...Object.entries(COLLECTION_ADVENTURES).filter(([, config]) => !config.ageGroup).map(([id, config]) => ({ id, category: 'Numbers', name: config.title, symbol: id === 'basket' ? '2' : '3', color: 'green', image: '/yaagvi-secret-world.webp', note: config.idea, prompt: config.prompt })),
   { id: 'picnic', category: 'Numbers', name: 'The Picnic', symbol: '123', color: 'ochre', image: '/yaagvi-secret-world.webp', note: 'One friend. One plate. A place for everyone.', prompt: 'Can you put out one spoon for each person at dinner?' },
-  { id: 'phonics', category: 'Sounds', name: 'Sound Pop', symbol: 'Aa', color: 'rose', image: '/sound-pop-map-3d-v1.webp', note: 'Listen. Find the sound.', prompt: 'What else starts with a sound you heard?' },
-  { id: 'tricky', category: 'Sounds', name: 'Star Catch', symbol: '★', color: 'purple', note: 'Match a word. Light your sky.', prompt: 'Can you find one of today’s words in a book?' },
-  { id: 'math', category: 'Numbers', name: 'Number World', symbol: '123', color: 'ochre', image: '/yaagvi-secret-world.webp', note: 'Count a little collection.', prompt: 'Can you count the spoons as we set the table?' },
+  { id: 'phonics', category: 'Sounds', name: 'Sound Pop', symbol: 'Aa', color: 'rose', image: '/sound-pop-map-3d-v1.webp', note: 'Listen. Find the sound.', prompt: getActivityHomeIdea('phonics') },
+  { id: 'tricky', category: 'Sounds', name: 'Star Catch', symbol: '★', color: 'purple', note: 'Match a word. Light your sky.', prompt: getActivityHomeIdea('tricky') },
+  { id: 'math', category: 'Numbers', name: 'Number World', symbol: '123', color: 'ochre', image: '/yaagvi-secret-world.webp', note: 'Count a little collection.', prompt: getActivityHomeIdea('math') },
   { id: 'story', category: 'Stories', name: 'Story Room', symbol: 'Ab', color: 'green', image: '/stories/yaagvi-explorer/page-1.png', note: 'Watch, listen, and step into Bumi’s story.', prompt: 'What changed when the torch moved closer to the paper rabbit?' },
-  { id: 'shapes', category: 'Discovery', name: 'Shape World', symbol: '◇', color: 'blue', image: '/dream-projects/rainbow-treehouse-complete-v2.webp', note: 'Look at shapes all around us.', prompt: 'Which shapes can you find in this room?' },
-  { id: 'logic', category: 'Discovery', name: 'Puzzle Quest', symbol: '↗', color: 'purple', image: '/yaagvi-secret-world.webp', note: 'Plan a path. Try it out.', prompt: 'How did you choose which way to go?' },
+  { id: 'shapes', category: 'Discovery', name: 'Shape World', symbol: '◇', color: 'blue', image: '/dream-projects/rainbow-treehouse-complete-v2.webp', note: 'Look at shapes all around us.', prompt: getActivityHomeIdea('shapes') },
+  { id: 'logic', category: 'Discovery', name: 'Puzzle Quest', symbol: '↗', color: 'purple', image: '/yaagvi-secret-world.webp', note: 'Plan a path. Try it out.', prompt: getActivityHomeIdea('logic') },
 ]
 
 function NavIcon({ name }) {

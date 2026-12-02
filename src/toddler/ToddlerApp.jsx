@@ -1485,7 +1485,7 @@ export default function ToddlerApp({ profileId, profileName, profileAgeGroup, on
       ].filter(Boolean).join(' ')
       window.dispatchEvent(new CustomEvent('bloom:game-complete',{detail:{
         module:moduleId,
-        stars,
+        stars: correct,
         total,
         correct,
         eventId,
