@@ -1,5 +1,5 @@
 import { buildFounderRetentionReport, isValidSignupSince } from '../../src/utils/founderRetention.js'
-import { authenticateFounder, json, readAuthUsers, readRows } from './_founder-auth.js'
+import { authenticateFounder, FOUNDER_READ_LIMIT, json, readAuthUsers, readRows } from './_founder-auth.js'
 
 function safeTimezone(value) {
   const timezone = String(value || 'UTC').slice(0, 80)
@@ -23,12 +23,13 @@ export async function onRequestGet({ request, env }) {
   const signupSince = url.searchParams.get('signupSince') || ''
   if (!isValidSignupSince(signupSince)) return json({ error: 'Choose a valid signup date (YYYY-MM-DD)' }, 400)
 
+  const budget = { remaining: FOUNDER_READ_LIMIT }
   try {
     const [profiles, progressRows, guardians, authUsers] = await Promise.all([
-      readRows(supabaseUrl, serviceKey, 'child_profiles', 'id,user_id,age_group,created_at,school_id'),
-      readRows(supabaseUrl, serviceKey, 'child_progress', 'user_id,profile_id,progress,updated_at'),
-      readRows(supabaseUrl, serviceKey, 'guardian_profiles', 'user_id,email,school_id,registered_at'),
-      readAuthUsers(supabaseUrl, serviceKey),
+      readRows(supabaseUrl, serviceKey, 'child_profiles', 'id,user_id,age_group,created_at,school_id', budget),
+      readRows(supabaseUrl, serviceKey, 'child_progress', 'user_id,profile_id,progress,updated_at', budget),
+      readRows(supabaseUrl, serviceKey, 'guardian_profiles', 'user_id,email,school_id,registered_at', budget),
+      readAuthUsers(supabaseUrl, serviceKey, budget),
     ])
     const report = buildFounderRetentionReport(
       { profiles, progressRows, guardians, authUsers },
@@ -36,6 +37,7 @@ export async function onRequestGet({ request, env }) {
     )
     return json(report)
   } catch {
-    return json({ error: 'Could not load retention data' }, 502)
+    budget.remaining = 0
+    return json({ error: 'Could not load a complete retention snapshot. No partial totals are shown. Please retry.' }, 502)
   }
 }

@@ -6,7 +6,7 @@ import {
   REACTIVATION_BATCH_SIZE,
 } from '../../src/utils/founderReactivation.js'
 import { buildPersonalizedReminder, buildReminderDeepLink } from '../../src/utils/personalizedReminder.js'
-import { authenticateFounder, json, readAuthUsers, readRows } from './_founder-auth.js'
+import { authenticateFounder, FOUNDER_READ_LIMIT, json, readAuthUsers, readRows } from './_founder-auth.js'
 import { emailRequestKey, sendEmailOnce, verifiedAccountEmail } from './_email-delivery.js'
 
 function escapeHtml(value) {
@@ -85,12 +85,13 @@ export async function onRequestPost({ request, env }) {
     return json({ error: 'Reactivation email is not configured' }, 503)
   }
 
+  const budget = { remaining: FOUNDER_READ_LIMIT }
   try {
     const [profiles, progressRows, guardians, authUsers] = await Promise.all([
-      readRows(supabaseUrl, serviceKey, 'child_profiles', 'id,user_id,name,age_group,created_at,school_id'),
-      readRows(supabaseUrl, serviceKey, 'child_progress', 'user_id,profile_id,progress,updated_at'),
-      readRows(supabaseUrl, serviceKey, 'guardian_profiles', 'user_id,email,school_id,registered_at'),
-      readAuthUsers(supabaseUrl, serviceKey),
+      readRows(supabaseUrl, serviceKey, 'child_profiles', 'id,user_id,name,age_group,created_at,school_id', budget),
+      readRows(supabaseUrl, serviceKey, 'child_progress', 'user_id,profile_id,progress,updated_at', budget),
+      readRows(supabaseUrl, serviceKey, 'guardian_profiles', 'user_id,email,school_id,registered_at', budget),
+      readAuthUsers(supabaseUrl, serviceKey, budget),
     ])
     const candidates = buildReactivationCandidates(
       { profiles, progressRows, guardians, authUsers },
@@ -133,6 +134,7 @@ export async function onRequestPost({ request, env }) {
       failed,
     })
   } catch {
+    budget.remaining = 0
     return json({ error: 'Could not run the reactivation campaign' }, 502)
   }
 }

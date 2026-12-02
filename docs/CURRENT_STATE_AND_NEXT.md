@@ -1,5 +1,45 @@
 # Bloom Juniors: Current State and Next
 
+## Complete paged founder source reads - 2026-12-02
+
+Founder reporting and manual campaign review now share paginated source reads.
+Tables use their actual unique keys, exact Content-Range totals and keyset cursors;
+Auth users use explicit page numbers and X-Total-Count. Smaller server page caps
+do not imply the end of a result. Malformed JSON/metadata, changing totals,
+duplicate identities or missing progress reject the read rather than becoming
+empty or partial totals. The same complete-read gate precedes any campaign send.
+
+A shared 20-page source budget plus one founder authentication and eight bounded
+campaign sends (three direct external calls each) stays at most 45 direct external
+requests. Redirects are rejected and source calls time out after eight seconds.
+Failed snapshots stop sibling readers from issuing further requests. Reports
+show a clear incomplete-snapshot error and hide prior totals, with Retry. This
+budget can explicitly reject larger populations; it does not silently truncate
+them. Server-side aggregation is the upgrade path. Paged sources are separate
+reads, not one cross-table database transaction; existing saved activity history
+can still be incomplete independently of source pagination.
+
+681 unit tests pass. A 1,605-family integration fixture with a 333-row server cap
+reads all 20 pages, including completed activity after row 1,000. The campaign
+fixture loads that whole audience before eight mocked sends and uses 45 external
+calls. Exhausted/repeated pages produce no totals and no sends. Other tests cover
+empty-but-confirmed data, malformed/missing metadata, changing counts, duplicate
+Auth users, quoted identifiers and stripping unneeded Auth fields. The synthetic
+browser check verifies incomplete-report hiding/retry alongside existing cohort
+and campaign guards. Production build and public configuration checks pass.
+
+The production parser rejected standalone quoted UUID scalars during zero-row
+verification; cursors now use quoted logical expressions instead, which pass for
+all three source tables. Exact headers/order also pass with public-key limit-zero
+reads. No family rows, Auth-admin records or real campaign were accessed. Auth
+pagination uses the current official GoTrue offset headers and installed SDK
+contract; a positive authenticated production read remains unverified. Deployment
+checks pending. Goal remains active.
+
+Next: fresh authorized founder/cohort evidence, then child-experience changes
+guided by measured losses. Pagination correctness does not prove child activation,
+delivery, retention gains or product-market fit.
+
 ## Manual reactivation delivery and progress safety - 2026-12-02
 
 The shared report-reader audit exposed the old manual campaign's unversioned

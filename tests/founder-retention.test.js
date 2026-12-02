@@ -18,6 +18,7 @@ import {
   recordRetentionOpen,
 } from '../src/utils/retentionTelemetry.js'
 import { onRequestGet } from '../functions/api/founder-retention.js'
+import { founderRows, founderUsers } from './helpers/founder-source.js'
 
 const noon = day => new Date(`2026-07-${String(day).padStart(2, '0')}T12:00:00Z`).getTime()
 
@@ -538,14 +539,12 @@ test('founder API returns aggregate retention data without names', async () => {
   globalThis.fetch = async url => {
     const value = String(url)
     if (value.includes('/auth/v1/user')) return new Response(JSON.stringify({ id: 'founder', email: 'founder@example.com' }))
-    if (value.includes('/child_profiles')) return new Response(JSON.stringify([{ ...profile('a', 27, 'early', 'family'), name: 'Must Not Leak' }]))
-    if (value.includes('/child_progress')) return new Response(JSON.stringify([progress('a', [27], 'family')]))
-    if (value.includes('/guardian_profiles')) return new Response(JSON.stringify([
+    if (value.includes('/child_profiles')) return founderRows([{ ...profile('a', 27, 'early', 'family'), name: 'Must Not Leak' }])
+    if (value.includes('/child_progress')) return founderRows([progress('a', [27], 'family')])
+    if (value.includes('/guardian_profiles')) return founderRows([
       { user_id: 'family', school_id: null, registered_at: new Date(noon(27)).toISOString() },
-    ]))
-    if (value.includes('/auth/v1/admin/users')) return new Response(JSON.stringify({
-      users: [{ id: 'family', created_at: new Date(noon(27)).toISOString(), email: 'must-not-leak@example.com' }],
-    }))
+    ])
+    if (value.includes('/auth/v1/admin/users')) return founderUsers([{ id: 'family', created_at: new Date(noon(27)).toISOString(), email: 'must-not-leak@example.com' }])
     return new Response('[]')
   }
   try {

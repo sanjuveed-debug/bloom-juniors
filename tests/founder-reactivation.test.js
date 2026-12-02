@@ -8,6 +8,7 @@ import {
 } from '../src/utils/founderReactivation.js'
 import { onRequestPost } from '../functions/api/founder-reactivation.js'
 import { emailLedger } from './helpers/email-ledger.js'
+import { founderRows, founderUsers } from './helpers/founder-source.js'
 
 const now = new Date('2026-08-05T12:00:00Z')
 const day = offset => now.getTime() + offset * 86400000
@@ -102,10 +103,10 @@ async function safetyScenario(options = {}) {
       const user = source.authUsers.find(user => url.pathname.endsWith(`/${user.id}`))
       return Response.json({ ...user, email: 'fresh-verified@example.test', ...(options.unconfirmed ? { email_confirmed_at: null } : {}) })
     }
-    if (url.pathname === '/auth/v1/admin/users') return Response.json({ users: source.authUsers })
-    if (url.pathname.endsWith('/child_profiles')) return Response.json(source.profiles)
-    if (url.pathname.endsWith('/guardian_profiles')) return Response.json(source.guardians)
-    if (url.pathname.endsWith('/child_progress') && init.method !== 'PATCH') return Response.json(structuredClone(source.progressRows))
+    if (url.pathname === '/auth/v1/admin/users') return founderUsers(source.authUsers)
+    if (url.pathname.endsWith('/child_profiles')) return founderRows(source.profiles)
+    if (url.pathname.endsWith('/guardian_profiles')) return founderRows(source.guardians)
+    if (url.pathname.endsWith('/child_progress') && init.method !== 'PATCH') return founderRows(structuredClone(source.progressRows))
     if (url.hostname === 'api.resend.com') {
       attempts.push({ key: init.headers['Idempotency-Key'], body: JSON.parse(init.body) })
       if (options.concurrentEdit) { row.progress.totalStars = 99; row.updated_at = '2026-12-01T12:00:00Z' }
@@ -201,9 +202,9 @@ test('founder reactivation endpoint sends once and returns aggregate results onl
       return new Response(JSON.stringify({ id: 'founder', email: 'founder@example.com' }))
     }
     if (value.includes('/auth/v1/admin/users/eligible-family')) return Response.json(source.authUsers[0])
-    if (value.includes('/auth/v1/admin/users')) return Response.json({ users: source.authUsers })
-    if (value.includes('/child_profiles')) return new Response(JSON.stringify(source.profiles))
-    if (value.includes('/guardian_profiles')) return new Response(JSON.stringify(source.guardians))
+    if (value.includes('/auth/v1/admin/users')) return founderUsers(source.authUsers)
+    if (value.includes('/child_profiles')) return founderRows(source.profiles)
+    if (value.includes('/guardian_profiles')) return founderRows(source.guardians)
     if (value.includes('/child_progress') && options.method === 'PATCH') {
       const patch = JSON.parse(options.body)
       assert.equal(new URL(value).searchParams.get('updated_at'), `eq.${source.progressRows[0].updated_at}`)
@@ -211,7 +212,7 @@ test('founder reactivation endpoint sends once and returns aggregate results onl
       Object.assign(source.progressRows[0], patch)
       return Response.json([source.progressRows[0]])
     }
-    if (value.includes('/child_progress')) return new Response(JSON.stringify(source.progressRows))
+    if (value.includes('/child_progress')) return founderRows(source.progressRows)
     if (value === 'https://api.resend.com/emails') {
       sentEmails.push({ headers: options.headers, body: JSON.parse(options.body) })
       return new Response(JSON.stringify({ id: 'email-1' }), { status: 200 })
