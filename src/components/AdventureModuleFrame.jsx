@@ -9,6 +9,7 @@ import GameCompleteReveal from './GameCompleteReveal.jsx'
 import { recordActivationTelemetry } from '../utils/retentionTelemetry.js'
 import { trackEvent } from '../utils/analytics.js'
 import { formatLocalDate } from '../utils/date.js'
+import { useVisibilityTimers } from '../hooks/useVisibilityTimers.js'
 
 const META = {
   phonics:['Echo Jungle','🎤'],math:['Number Falls','🔢'],tricky:['Starry Caves','⭐'],story:['Story Tree','📖'],shapes:['Shape River','🔷'],logic:['Puzzle Pass','🧩'],davinci:['Rainbow Mountain','🎨'],shop:['Treasure Market','🛍️'],worldgk:['World Lookout','🌍'],science:['Wonder Springs','🔬'],planets:['Moon Camp','🪐'],anatomy:['Body Basecamp','🫀'],exercise:['Movement Meadow','🏃'],arcade:['Treasure Arcade','🎮'],sacred:['Story Temple','🕊️'],piggybank:['Coin Cove','🐷'],
@@ -49,6 +50,14 @@ export default function AdventureModuleFrame({ moduleId, ageGroup='early', progr
   const [completion,setCompletion]=useState(null)
   const [answerFeedback,setAnswerFeedback]=useState(null)
   const [runKey,setRunKey]=useState(0)
+  const startTimers = useVisibilityTimers()
+  const directStart = progress?.childInterest?.active?.source === 'library'
+  useEffect(() => {
+    if (!directStart) return
+    // Direct picture cards replace the arrival card's explicit Play gesture.
+    startTimers.track(() => window.dispatchEvent(new CustomEvent('bloom:module-started', { detail: { moduleId } })), 180)
+    return () => startTimers.clearAll()
+  }, [directStart, moduleId, runKey, startTimers])
   const treasureTimer=useRef(null)
   const answerTimer=useRef(null)
   const mainRef=useRef(null)

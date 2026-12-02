@@ -1,0 +1,5 @@
+.tiny-choice button:focus-visible{outline:3px solid #243f35;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){
+  .tiny-choice [data-testid="toddler-counting-scene"] button{transform:none!important;transition:none!important}
+  .tiny-choice section{opacity:1!important}
+}

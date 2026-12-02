@@ -1,5 +1,44 @@
 # Bloom Juniors: Current State and Next
 
+## Calmer Tiny Stars practice and reliable feedback - 2026-12-03
+
+A real-router regression reproduced a Tiny choice game moving to question two
+while hidden. All seven choice games now use the existing visibility-aware
+feedback scheduler, atomic input locks and an active-session guard. Feedback,
+retry unlocks, next-question narration and the final completion wait while hidden.
+Home cancels pending transitions and speech; late voice callbacks cannot advance
+or award after leaving. Hear cannot interrupt answer feedback. The shared frame
+also sends the existing module-started signal after a direct library launch so
+Tiny's initial question narration is no longer lost when skipping the arrival
+card. Its short startup delay pauses hidden and cancels on exit.
+
+The seven choice games use softer subject backgrounds, readable dark navigation
+and a warm study card. Continuous picture/swatch pulsing and shape wobbling are
+removed from the study material. The finite companion reaction and tap-to-count
+feedback remain. Counting uses a short direct transform; keyboard selection and
+reduced motion keep it static. Live reduced-motion changes are enforced by CSS
+as well as the initial motion preference. Question transitions are a brief fade.
+
+All choice games now pass first-try/supported/completed counts through the real
+router to session history and completion. The existing first-choice score,
+accuracy and reward quantity are preserved. A supported final match cannot become
+a first-choice answer. The modal distinguishes all matches from first choices,
+and the parent recap shows the retry support. Other legacy module completions
+without this evidence keep their existing representation; nothing is backfilled.
+
+726 unit tests pass, including three actual-handler retry/reward/late-callback
+tests. The real Tiny router check covers hidden ordinary/final feedback, two
+retries and a supported match, exact three-star saving, modal/parent support copy,
+late callback after exit, initial narration signal and all seven study pictures
+without infinite animation. 320/390/1366px fit and a live reduced-motion change
+pass; mobile screenshots were inspected. Tiny/Junior real four/six-star awards,
+direct Explore/classroom/premium/family settings checks and the shared game-feel
+regression (27/27) pass. Production build/public config preflight pass. Synthetic
+local profiles, controlled voice and blocked external/cloud APIs are used.
+
+Release verification pending. Physical-device audio/touch feel and actual family
+activation, completion and return use remain unverified. Goal stays active.
+
 ## Direct picture-card Explore for Tiny Stars and Super Kids - 2026-12-03
 
 Explore previously fell through to the legacy guided dashboard. Fresh children

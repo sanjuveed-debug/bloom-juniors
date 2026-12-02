@@ -1,9 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import confetti from '../lib/celebrate.js'
 import { useSpeech } from '../hooks/useSpeech.js'
 import { speakThenAdvance } from '../utils/speechAdvance.js'
 import YaagviCharacter from './YaagviCharacter.jsx'
+import { useVisibilityTimers } from '../hooks/useVisibilityTimers.js'
+import './tiny-choice.css'
 
 export default function ToddlerChoiceAdventure({
   moduleId,
@@ -19,7 +21,7 @@ export default function ToddlerChoiceAdventure({
   correctSpeechOf,
   renderVisual,
   renderOption,
-  background = 'linear-gradient(145deg,#6d28d9,#db2777 58%,#f97316)',
+  background = 'linear-gradient(145deg,#d4e9ed,#edf0dc)',
   level = 1,
   onBack,
   onDone,
@@ -33,37 +35,47 @@ export default function ToddlerChoiceAdventure({
   const attemptsRef = useRef(0)
   const lockedRef = useRef(false)
   const completedRef = useRef(false)
-  const timersRef = useRef([])
-  const { speak, speaking, primeSpeech } = useSpeech()
+  const activeRef = useRef(true)
+  const timers = useVisibilityTimers()
+  const reduced = useReducedMotion()
+  const { speak, speaking, primeSpeech, stopSpeaking } = useSpeech()
   const current = questions[questionIndex]
   const answer = answerOf(current)
   const options = optionsOf(current)
 
   const hearQuestion = (question = current) => {
-    if (!question) return
+    if (!question || !activeRef.current || lockedRef.current) return
     primeSpeech()
     speak(speechOf(question), { mood: 'question', rate: 0.84 })
   }
 
   useEffect(() => {
+    activeRef.current = true
     const start = event => {
       if (event.detail?.moduleId !== moduleId) return
-      const id = window.setTimeout(() => hearQuestion(questions[0]), 180)
-      timersRef.current.push(id)
+      timers.track(() => hearQuestion(questions[0]), 180)
     }
     window.addEventListener('bloom:module-started', start)
     return () => {
       window.removeEventListener('bloom:module-started', start)
-      timersRef.current.forEach(clearTimeout)
-      timersRef.current = []
+      activeRef.current = false
+      timers.clearAll()
     }
   // The game session is fixed for the lifetime of this mounted adventure.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [moduleId])
 
+  const leave = () => {
+    activeRef.current = false
+    timers.clearAll()
+    stopSpeaking()
+    onBack()
+  }
+
   const choose = option => {
-    if (lockedRef.current || completedRef.current) return
+    if (!activeRef.current || lockedRef.current || completedRef.current) return
     lockedRef.current = true
+    stopSpeaking()
     setSelected(option)
 
     if (option !== answer) {
@@ -79,7 +91,7 @@ export default function ToddlerChoiceAdventure({
         setSelected(null)
         setMessage(guided ? 'Tap the glowing choice.' : '')
         lockedRef.current = false
-      }, timersRef, { minMs: 600, maxMs: 2200 })
+      }, null, { minMs: 600, maxMs: 2200, scheduler: timers, isActive: () => activeRef.current })
       return
     }
 
@@ -91,7 +103,7 @@ export default function ToddlerChoiceAdventure({
     speakThenAdvance(speak, correctSpeechOf(current), { mood: 'celebrate', rate: 0.84 }, () => {
       if (questionIndex >= questions.length - 1) {
         completedRef.current = true
-        onDone(nextScore, questions.length)
+        onDone(nextScore, questions.length, { firstTryCorrect: nextScore, supportedCorrect: questions.length - nextScore, completedCorrect: questions.length })
         return
       }
       const nextIndex = questionIndex + 1
@@ -101,17 +113,15 @@ export default function ToddlerChoiceAdventure({
       setMessage('')
       setQuestionIndex(nextIndex)
       lockedRef.current = false
-      const id = window.setTimeout(() => hearQuestion(questions[nextIndex]), 160)
-      timersRef.current.push(id)
-    }, timersRef, { minMs: 700, maxMs: 2400 })
+      timers.track(() => hearQuestion(questions[nextIndex]), 160)
+    }, null, { minMs: 700, maxMs: 2400, scheduler: timers, isActive: () => activeRef.current })
   }
 
   return (
-    <div className="relative min-h-[100dvh] overflow-hidden px-3 pb-8 pt-safe text-white" style={{ background }}>
-      <div className="game-ambient pointer-events-none absolute inset-0 opacity-70" />
+    <div className="tiny-choice relative min-h-[100dvh] overflow-hidden px-3 pb-8 pt-safe text-[#243f35]" style={{ background }}>
       <header className="relative z-10 mx-auto flex max-w-4xl items-center justify-between py-3">
-        <button onClick={onBack} className="min-h-11 rounded-full border-2 border-white/30 bg-black/15 px-4 font-round text-sm font-black">← Map</button>
-        <button aria-label="Hear Bumi read this question" onClick={() => hearQuestion()} className="flex min-h-11 items-center gap-2 rounded-full border-2 border-white/35 bg-white/20 px-4 font-round text-sm font-black"><span className="text-xl">{speaking ? '🔊' : '🔈'}</span><span>Hear Bumi</span></button>
+        <button onClick={leave} className="min-h-11 rounded-full border-2 border-[#9fbaad] bg-white/80 px-4 font-round text-sm font-black">← Home</button>
+        <button aria-label="Hear Bumi read this question" disabled={selected !== null} onClick={() => hearQuestion()} className="flex min-h-11 items-center gap-2 rounded-full border-2 border-[#9fbaad] bg-white/80 px-4 font-round text-sm font-black disabled:opacity-60"><span className="text-xl">{speaking ? '🔊' : '🔈'}</span><span>Hear Bumi</span></button>
       </header>
 
       <main className="relative z-10 mx-auto mt-2 max-w-4xl rounded-[32px] border-4 border-white/35 bg-[#fff8e8]/95 p-4 text-[#3b1607] shadow-2xl sm:p-7">
@@ -129,7 +139,7 @@ export default function ToddlerChoiceAdventure({
           {questions.map((_, index) => <span key={index} className={`h-2 flex-1 rounded-full ${index < questionIndex ? 'bg-emerald-500' : index === questionIndex ? 'bg-orange-500' : 'bg-[#dec9a7]'}`} />)}
         </div>
 
-        <motion.section key={`${moduleId}-${questionIndex}`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="mt-5 text-center">
+        <motion.section key={`${moduleId}-${questionIndex}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: reduced ? 0 : .2, ease: [.23, 1, .32, 1] }} className="mt-5 text-center">
           <div className="mx-auto grid min-h-44 max-w-xl place-items-center rounded-[28px] border-2 border-[#efd4a6] bg-white/80 p-4 shadow-inner">
             {renderVisual(current)}
           </div>
@@ -146,10 +156,9 @@ export default function ToddlerChoiceAdventure({
               <motion.button
                 key={String(option)}
                 data-companion-answer={isAnswer ? 'correct' : 'wrong'}
-                whileTap={{ scale: .93 }}
                 onClick={() => choose(option)}
                 disabled={selected !== null}
-                className={`relative min-h-20 rounded-2xl border-[3px] px-2 py-3 font-bubble text-base shadow-md transition sm:text-xl ${
+                className={`relative min-h-20 rounded-2xl border-[3px] px-2 py-3 font-bubble text-base shadow-md transition-colors duration-100 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#243f35] sm:text-xl ${
                   isSelected && isAnswer ? 'border-emerald-600 bg-emerald-500 text-white' :
                   isSelected ? 'border-amber-600 bg-amber-100 text-[#6b4519]' :
                   guided ? 'border-amber-500 bg-amber-100 text-[#5b2b0c] ring-4 ring-amber-300' :

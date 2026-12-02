@@ -2,7 +2,7 @@ import { applyCollectionAction } from '../utils/collectionAdventure.js'
 import TinyPicnic, { TinyHome } from './TinyPicnic.jsx'
 import YaagviCharacter from '../components/YaagviCharacter'
 import React, { useState, useCallback, useEffect, useRef } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import confetti from '../lib/celebrate.js'
 import { useProgress } from '../hooks/useProgress'
 import JarvisOrb from '../components/JarvisOrb'
@@ -1210,6 +1210,8 @@ const SHAPE_GLYPHS = {
 
 function CountingObjectScene({ question }) {
   const [counted, setCounted] = useState([])
+  const [animateObject, setAnimateObject] = useState(false)
+  const reduced = useReducedMotion()
   const toggleObject = index => {
     setCounted(current => current.includes(index)
       ? current.filter(item => item !== index)
@@ -1230,9 +1232,9 @@ function CountingObjectScene({ question }) {
               type="button"
               aria-label={`${moved ? 'Counted' : 'Count'} ${question.emoji} ${index + 1}`}
               aria-pressed={moved}
-              onClick={() => toggleObject(index)}
-              whileTap={{ y: 5, rotateX: 10, scale: .94 }}
-              animate={{ y: moved ? -7 : 0, rotateY: moved ? 8 : 0, scale: moved ? 1.04 : 1 }}
+              onClick={event => { setAnimateObject(event.detail !== 0); toggleObject(index) }}
+              animate={{ transform: moved && !reduced && animateObject ? 'translateY(-7px)' : 'none' }}
+              transition={{ duration: reduced ? 0 : .16, ease: [.23, 1, .32, 1] }}
               data-new={isNew ? 'true' : undefined}
               className={`relative grid h-16 w-16 place-items-center rounded-2xl bg-white text-4xl ${isNew ? 'border-4 border-dashed border-[#f59e0b]' : 'border-2 border-[#76c9d8]'}`}
               style={{ boxShadow: moved ? '0 10px 0 #1686a0, 0 16px 24px rgba(20,91,110,.2)' : '0 7px 0 #83cbd8, 0 12px 20px rgba(20,91,110,.15)', transformStyle: 'preserve-3d' }}
@@ -1262,10 +1264,10 @@ function PictureOption({ picture, word }) {
 // the answer, so the child has to listen and then find the matching picture.
 function ListenCard({ icon, word }) {
   return (
-    <motion.div className="flex flex-col items-center gap-2" animate={{ scale: [1, 1.05, 1] }} transition={{ duration: 2, repeat: Infinity }}>
+    <div className="flex flex-col items-center gap-2">
       <span className="text-7xl leading-none" aria-hidden="true">{icon}</span>
       <span className="rounded-2xl bg-[#3b1607] px-5 py-2 font-bubble text-2xl text-white">{word}</span>
-    </motion.div>
+    </div>
   )
 }
 
@@ -1273,26 +1275,26 @@ function ListenCard({ icon, word }) {
 function TinyVisual({ visual }) {
   if (visual.type === 'listen') return <ListenCard icon={visual.icon} word={visual.word} />
   if (visual.type === 'picture') return (
-    <motion.div className="flex flex-col items-center gap-2" animate={{ scale: [1, 1.08, 1] }} transition={{ duration: 2, repeat: Infinity }}>
+    <div className="flex flex-col items-center gap-2">
       <span className="text-9xl leading-none" aria-hidden="true">{visual.picture}</span>
       {visual.caption && <span className="font-bubble text-xl text-[#85512f]">{visual.caption}</span>}
-    </motion.div>
+    </div>
   )
   if (visual.type === 'colour') return (
-    <motion.div className="flex flex-col items-center" animate={{ scale: [1, 1.06, 1] }} transition={{ duration: 1.8, repeat: Infinity }}>
+    <div className="flex flex-col items-center">
       <span className="text-6xl" aria-hidden="true">{visual.picture}</span>
       <span className="mt-3 h-24 w-24 rounded-full border-4 border-white shadow-xl" style={{ background: visual.hex }} />
-    </motion.div>
+    </div>
   )
   if (visual.type === 'shape') return (
     <div style={{ transform: `rotate(${visual.turn || 0}deg)` }} data-turn={visual.turn || 0}>
-      <motion.svg viewBox="0 0 100 100" className="h-36 w-36" fill={visual.fill} animate={{ rotate: [0, 4, -4, 0] }} transition={{ duration: 2.4, repeat: Infinity }}>{SHAPE_SVG[visual.shape]}</motion.svg>
+      <svg viewBox="0 0 100 100" className="h-36 w-36" fill={visual.fill}>{SHAPE_SVG[visual.shape]}</svg>
     </div>
   )
   if (visual.type === 'count') return <CountingObjectScene key={`${visual.emoji}-${visual.count}-${visual.extra || 0}`} question={visual} />
   if (visual.type === 'letter') return (
     <div className="flex flex-col items-center">
-      <motion.span className="font-bubble text-8xl text-[#7c3aed]" initial={{ scale: .5 }} animate={{ scale: 1 }} transition={{ type: 'spring' }}>{visual.letter}{visual.letter.toLowerCase()}</motion.span>
+      <span className="font-bubble text-8xl text-[#7c3aed]">{visual.letter}{visual.letter.toLowerCase()}</span>
       {visual.picture && <span className="mt-2 text-4xl" aria-hidden="true">{visual.picture}</span>}
       {visual.caption && <span className="font-round text-sm font-black text-[#85512f]">{visual.caption}</span>}
     </div>
@@ -1309,13 +1311,13 @@ function TinyOption({ optionStyle, option }) {
 }
 
 const TODDLER_CHOICE_GAMES = {
-  colours: { title: 'Rainbow Garden', place: 'Rainbow Garden', instruction: 'Look at the colours, then choose.', background: 'linear-gradient(145deg,#ff7a35,#f43f86 52%,#8b5cf6)' },
-  shapes: { title: 'Shape Pond', place: 'Shape Pond', instruction: 'Look at the shapes, then choose.', background: 'linear-gradient(145deg,#0284c7,#22c55e 58%,#facc15)' },
-  numbers: { title: 'Counting Falls', place: 'Counting Falls', instruction: 'Count or listen, then choose.', background: 'linear-gradient(145deg,#2563eb,#06b6d4 55%,#34d399)' },
-  animals: { title: 'Animal Jungle', place: 'Animal Jungle', instruction: 'Listen and think, then find the animal.', background: 'linear-gradient(145deg,#166534,#22c55e 55%,#ca8a04)' },
-  fruits: { title: 'Fruit Orchard', place: 'Fruit Orchard', instruction: 'Listen and think, then pack the picnic.', background: 'linear-gradient(145deg,#ea580c,#f59e0b 52%,#84cc16)' },
-  bodyparts: { title: 'Wiggle Meadow', place: 'Wiggle Meadow', instruction: 'Listen, find it, then point to it on your body.', background: 'linear-gradient(145deg,#db2777,#c026d3 55%,#7c3aed)' },
-  alphabet: { title: 'Letter Tree', place: 'Letter Tree', instruction: 'Listen to the sound, then choose.', background: 'linear-gradient(145deg,#7c3aed,#2563eb 58%,#14b8a6)' },
+  colours: { title: 'Rainbow Garden', place: 'Rainbow Garden', instruction: 'Look at the colours, then choose.', background: 'linear-gradient(145deg,#f6dcd2,#eee3ed)' },
+  shapes: { title: 'Shape Pond', place: 'Shape Pond', instruction: 'Look at the shapes, then choose.', background: 'linear-gradient(145deg,#d2e8ec,#e4edce)' },
+  numbers: { title: 'Counting Falls', place: 'Counting Falls', instruction: 'Count or listen, then choose.', background: 'linear-gradient(145deg,#cde7ed,#ddeddf)' },
+  animals: { title: 'Animal Jungle', place: 'Animal Jungle', instruction: 'Listen and think, then find the animal.', background: 'linear-gradient(145deg,#d5e7d2,#f0e8cb)' },
+  fruits: { title: 'Fruit Orchard', place: 'Fruit Orchard', instruction: 'Listen and think, then pack the picnic.', background: 'linear-gradient(145deg,#f4dfbb,#e1eacd)' },
+  bodyparts: { title: 'Wiggle Meadow', place: 'Wiggle Meadow', instruction: 'Listen, find it, then point to it on your body.', background: 'linear-gradient(145deg,#efdae2,#e4def0)' },
+  alphabet: { title: 'Letter Tree', place: 'Letter Tree', instruction: 'Listen to the sound, then choose.', background: 'linear-gradient(145deg,#e2ddf0,#d5e9e4)' },
 }
 
 export function ToddlerChoiceModule({ moduleId, played = 0, onBack, onDone }) {
@@ -1430,6 +1432,8 @@ export default function ToddlerApp({ profileId, profileName, profileAgeGroup, on
     const firstTreasureToday = progress[moduleId]?.lastPlayedDate !== today
     const total = Math.max(1, Number(sessionTotal) || getToddlerSessionSize(getToddlerLevel(progress[moduleId]?.played || 0), 10))
     const correct = Math.min(total, Math.max(0, Number(stars) || 0))
+    const choiceEvidence = options.firstTryCorrect === correct && options.supportedCorrect === total - correct && options.completedCorrect === total
+      ? { firstTryCorrect: correct, supportedCorrect: total - correct, completedCorrect: total } : {}
     const coinAwarded = correct > 0 && canEarnBloomCoin(progress.avatarWorkshop, moduleId, today)
     const firstMission = !hasCompletedFirstMission(progress)
     const starterBefore = getStarterPathState(progress, 'toddler')
@@ -1470,6 +1474,7 @@ export default function ToddlerApp({ profileId, profileName, profileAgeGroup, on
       total,
       correct,
       accuracy: Math.round((correct / total) * 100),
+      ...choiceEvidence,
       date: Date.now(),
       ...(options.foundationStrands ? { foundationStrands: options.foundationStrands } : {}),
       ...(options.foundationArcs ? { foundationArcs: options.foundationArcs } : {}),
@@ -1489,6 +1494,7 @@ export default function ToddlerApp({ profileId, profileName, profileAgeGroup, on
         stars: correct,
         total,
         correct,
+        ...choiceEvidence,
         eventId,
         reward,
         firstMission,
@@ -1577,13 +1583,13 @@ export default function ToddlerApp({ profileId, profileName, profileAgeGroup, on
   }
 
   const moduleMap = {
-    colours:   <ToddlerChoiceModule moduleId="colours" played={progress.colours?.played || 0} onDone={(s, t) => handleModuleDone('colours', s, t)} onBack={goHome} />,
-    shapes:    <ToddlerChoiceModule moduleId="shapes" played={progress.shapes?.played || 0} onDone={(s, t) => handleModuleDone('shapes', s, t)} onBack={goHome} />,
-    numbers:   <ToddlerChoiceModule moduleId="numbers" played={progress.numbers?.played || 0} onDone={(s, t) => handleModuleDone('numbers', s, t)} onBack={goHome} />,
-    animals:   <ToddlerChoiceModule moduleId="animals" played={progress.animals?.played || 0} onDone={(s, t) => handleModuleDone('animals', s, t)} onBack={goHome} />,
-    fruits:    <ToddlerChoiceModule moduleId="fruits" played={progress.fruits?.played || 0} onDone={(s, t) => handleModuleDone('fruits', s, t)} onBack={goHome} />,
-    bodyparts: <ToddlerChoiceModule moduleId="bodyparts" played={progress.bodyparts?.played || 0} onDone={(s, t) => handleModuleDone('bodyparts', s, t)} onBack={goHome} />,
-    alphabet:  <ToddlerChoiceModule moduleId="alphabet" played={progress.alphabet?.played || 0} onDone={(s, t) => handleModuleDone('alphabet', s, t)} onBack={goHome} />,
+    colours:   <ToddlerChoiceModule moduleId="colours" played={progress.colours?.played || 0} onDone={(s, t, evidence) => handleModuleDone('colours', s, t, evidence)} onBack={goHome} />,
+    shapes:    <ToddlerChoiceModule moduleId="shapes" played={progress.shapes?.played || 0} onDone={(s, t, evidence) => handleModuleDone('shapes', s, t, evidence)} onBack={goHome} />,
+    numbers:   <ToddlerChoiceModule moduleId="numbers" played={progress.numbers?.played || 0} onDone={(s, t, evidence) => handleModuleDone('numbers', s, t, evidence)} onBack={goHome} />,
+    animals:   <ToddlerChoiceModule moduleId="animals" played={progress.animals?.played || 0} onDone={(s, t, evidence) => handleModuleDone('animals', s, t, evidence)} onBack={goHome} />,
+    fruits:    <ToddlerChoiceModule moduleId="fruits" played={progress.fruits?.played || 0} onDone={(s, t, evidence) => handleModuleDone('fruits', s, t, evidence)} onBack={goHome} />,
+    bodyparts: <ToddlerChoiceModule moduleId="bodyparts" played={progress.bodyparts?.played || 0} onDone={(s, t, evidence) => handleModuleDone('bodyparts', s, t, evidence)} onBack={goHome} />,
+    alphabet:  <ToddlerChoiceModule moduleId="alphabet" played={progress.alphabet?.played || 0} onDone={(s, t, evidence) => handleModuleDone('alphabet', s, t, evidence)} onBack={goHome} />,
     quizshow:  <BloomQuizShow ageGroup="toddler" profileName={profileName} played={progress.quizshow?.played || 0} onBack={goHome} onComplete={({ correct, total }) => { handleModuleDone('quizshow', correct, total, { suppressCompletionModal: true }); goHome() }} />,
   }
 

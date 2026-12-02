@@ -946,9 +946,9 @@ export default function ParentZone({ avatar, progress, progressReady = true, pro
                           <p className="font-round opacity-60 leading-none" style={{ fontSize: 10, color: theme.text }}>
                             {fmtDate(s.date)} · {fmtTime(s.date)} · {fmtDuration(s.duration)}
                           </p>
-                          {['math', 'shapes', 'phonics', 'tricky'].includes(s.module) && Number(s.supportedCorrect) > 0 && (
+                          {['math', 'shapes', 'phonics', 'tricky', 'colours', 'numbers', 'animals', 'fruits', 'bodyparts', 'alphabet'].includes(s.module) && Number(s.supportedCorrect) > 0 && (
                             <p className="font-round mt-1 leading-none" style={{ fontSize: 10, color: theme.text }}>
-                              {Number(s.firstTryCorrect) || 0} {['phonics', 'tricky'].includes(s.module) ? 'on first try' : 'independently'} | {Number(s.supportedCorrect)} after support
+                              {Number(s.firstTryCorrect) || 0} {s.module === 'math' || (s.module === 'shapes' && profileAgeGroup !== 'toddler') ? 'independently' : 'on first try'} | {Number(s.supportedCorrect)} after support
                             </p>
                           )}
                           {s.module === 'tricky' && <p className="font-round mt-1 text-xs" style={{ color: theme.text }}>Guided word and picture matching</p>}
