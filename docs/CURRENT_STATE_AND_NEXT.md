@@ -45,7 +45,12 @@ now go to ignored tmp output rather than overwrite protected prior screenshots.
 The guided activation fixture uses the shared readiness path. Production build
 and public cloud-config preflight pass.
 
-Release verification pending. No fresh real-family engagement or retention
+Published source `bcb4ef4` on the existing feature branch to
+https://becb29dc.bloom-juniors.pages.dev / https://bloomjuniors.com/.
+Live three-age/shared-library/parent/founder-report/story-stage JS and relevant
+CSS exactly match the tested build. Public account configuration, guest entry,
+main/service-worker assets, fixture exclusion and public mobile story ending/
+account/free links/reload/replay pass. No fresh real-family engagement or retention
 counts were available. Physical-device feel, positive live authenticated play
 and actual analytics receipt remain unverified. Goal stays active.
 
