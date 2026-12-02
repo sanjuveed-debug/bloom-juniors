@@ -6,14 +6,16 @@ import { parse } from '@babel/parser'
 import { randomUUID } from 'node:crypto'
 const source = readFileSync(new URL('../src/hooks/useProfiles.js', import.meta.url), 'utf8')
 const program = parse(source, { sourceType: 'module' }).program.body
-const executable = program.filter(node => node.type !== 'ImportDeclaration').map(node => {
+const deletions = readFileSync(new URL('../src/utils/profileDeletions.js', import.meta.url), 'utf8').replace(/^export /gm, '')
+const executable = deletions + '\n' + program.filter(node => node.type !== 'ImportDeclaration').map(node => {
   const body = node.type === 'ExportNamedDeclaration' ? node.declaration : node
   return source.slice(body.start, body.end)
 }).join('\n')
 const tick = () => new Promise(resolve => setImmediate(resolve))
-function harness(entries = [], initialUser = 'mount', save = async () => {}, localOwnerId = null) {
+function harness(entries = [], initialUser = 'mount', save = async () => {}, localOwnerId = null, remove = async () => {}) {
   const effects = [], states = [], requests = [], timers = [], writes = [], errors = []
   const storage = new Map(entries)
+  let failDeletionStorage = false
   const releases = []
   let auth
   const context = {
@@ -22,11 +24,14 @@ function harness(entries = [], initialUser = 'mount', save = async () => {}, loc
     useEffect: fn => effects.push(fn),
     localStorage: {
       getItem: key => storage.get(key) ?? null,
-      setItem: (key, value) => { storage.set(key, value); if (key.startsWith('eduapp_profiles_v1')) writes.push(key) },
+      setItem: (key, value) => {
+        if (failDeletionStorage && key.startsWith('eduapp_profile_deletions_v1:')) throw Error('Synthetic full storage')
+        storage.set(key, value); if (key.startsWith('eduapp_profiles_v1')) writes.push(key)
+      },
       removeItem: key => storage.delete(key),
     },
     loadCloudProfiles: () => new Promise((resolve, reject) => requests.push({ resolve, reject })),
-    saveCloudProfile: save, reportSyncError: () => errors.push('sync'), crypto: { randomUUID },
+    saveCloudProfile: save, deleteCloudProfile: remove, reportSyncError: () => errors.push('sync'), crypto: { randomUUID },
     window: { setTimeout: fn => releases.push(fn) },
     setTimeout: fn => { timers.push(fn); return timers.length }, clearTimeout: () => {},
     supabase: { auth: { onAuthStateChange: fn => { auth = fn; return { data: { subscription: { unsubscribe() {} } } } } } },
@@ -34,7 +39,7 @@ function harness(entries = [], initialUser = 'mount', save = async () => {}, loc
   const api = vm.runInNewContext(`(() => { ${executable}; return useProfiles })()`, context)(localOwnerId)
   const cleanups = effects.map(fn => fn()).filter(Boolean)
   if (initialUser) { auth('INITIAL_SESSION', { user: { id: initialUser } }); timers.shift()() }
-  return { api, states, requests, timers, releases, writes, errors, storage, auth: (...args) => auth(...args), cleanup: () => cleanups.forEach(fn => fn()) }
+  return { api, states, requests, timers, releases, writes, errors, storage, failDeletionStorage: () => { failDeletionStorage = true }, auth: (...args) => auth(...args), cleanup: () => cleanups.forEach(fn => fn()) }
 }
 test('registration reset cannot be undone by an older profile read', async () => {
   const h = harness()
@@ -177,5 +182,72 @@ test('a failed retry retains the unconfirmed profile instead of pretending it sa
   assert.equal(h.states[0][0].id, 'pending')
   assert.equal(JSON.parse(h.storage.get('eduapp_profiles_v1:owner'))[0].pendingCloudSave, true)
   assert.equal(h.errors.length, 1)
+  h.cleanup()
+})
+
+test('deletion wins over a delayed create, never returns its ID and clears its local backup', async () => {
+  let finish
+  const removed = [], saves = []
+  const h = harness([], 'owner', profile => { saves.push(profile); return new Promise(resolve => { finish = resolve }) }, null, async (id, owner) => removed.push({ id, owner }))
+  const creating = h.api.createProfileAndWait('Synthetic child')
+  const cancelled = assert.rejects(creating, /deleted/)
+  const id = saves[0].id
+  h.api.switchProfile(id)
+  h.storage.set(`eduapp_progress_${id}`, '{"stars":3}')
+  h.storage.set(`eduapp_sync_outbox_${id}`, '{"stars":4}')
+  assert.equal(h.api.deleteProfile(id), true)
+  assert.equal(removed.length, 0, 'cloud deletion waits for the write to finish')
+  finish()
+  await cancelled; await tick()
+  assert.equal(saves.length, 1, 'cancelled creation never retries')
+  assert.ok(removed.every(item => item.id === id && item.owner === 'owner'))
+  assert.equal(h.states[0].length, 0)
+  assert.equal(h.states[1], null)
+  assert.equal(h.storage.has(`eduapp_progress_${id}`), false)
+  assert.equal(h.storage.has(`eduapp_sync_outbox_${id}`), false)
+  assert.equal(JSON.parse(h.storage.get('eduapp_profile_deletions_v1:owner'))[id], false)
+  h.requests[0].resolve([{ id, name: 'Stale snapshot of deleted child' }]); await tick()
+  assert.equal(h.states[0].length, 0, 'completed deletion still rejects an older cloud list')
+  h.cleanup()
+})
+
+test('a failed create deleted during retry does not start another write', async () => {
+  let fail
+  const saves = []
+  const h = harness([], 'owner', profile => { saves.push(profile); return new Promise((_, reject) => { fail = reject }) })
+  const creating = h.api.createProfileAndWait('Synthetic child')
+  const cancelled = assert.rejects(creating)
+  h.api.deleteProfile(saves[0].id)
+  fail(Error('Synthetic failed upload'))
+  await cancelled; await tick()
+  assert.equal(saves.length, 1)
+  assert.equal(h.releases.length, 1, 'only the reservation release runs, no retry timer')
+  h.cleanup()
+})
+
+test('offline deletion survives reload, retries only for its owner and hides stale cloud rows', async () => {
+  const h = harness([['eduapp_profiles_v1:owner', '[{"id":"child","name":"Synthetic child"}]']], 'owner', undefined, null, async () => { throw Error('offline') })
+  h.api.deleteProfile('child'); await tick()
+  assert.equal(JSON.parse(h.storage.get('eduapp_profile_deletions_v1:owner')).child, true)
+  const entries = Array.from(h.storage)
+  const removed = []
+  const other = harness(entries, 'other', undefined, null, async (...args) => removed.push(args))
+  other.requests[0].resolve([]); await tick()
+  assert.equal(removed.length, 0)
+  const restored = harness(entries, 'owner', undefined, null, async (...args) => removed.push(args))
+  restored.requests[0].resolve([{ id: 'child', name: 'Still in cloud' }]); await tick()
+  assert.equal(restored.states[0].length, 0)
+  assert.deepEqual(removed, [['child', 'owner']])
+  assert.equal(JSON.parse(restored.storage.get('eduapp_profile_deletions_v1:owner')).child, false)
+  h.cleanup(); other.cleanup(); restored.cleanup()
+})
+
+test('a deletion is retained when device storage cannot save its retry record', () => {
+  const h = harness([['eduapp_profiles_v1:owner', '[{"id":"child"}]']], 'owner')
+  h.storage.set('eduapp_progress_child', '{"stars":3}')
+  h.failDeletionStorage()
+  assert.equal(h.api.deleteProfile('child'), false)
+  assert.equal(h.states[0][0].id, 'child')
+  assert.equal(h.storage.get('eduapp_progress_child'), '{"stars":3}')
   h.cleanup()
 })

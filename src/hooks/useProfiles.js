@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect, useRef } from 'react'
 import { isSupabaseConfigured, supabase } from '../lib/supabase.js'
 import { deleteCloudProfile, loadCloudProfiles, saveCloudProfile } from '../services/cloudStore.js'
 import { reportSyncError } from '../utils/syncStatus.js'
+import { isProfileDeleted, readProfileDeletions, recordProfileDeletion } from '../utils/profileDeletions.js'
 
 const PROFILES_KEY = 'eduapp_profiles_v1'
 const ACTIVE_KEY   = 'eduapp_active_profile'
@@ -35,7 +36,7 @@ function loadProfiles(owner = '') {
       return []
     }
     const parsed = JSON.parse(raw)
-    return Array.isArray(parsed) ? parsed : []
+    return Array.isArray(parsed) ? parsed.filter(profile => !isProfileDeleted(owner, profile.id)) : []
   } catch { return [] }
 }
 
@@ -43,7 +44,7 @@ function loadActiveId(owner = '') {
   if (owner === null) return null
   let stored
   try { stored = localStorage.getItem(cacheKey(ACTIVE_KEY, owner)) } catch {}
-  if (stored) return stored
+  if (stored && !isProfileDeleted(owner, stored)) return stored
   // Auto-select if only one profile
   const profiles = loadProfiles(owner)
   if (profiles.length === 1) return profiles[0].id
@@ -78,12 +79,46 @@ export function useProfiles(localOwnerId = null) {
   const [profiles, setProfiles] = useState(() => loadProfiles(ownerRef.current))
   const [activeId, setActiveId] = useState(() => loadActiveId(ownerRef.current))
   const restoreGenerationRef = useRef(0)
+  const profileWritesRef = useRef(new Map())
+  const profileDeletesRef = useRef(new Map())
 
   const saveOwnedProfile = useCallback(async (profile, owner) => {
-    await saveCloudProfile(profile, owner)
-    const acknowledge = list => list.map(item => item.id === profile.id ? { ...item, pendingCloudSave: false } : item)
-    saveProfiles(acknowledge(loadProfiles(owner)), owner)
-    if (ownerRef.current === owner) setProfiles(acknowledge)
+    const key = `${owner}:${profile.id}`
+    const previous = profileWritesRef.current.get(key)
+    const write = (async () => {
+      if (previous) await previous.catch(() => {})
+      if (isProfileDeleted(owner, profile.id)) throw new Error('Child setup was cancelled because the profile was deleted')
+      await saveCloudProfile(profile, owner)
+      if (isProfileDeleted(owner, profile.id)) {
+        recordProfileDeletion(owner, profile.id)
+        await deleteCloudProfile(profile.id, owner)
+        recordProfileDeletion(owner, profile.id, false)
+        throw new Error('Child setup was cancelled because the profile was deleted')
+      }
+      const acknowledge = list => list.map(item => item.id === profile.id ? { ...item, pendingCloudSave: false } : item)
+      saveProfiles(acknowledge(loadProfiles(owner)), owner)
+      if (ownerRef.current === owner) setProfiles(acknowledge)
+    })()
+    profileWritesRef.current.set(key, write)
+    try { await write } finally {
+      if (profileWritesRef.current.get(key) === write) profileWritesRef.current.delete(key)
+    }
+  }, [])
+
+  const deleteOwnedProfile = useCallback((id, owner) => {
+    const key = `${owner}:${id}`
+    if (profileDeletesRef.current.has(key)) return profileDeletesRef.current.get(key)
+    const remove = (async () => {
+      // A late upsert must finish before deletion, even if that upsert failed.
+      await profileWritesRef.current.get(key)?.catch(() => {})
+      await deleteCloudProfile(id, owner)
+      recordProfileDeletion(owner, id, false)
+    })()
+    profileDeletesRef.current.set(key, remove)
+    remove.catch(() => {
+      if (ownerRef.current === owner) reportSyncError('Profile removed on this device. Cloud deletion is pending; reconnect and sign in again to retry.')
+    }).finally(() => profileDeletesRef.current.delete(key))
+    return remove
   }, [])
 
   // A parent PIN can reopen this account's offline cache while cloud auth is
@@ -98,7 +133,7 @@ export function useProfiles(localOwnerId = null) {
   const applyCloudProfiles = useCallback((cloudProfiles) => {
     if (!Array.isArray(cloudProfiles)) return false
     const pending = pendingProfiles(ownerRef.current, cloudProfiles)
-    const nextProfiles = [...cloudProfiles, ...pending]
+    const nextProfiles = [...cloudProfiles, ...pending].filter(profile => !isProfileDeleted(ownerRef.current, profile.id))
     setProfiles(nextProfiles)
     saveProfiles(nextProfiles, ownerRef.current)
     setActiveId(prev => {
@@ -144,7 +179,10 @@ export function useProfiles(localOwnerId = null) {
               if (!Array.isArray(cloudProfiles)) return
               const pending = pendingProfiles(owner, cloudProfiles)
               applyCloudProfiles(cloudProfiles)
-              pending.forEach(profile => saveOwnedProfile(profile, owner).catch(() => { if (ownerRef.current === owner) reportSyncError() }))
+              Object.entries(readProfileDeletions(owner)).forEach(([id, pending]) => {
+                if (pending) void deleteOwnedProfile(id, owner)
+              })
+              pending.forEach(profile => saveOwnedProfile(profile, owner).catch(() => { if (ownerRef.current === owner && !isProfileDeleted(owner, profile.id)) reportSyncError() }))
             })
             .catch(() => {
               if (cancelRetry || generation !== restoreGenerationRef.current) return
@@ -161,7 +199,7 @@ export function useProfiles(localOwnerId = null) {
       clearTimeout(firstAttemptTimer)
       subscription.unsubscribe()
     }
-  }, [applyCloudProfiles, saveOwnedProfile])
+  }, [applyCloudProfiles, saveOwnedProfile, deleteOwnedProfile])
 
   const creatingRef = useRef(null)
 
@@ -196,7 +234,8 @@ export function useProfiles(localOwnerId = null) {
   const createProfile = useCallback((name, colorIdx = 0, ageGroup = 'early', emoji = null, maxPerGroup = 2) => {
     const newProfile = reserveProfile(name, colorIdx, ageGroup, emoji, maxPerGroup)
     if (!newProfile) return null
-    if (isSupabaseConfigured) saveOwnedProfile(newProfile, ownerRef.current).catch(() => reportSyncError())
+    const owner = ownerRef.current
+    if (isSupabaseConfigured) saveOwnedProfile(newProfile, owner).catch(() => { if (ownerRef.current === owner && !isProfileDeleted(owner, newProfile.id)) reportSyncError() })
     releaseProfileReservation(newProfile.id)
     return newProfile.id
   }, [reserveProfile, saveOwnedProfile])
@@ -214,6 +253,7 @@ export function useProfiles(localOwnerId = null) {
             lastError = null
             break
           } catch (error) {
+            if (isProfileDeleted(owner, newProfile.id) || owner !== ownerRef.current) throw error
             lastError = error
             if (attempt < 2) await new Promise(resolve => window.setTimeout(resolve, 350 * (attempt + 1)))
           }
@@ -224,6 +264,7 @@ export function useProfiles(localOwnerId = null) {
         }
       }
       if (owner !== ownerRef.current) throw new Error('Account changed before child setup finished')
+      if (isProfileDeleted(owner, newProfile.id)) throw new Error('Child setup was cancelled because the profile was deleted')
       return newProfile.id
     } finally {
       releaseProfileReservation(newProfile.id)
@@ -273,7 +314,8 @@ export function useProfiles(localOwnerId = null) {
         return next
       })
       if (isSupabaseConfigured) {
-        accepted.forEach(profile => saveOwnedProfile(profile, ownerRef.current).catch(() => reportSyncError()))
+        const owner = ownerRef.current
+        accepted.forEach(profile => saveOwnedProfile(profile, owner).catch(() => { if (ownerRef.current === owner && !isProfileDeleted(owner, profile.id)) reportSyncError() }))
       }
     }
 
@@ -286,25 +328,35 @@ export function useProfiles(localOwnerId = null) {
   }, [])
 
   const deleteProfile = useCallback((id) => {
+    const owner = ownerRef.current
+    if (isSupabaseConfigured && !recordProfileDeletion(owner, id)) {
+      reportSyncError('This device could not retain the deletion request. The profile has been kept; free some storage and try again.')
+      return false
+    }
     setProfiles(prev => {
       const next = prev.filter(p => p.id !== id)
-      saveProfiles(next, ownerRef.current)
+      saveProfiles(next, owner)
       return next
     })
-    try { localStorage.removeItem(`eduapp_progress_${id}`) } catch {}
-    if (isSupabaseConfigured) deleteCloudProfile(id).catch(() => reportSyncError())
+    try {
+      localStorage.removeItem(`eduapp_progress_${id}`)
+      localStorage.removeItem(`eduapp_sync_outbox_${id}`)
+    } catch {}
+    if (isSupabaseConfigured) void deleteOwnedProfile(id, owner)
     setActiveId(prev => {
-      if (prev === id) { saveActiveId(null, ownerRef.current); return null }
+      if (prev === id) { saveActiveId(null, owner); return null }
       return prev
     })
-  }, [])
+    return true
+  }, [deleteOwnedProfile])
 
   const updateProfile = useCallback((id, patch) => {
     setProfiles(prev => {
       const next = prev.map(p => p.id === id ? { ...p, ...patch } : p)
       saveProfiles(next, ownerRef.current)
       const changed = next.find(p => p.id === id)
-      if (isSupabaseConfigured && changed) saveOwnedProfile(changed, ownerRef.current).catch(() => reportSyncError())
+      const owner = ownerRef.current
+      if (isSupabaseConfigured && changed) saveOwnedProfile(changed, owner).catch(() => { if (ownerRef.current === owner && !isProfileDeleted(owner, id)) reportSyncError() })
       return next
     })
   }, [saveOwnedProfile])

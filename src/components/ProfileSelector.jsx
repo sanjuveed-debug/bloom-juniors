@@ -95,7 +95,7 @@ export default function ProfileSelector({
 
   const handleDeleteConfirm = () => {
     if (!deleteTarget) return
-    onDelete?.(deleteTarget.id)
+    if (onDelete?.(deleteTarget.id) === false) return
     setDeleteTarget(null)
     if (profiles.length <= 1) setCreating(true)
   }

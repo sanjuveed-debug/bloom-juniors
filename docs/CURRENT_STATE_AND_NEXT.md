@@ -1,5 +1,35 @@
 # Bloom Juniors: Current State and Next
 
+## Profile deletion ordering and offline retry - 2026-12-02
+
+Reproduced a delayed creation upsert restoring a cloud child after its deletion.
+Profile writes are now serialized per owner/child. Deletion waits for existing
+writes; cancelled creation stops retrying and cannot return an ID for navigation.
+A late save also checks deletion after its write and cleans up if its original
+hook was replaced. Cloud deletion requires the expected signed-in owner rather
+than silently succeeding without a session.
+
+An owner-scoped device record retains deleted IDs (without names), with a pending
+flag for cloud retry. Both cached and cloud lists filter these IDs, including old
+snapshots after deletion succeeds. Pending deletes retry on authenticated profile
+restore. Successful deletion clears local progress and its unsent backup outbox.
+If the device cannot persist the request, the profile is kept and confirmation
+stays open; it is not presented as deleted. Offline cloud deletion is explicitly
+reported as pending, with reconnect/sign-in retry guidance.
+
+633 unit tests, production build, existing account-cache browser verification and
+new `verify-profile-deletion.mjs` passed. The latter runs the actual hook in React
+StrictMode against synthetic cloud boundaries: delayed creation, stale list,
+local backup cleanup, offline failure and reload retry. No real family records
+were deleted. Publication/live artifact verification follows.
+
+These deletion records are device-local; this does not prove protection against
+a write from an older app on another device. No database schema/RLS changes were
+made. The product success/retention goal remains active. Next product audit:
+first-visit story/learning completion path and its return invitation, using the
+existing reassessment and historical aggregate drop-off evidence. Email quota,
+provider retry idempotency and premature inactivity copy remain follow-ups.
+
 ## Email report authorization and delivery truth - 2026-12-02
 
 The weekly-digest endpoint previously allowed unsigned requests to arbitrary
@@ -30,7 +60,7 @@ fixtures are absent. Production cloud configuration/zero-row read passed.
 This is not an email deliverability claim. No database schema or auth settings
 changed. Old cached clients must update to supply authorization.
 
-Next: profile deletion during an in-flight creation write. The digest endpoint
+Profile deletion during an in-flight creation write is corrected above. The digest endpoint
 still needs a durable per-account sending quota and provider retry idempotency;
 the tab-level duplicate guard is not a cross-device quota. Automatic inactivity
 copy also assumes a visit history that may not yet have finished cloud restore.

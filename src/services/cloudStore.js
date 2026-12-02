@@ -607,9 +607,11 @@ export async function saveCloudProfile(profile, expectedUserId) {
   return profile
 }
 
-export async function deleteCloudProfile(profileId) {
+export async function deleteCloudProfile(profileId, expectedUserId) {
   const userId = await getCloudUserId()
-  if (!userId) return
+  if (!userId || (expectedUserId !== undefined && userId !== expectedUserId)) {
+    throw new Error('Sign in to the same account to finish deleting this child profile')
+  }
 
   const progressResult = await supabase
     .from('child_progress')
