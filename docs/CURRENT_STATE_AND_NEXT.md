@@ -25,11 +25,18 @@ substantial child-visible work. Star Catch is not fixed by this maths change.
 
 711 unit tests and the production build pass. Public production account
 configuration preflight passes without reading family rows. The mobile browser
-regression uses synthetic local progress, controlled speech and blocked external
+regression passes using synthetic local progress, controlled speech and blocked external
 APIs. It checks hidden/resumed maths feedback and Flash Count, a full eight-round
 flash result, matching retry feedback, late voice callbacks and activity exit.
 Physical-device background/audio behaviour and child retention remain unverified.
-Release status will be added after publication; goal remains active.
+Published source `2dfd35b` on the existing feature branch to
+https://dbeb8afa.bloom-juniors.pages.dev / https://bloomjuniors.com/.
+Live Number World/shared matching and account bundles exactly match the tested
+build. Public guest entry and fixture exclusion pass. Public mobile story ending,
+account/free-activity links, reload/replay and fit pass with voice blocked and no
+real account created. No family data or email/campaign was used. Goal remains
+active; shipping this reliability fix does not establish learning or retention
+improvement.
 
 ## Phonics background/resume and feedback ownership - 2026-12-02
 
