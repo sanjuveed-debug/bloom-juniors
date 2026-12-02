@@ -25,8 +25,17 @@ and a retry after two wrong choices. The real-router synthetic browser check
 passes ten Sound Pop rounds with tip dismissal, six blending choices with a
 retry, saved evidence/stars and the parent recap. Speech uses controlled ended
 callbacks and cloud APIs are blocked; no real child/account/email was used.
-Release/live checks follow. Actual phonics learning and retention gains remain
-unverified. Goal remains active.
+Published source `7afbb01` on the existing feature branch to
+https://b4e5b284.bloom-juniors.pages.dev / https://bloomjuniors.com/.
+Live Sound Pop/Parent Zone, entry/account/guest modules and service worker match
+the tested build; fixtures remain excluded. Public mobile story ending,
+account/free-activity links, reload/replay and fit pass. Positive signed-in
+production phonics play, physical-device narration, actual learning and retention
+gains remain unverified. Goal remains active.
+
+Next child-flow audit: Sound Pop still uses raw wall-clock feedback/defer timers;
+verify background/resume and exit cancellation before changing that shared
+narration helper. This release fixes retry state and evidence, not visibility.
 
 ## Solid-shape teaching illustrations - 2026-12-02
 
