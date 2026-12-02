@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { onRequestPost } from '../functions/api/daily-reminders.js'
+import { emailLedger } from './helpers/email-ledger.js'
 
 const owner = '11111111-1111-4111-8111-111111111111'
 const env = { CRON_SECRET: 'synthetic-cron-secret-long-enough', SUPABASE_URL: 'https://database.invalid', SUPABASE_SERVICE_ROLE_KEY: 'synthetic-service', RESEND_API_KEY: 'synthetic-email', USAGE_NOTIFY_FROM: 'Bloom <bloom@example.test>' }
@@ -11,6 +12,7 @@ async function scenario(options = {}) {
   const rows = options.siblings ? [row, { ...structuredClone(row), profile_id: 'synthetic-sibling' }] : [row]
   const calls = [], accepted = new Map(), attempts = []
   let patchCount = 0
+  const ledger = emailLedger()
   const original = globalThis.fetch
   globalThis.fetch = async (href, init = {}) => {
     const url = new URL(href)
@@ -45,7 +47,7 @@ async function scenario(options = {}) {
     if (url.pathname.endsWith('/guardian_profiles')) return Response.json([{ user_id: owner, email: 'edited-unverified@example.test' }])
     throw Error('Unexpected synthetic request')
   }
-  const run = async () => (await onRequestPost({ env: { ...env, ...options.env }, request: new Request('https://bloomjuniors.com/api/daily-reminders', { method: 'POST', headers: { Authorization: `Bearer ${env.CRON_SECRET}` } }) })).json()
+  const run = async () => (await onRequestPost({ env: { ...env, EMAIL_LEDGER: ledger, ...options.env }, request: new Request('https://bloomjuniors.com/api/daily-reminders', { method: 'POST', headers: { Authorization: `Bearer ${env.CRON_SECRET}` } }) })).json()
   try {
     const first = await run()
     const second = options.retry ? await run() : null
@@ -88,10 +90,8 @@ test('an accepted email followed by a failed progress write retries with the sam
   const result = await scenario({ failFirstPatch: true, retry: true })
   assert.equal(result.first.failed, 1)
   assert.equal(result.second.sent, 1)
-  assert.equal(result.attempts.length, 2)
+  assert.equal(result.attempts.length, 1, 'a saved provider receipt prevents another provider request')
   assert.equal(result.accepted.size, 1, 'the provider sees one logical email')
-  assert.equal(result.attempts[0].key, result.attempts[1].key)
-  assert.equal(result.attempts[0].body, result.attempts[1].body)
 })
 
 test('a provider response without a message ID never records success', async () => {

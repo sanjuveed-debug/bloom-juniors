@@ -357,8 +357,8 @@ export default function ParentZone({ avatar, progress, progressReady = true, pro
       const ok = await sendDigestEmail(buildDigestPayload({ progress, profileName, parentEmail: guardianEmail }))
       if (ok) markDigestSent(profileId)
       setReportStatus(ok ? 'done' : 'error')
-    } catch {
-      setReportStatus('error')
+    } catch (error) {
+      setReportStatus(error?.code === 'email_limit' ? 'limited' : 'error')
     }
   }, [guardianEmail, progressReady, reportStatus, progress, profileName, profileId])
 
@@ -1196,6 +1196,7 @@ export default function ParentZone({ avatar, progress, progressReady = true, pro
                   {reportStatus === 'error' && (
                     <p role="alert" className="font-round text-xs text-red-400 mt-2 text-center">Report not sent. Check your connection and verified account email, then try again.</p>
                   )}
+                  {reportStatus === 'limited' && <p role="alert" className="font-round text-xs mt-2" style={{ color: theme.text }}>Report email limit reached. Try again tomorrow, or view your saved progress here.</p>}
                 </>
               )}
             </div>

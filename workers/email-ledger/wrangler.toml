@@ -1,0 +1,7 @@
+name = "bloom-email-ledger"
+compatibility_date = "2026-12-02"
+
+[[d1_databases]]
+binding = "EMAIL_LEDGER"
+database_name = "bloom-email-ledger"
+database_id = "c697fb4c-eb8c-4be8-95da-900e3fe764e2"

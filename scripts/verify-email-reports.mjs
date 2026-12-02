@@ -5,13 +5,14 @@ const browser = await chromium.launch({ headless: true })
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
   const errors = [], requests = []
-  let signedIn = false, accepted = false, waitForCloud = false
+  let signedIn = false, accepted = false, waitForCloud = false, limited = false
   page.on('pageerror', error => errors.push(error.message))
   await page.route('**/*', async route => {
     const url = new URL(route.request().url())
     if (url.origin !== origin) return route.abort()
     if (url.pathname === '/api/weekly-digest') {
       requests.push({ headers: route.request().headers(), body: route.request().postDataJSON() })
+      if (limited) return route.fulfill({ status: 429, json: { error: 'Report email limit reached' } })
       return route.fulfill({ status: accepted ? 200 : 202, json: accepted ? { ok: true } : { ok: false, skipped: true } })
     }
     if (url.pathname.startsWith('/api/')) return route.abort()
@@ -55,6 +56,14 @@ try {
   await expect(page.getByText('✅ Report sent!', { exact: true })).toBeVisible()
   assert.equal(requests.length, 2)
   assert.ok(requests.every(r => r.headers.authorization === 'Bearer synthetic-parent-token' && r.body.parentEmail === 'parent@example.test'))
+  limited = true
+  await open()
+  await send.click()
+  await expect(page.getByRole('alert')).toContainText('Report email limit reached')
+  await expect(page.getByText('✅ Report sent!', { exact: true })).toHaveCount(0)
+  await expect(page.getByRole('alert')).toContainText('view your saved progress here')
+  limited = false
+  requests.length = 0
   waitForCloud = true
   await page.evaluate(() => {
     localStorage.clear()
@@ -63,7 +72,7 @@ try {
   await page.goto(`${origin}/test-picnic-profile.html?profile=email-auto-review`)
   await expect.poll(() => page.evaluate(() => typeof window.finishCloudRestore)).toBe('function')
   await page.waitForTimeout(1100)
-  assert.equal(requests.length, 2, 'no automatic email before progress restoration finishes')
+  assert.equal(requests.length, 0, 'no automatic email before progress restoration finishes')
   await page.getByRole('button', { name: 'Parents', exact: true }).click()
   for (const digit of ['1', '2', '3', '4']) await page.getByRole('button', { name: digit, exact: true }).click()
   await page.getByRole('button', { name: 'Stats', exact: true }).click()
@@ -73,10 +82,10 @@ try {
     beat: 7, mode: 'watch', complete: true, updatedAt: Date.now(),
     report: { id: 'bumi-giant-shadow', mode: 'watch', at: Date.now() },
   } }))
-  await expect.poll(() => requests.length).toBe(3)
-  assert.deepEqual(requests[2].body.story, { mode: 'watch', scene: 8, complete: true })
-  assert.equal(requests[2].body.stats.sessions, 0)
-  assert.equal(requests[2].body.type, undefined, 'a story-only visit is not inactivity')
+  await expect.poll(() => requests.length).toBe(1)
+  assert.deepEqual(requests[0].body.story, { mode: 'watch', scene: 8, complete: true })
+  assert.equal(requests[0].body.stats.sessions, 0)
+  assert.equal(requests[0].body.type, undefined, 'a story-only visit is not inactivity')
   await expect(send).toBeEnabled()
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
   assert.deepEqual(errors, [])

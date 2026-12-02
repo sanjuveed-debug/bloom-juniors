@@ -1,5 +1,41 @@
 # Bloom Juniors: Current State and Next
 
+## Durable email quotas and delivery receipts - 2026-12-02
+
+Report and daily reminder email now share a server-side D1 ledger. An atomic
+conditional insert reserves at most three distinct report requests and six daily
+reminder requests per account in a rolling 24 hours, across children/devices.
+The budgets are separate. Failed or uncertain provider attempts retain their
+reservation; identical retries reuse it. Confirmed receipts avoid the provider
+entirely, including after its 24-hour idempotency window. Uncertain requests stop
+retrying after 23 hours rather than risking a duplicate after provider expiry.
+Missing/unavailable storage fails closed; a provider acceptance without a saved
+receipt does not return success. Existing push-only delivery remains independent.
+
+The table stores hashed account IDs, hashed request keys, kind, timestamps and
+provider message IDs; no child names, addresses or report content. Records older
+than 30 days are cleaned in bounded batches when sending, not by a strict TTL.
+Daily quota deferrals are counted separately and do not mark a reminder sent;
+actual push failures still surface. Reports return 429 and Parent Zone explains
+the limit while retaining access to saved progress. This is an account-level
+control for these two endpoints, not a platform-wide spending limit or a quota
+for all other email endpoints.
+
+665 unit tests and the production build pass. Browser checks cover the mobile
+limit message without a false success, restoration waiting and story-only report.
+The real new D1 database passed 12 concurrent synthetic requests: exactly three
+approved, with receipt retry avoiding the mocked provider. Synthetic rows were
+removed; no real email/push was sent or family progress read/changed. Local SQLite
+tests cover rolling expiry, account/kind isolation, receipt failures, uncertain
+retry cutoff, missing storage and cleanup. The production Pages EMAIL_LEDGER
+binding is attached, with all existing variables and preview settings retained.
+Schema and database identity are in workers/email-ledger; release checks pending.
+
+Next: observe scheduled-job health without sending extra messages, then return to
+the child experience and fresh activation/completion/return evidence. Inbox and
+physical-device delivery, population-wide abuse prevention and retention impact
+remain unproven. Goal remains active.
+
 ## Bounded reminder scanning and visible job failures - 2026-12-02
 
 The reminder endpoint now reads 20 ordered progress rows at a time and only their

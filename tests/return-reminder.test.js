@@ -10,6 +10,7 @@ import {
   shouldSendReturnReminder,
 } from '../src/utils/returnReminder.js'
 import { onRequestPost, reminderHtml } from '../functions/api/daily-reminders.js'
+import { emailLedger } from './helpers/email-ledger.js'
 import { recordActivationTelemetry } from '../src/utils/retentionTelemetry.js'
 import { applyStoryAdventure } from '../src/utils/storyAdventure.js'
 import { buildPersonalizedReminder } from '../src/utils/personalizedReminder.js'
@@ -211,6 +212,7 @@ test('daily reminder endpoint emails due families and records delivery', async (
         SUPABASE_URL: 'https://project.supabase.co',
         SUPABASE_SERVICE_ROLE_KEY: 'service-key',
         RESEND_API_KEY: 'resend-key',
+        EMAIL_LEDGER: emailLedger(),
         USAGE_NOTIFY_FROM: 'Bloom Juniors <hello@example.com>',
       },
     })
@@ -221,6 +223,7 @@ test('daily reminder endpoint emails due families and records delivery', async (
       due: 1,
       sent: 1,
       emailSent: 1,
+      emailLimited: 0,
       pushSent: 0,
       failed: 0,
       nextCursor: null,

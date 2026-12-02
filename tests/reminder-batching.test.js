@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { onRequestPost } from '../functions/api/daily-reminders.js'
 import { runReminders } from '../workers/return-reminder/index.js'
+import { emailLedger } from './helpers/email-ledger.js'
 
 const owner = '11111111-1111-4111-8111-111111111111'
 const otherOwner = '22222222-2222-4222-8222-222222222222'
@@ -13,6 +14,7 @@ test('keyset pages reach beyond the default database window and bound deliveries
     progress: { lastLoginDate: '2020-01-01', returnReminder: { enabled: i >= 1080, time: '00:00', timezone: 'UTC' } },
   }))
   const seen = [], sends = [], original = globalThis.fetch
+  const ledger = emailLedger()
   let requests = 0
   globalThis.fetch = async (href, init = {}) => {
     requests++
@@ -50,7 +52,7 @@ test('keyset pages reach beyond the default database window and bound deliveries
       requests = 0
       const url = new URL('https://bloomjuniors.com/api/daily-reminders')
       if (cursor) url.searchParams.set('cursor', cursor)
-      const response = await onRequestPost({ env, request: new Request(url, { method: 'POST', headers: { Authorization: `Bearer ${env.CRON_SECRET}` } }) })
+      const response = await onRequestPost({ env: { ...env, EMAIL_LEDGER: ledger }, request: new Request(url, { method: 'POST', headers: { Authorization: `Bearer ${env.CRON_SECRET}` } }) })
       const result = await response.json()
       assert.equal(response.status, 200)
       assert.ok(result.due <= 8)
@@ -60,7 +62,7 @@ test('keyset pages reach beyond the default database window and bound deliveries
       cursor = result.nextCursor
     } while (cursor)
     assert.equal(seen.reduce((a, b) => a + b, 0), rows.length)
-    assert.deepEqual(sends, rows.slice(1080).map(row => row.profile_id))
+    assert.deepEqual(sends, [...rows.slice(1080, 1086), ...rows.slice(1100)].map(row => row.profile_id))
   } finally { globalThis.fetch = original }
 })
 

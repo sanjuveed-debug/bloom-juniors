@@ -8,7 +8,7 @@ import {
   buildReminderDeepLink,
 } from '../../src/utils/personalizedReminder.js'
 import { sendWebPush } from './_web-push.js'
-import { emailRequestKey, sendEmailOnce, verifiedAccountEmail } from './_email-delivery.js'
+import { EmailLimitError, emailRequestKey, sendEmailOnce, verifiedAccountEmail } from './_email-delivery.js'
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -123,6 +123,7 @@ export async function onRequestPost({ request, env }) {
   let due = 0
   let sent = 0
   let emailSent = 0
+  let emailLimited = 0
   let pushSent = 0
   let failed = 0
   let checked = 0
@@ -165,6 +166,7 @@ export async function onRequestPost({ request, env }) {
       })
       let delivered = false
       let pushExpired = false
+      let limited = false
       if (reminder.enabled) {
         try {
           if (!resendKey || !from) throw new Error('Email delivery is not configured')
@@ -172,10 +174,13 @@ export async function onRequestPost({ request, env }) {
           const recipient = await verifiedEmails.get(row.user_id)
           if (!recipient) throw new Error('A verified email is required')
           const key = await emailRequestKey('daily-return', [row.user_id, row.profile_id, status.local.date, recipient])
-          await sendEmailOnce(resendKey, { from, to: [recipient], subject: recommendation.title, html: reminderHtml({ recommendation }) }, key)
+          await sendEmailOnce(resendKey, { from, to: [recipient], subject: recommendation.title, html: reminderHtml({ recommendation }) }, key, { db: env.EMAIL_LEDGER, accountId: row.user_id, kind: 'daily' })
           emailSent += 1
           delivered = true
-        } catch {}
+        } catch (error) {
+          limited = error instanceof EmailLimitError
+          if (limited) emailLimited += 1
+        }
       }
       if (reminder.pushEnabled && reminder.pushSubscription) {
         try {
@@ -192,6 +197,7 @@ export async function onRequestPost({ request, env }) {
           pushExpired = push.expired
         } catch {}
       }
+      if (!delivered && limited && !reminder.pushEnabled) continue
       if (!delivered) throw new Error('No reminder channel delivered')
 
       const nextProgress = markReturnReminderSent(row.progress, now)
@@ -209,5 +215,5 @@ export async function onRequestPost({ request, env }) {
   const last = progressRows[checked - 1]
   const nextCursor = last && (checked < progressRows.length || progressRows.length === PAGE_SIZE)
     ? JSON.stringify([last.user_id, last.profile_id]) : null
-  return json({ ok: true, checked, due, sent, emailSent, pushSent, failed, eligibility, nextCursor })
+  return json({ ok: true, checked, due, sent, emailSent, emailLimited, pushSent, failed, eligibility, nextCursor })
 }

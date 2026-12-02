@@ -98,6 +98,7 @@ async function sendReport(payload) {
     body: JSON.stringify(payload),
   })
   const result = await res.json().catch(() => null)
+  if (res.status === 429) throw Object.assign(new Error('Report email limit reached'), { code: 'email_limit' })
   return res.ok && result?.ok === true
 }
 

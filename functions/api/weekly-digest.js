@@ -1,5 +1,5 @@
 import { authenticateBilling as authenticateAccount } from './_billing-auth.js'
-import { emailRequestKey, sendEmailOnce } from './_email-delivery.js'
+import { EmailLimitError, emailRequestKey, sendEmailOnce } from './_email-delivery.js'
 import { STORY_BEATS } from '../../src/utils/storyAdventure.js'
 
 function escapeHtml(v) {
@@ -138,7 +138,10 @@ export async function onRequest(context) {
   try {
     const email = { from, to: [recipient], subject, html }
     const key = await emailRequestKey('weekly-report', [auth.user.id, email])
-    await sendEmailOnce(apiKey, email, key)
-  } catch { return json({ error: 'Email delivery failed. Try again later.' }, 502) }
+    await sendEmailOnce(apiKey, email, key, { db: env.EMAIL_LEDGER, accountId: auth.user.id, kind: 'report' })
+  } catch (error) {
+    if (error instanceof EmailLimitError) return json({ error: 'Report email limit reached. Try again tomorrow, or view progress in Parent Zone.' }, 429)
+    return json({ error: 'Email delivery failed. Try again later.' }, 502)
+  }
   return json({ ok: true })
 }

@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { onRequest } from '../functions/api/weekly-digest.js'
+import { emailLedger } from './helpers/email-ledger.js'
 import { readFileSync } from 'node:fs'
 import vm from 'node:vm'
 import { normalizeStoryAdventure, applyStoryAdventure } from '../src/utils/storyAdventure.js'
@@ -27,7 +28,7 @@ async function exercise(body = payload, options = {}) {
       method: 'POST', headers: { ...(options.token === false ? {} : { Authorization: 'Bearer synthetic-token' }), 'Content-Type': 'application/json' },
       body: options.raw ?? JSON.stringify(body),
     })
-    const response = await onRequest({ request, env: { ...env, ...options.env } })
+    const response = await onRequest({ request, env: { ...env, EMAIL_LEDGER: emailLedger(), ...options.env } })
     return { status: response.status, body: await response.json(), calls }
   } finally { globalThis.fetch = original }
 }
@@ -75,6 +76,18 @@ test('missing email settings, rejected sends and outages never claim success or 
   assert.equal(nudge.status, 202)
   assert.equal(nudge.body.ok, false)
   assert.equal(nudge.calls.length, 1, 'older cached clients cannot send an unverified inactivity claim')
+})
+
+test('report endpoint shares an account quota across changed payloads and returns an explicit limit response', async () => {
+  const db = emailLedger()
+  for (let i = 0; i < 3; i++) assert.equal((await exercise({ ...payload, childName: `Synthetic ${i}` }, { env: { EMAIL_LEDGER: db } })).status, 200)
+  const limited = await exercise({ ...payload, childName: 'Another child' }, { env: { EMAIL_LEDGER: db } })
+  assert.equal(limited.status, 429)
+  assert.match(limited.body.error, /limit reached/)
+  assert.equal(limited.calls.length, 1, 'only identity verification, no provider send')
+  const duplicate = await exercise({ ...payload, childName: 'Synthetic 0' }, { env: { EMAIL_LEDGER: db } })
+  assert.equal(duplicate.status, 200)
+  assert.equal(duplicate.calls.length, 1)
 })
 
 function clientHarness() {
