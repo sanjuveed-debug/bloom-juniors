@@ -19,7 +19,7 @@ import NeverFinishedAdventure from '../components/NeverFinishedAdventure'
 import WonderWorld from '../components/WonderWorld'
 import { formatLocalDate } from '../utils/date.js'
 import { grantWonderSeed } from '../utils/wonderWorld.js'
-import { shouldSendAutoDigest, markDigestSent, buildDigestPayload, sendDigestEmail, sendNudgeEmail } from '../utils/weeklyDigest.js'
+import { sendAutoDigest } from '../utils/weeklyDigest.js'
 import { useSpeech } from '../hooks/useSpeech'
 import { VoiceContext } from '../contexts/VoiceContext'
 import { trackActivityComplete, trackEvent, trackRetentionOpen } from '../utils/analytics.js'
@@ -1401,16 +1401,7 @@ export default function ToddlerApp({ profileId, profileName, profileAgeGroup, on
 
   // Weekly digest
   useEffect(() => {
-    if (!guardianEmail || !profileId) return
-    if (!shouldSendAutoDigest(profileId)) return
-    const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000
-    const hasActivity = (progress.sessions || []).some(s => s.date >= sevenDaysAgo)
-    markDigestSent(profileId)
-    if (hasActivity) {
-      sendDigestEmail(buildDigestPayload({ progress, profileName, parentEmail: guardianEmail }))
-    } else {
-      sendNudgeEmail({ parentEmail: guardianEmail, childName: profileName })
-    }
+    void sendAutoDigest({ profileId, progress, profileName, parentEmail: guardianEmail })
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profileId, guardianEmail])
 

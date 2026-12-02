@@ -220,8 +220,6 @@ export default function ParentZone({ avatar, progress, profileId, onBack, onSetC
   const [selectedChallenge, setSelectedChallenge] = useState(null)
   const [showResetConfirm, setShowResetConfirm] = useState(false)
   const [resetPin, setResetPin] = useState('')
-  const [reportEmail, setReportEmail] = useState(guardianEmail || '')
-  const [overrideEmail, setOverrideEmail] = useState(false)
   const [reportStatus, setReportStatus] = useState('idle')
   const [profileDraft, setProfileDraft] = useState({ name: profileName || '', ageGroup: profileAgeGroup || 'early' })
   const [editSaved, setEditSaved] = useState(false)
@@ -353,16 +351,16 @@ export default function ParentZone({ avatar, progress, profileId, onBack, onSetC
   }, [selectedChallenge, onSetChallenge])
 
   const sendProgressReport = useCallback(async () => {
-    if (!reportEmail.includes('@') || reportStatus === 'sending') return
+    if (!guardianEmail || reportStatus === 'sending') return
     setReportStatus('sending')
     try {
-      const ok = await sendDigestEmail(buildDigestPayload({ progress, profileName, parentEmail: reportEmail }))
+      const ok = await sendDigestEmail(buildDigestPayload({ progress, profileName, parentEmail: guardianEmail }))
       if (ok) markDigestSent(profileId)
       setReportStatus(ok ? 'done' : 'error')
     } catch {
       setReportStatus('error')
     }
-  }, [reportEmail, reportStatus, progress, profileName, profileId])
+  }, [guardianEmail, reportStatus, progress, profileName, profileId])
 
   const updateReturnReminder = useCallback((patch) => {
     const next = normalizeReturnReminder({
@@ -1148,6 +1146,11 @@ export default function ParentZone({ avatar, progress, profileId, onBack, onSetC
                 <div className="flex items-center gap-2">
                   <span className="font-round text-xs opacity-60" style={{ color: theme.text }}>Weekly report</span>
                   <button
+                    type="button"
+                    role="switch"
+                    aria-label="Weekly email report"
+                    aria-checked={digestOptIn}
+                    disabled={!guardianEmail || !profileId}
                     onClick={() => {
                       const next = !digestOptIn
                       setDigestOptIn(profileId, next)
@@ -1163,8 +1166,8 @@ export default function ParentZone({ avatar, progress, profileId, onBack, onSetC
               </div>
               <p className="font-round text-sm opacity-70 mb-3" style={{ color: theme.text }}>
                 {digestOptIn
-                  ? `Enabled for ${reportEmail || 'your email'}; it sends after an app visit when seven days have passed.`
-                  : `Send a weekly summary of ${profileName || "your child"}'s learning to any email.`}
+                  ? `Enabled for ${guardianEmail || 'your account email'}; it sends after an app visit when seven days have passed.`
+                  : `Send a weekly summary of ${profileName || "your child"}'s learning to your verified account email.`}
               </p>
               {reportStatus === 'done' ? (
                 <div className="rounded-2xl p-3 text-center" style={{ background: '#22c55e18', border: '1.5px solid #22c55e44' }}>
@@ -1174,31 +1177,23 @@ export default function ParentZone({ avatar, progress, profileId, onBack, onSetC
                 </div>
               ) : (
                 <>
-                  {guardianEmail && !overrideEmail ? (
+                  {guardianEmail ? (
                     <div className="flex items-center justify-between rounded-2xl px-4 py-2.5 mb-2"
                       style={{ background: theme.bg, border: `1.5px solid ${theme.primary}40` }}>
                       <span className="font-round text-sm" style={{ color: theme.text }}>{guardianEmail}</span>
-                      <button onClick={() => setOverrideEmail(true)} className="font-round text-xs underline opacity-50 ml-2 shrink-0" style={{ color: theme.text }}>Change</button>
                     </div>
                   ) : (
-                    <input
-                      type="email"
-                      value={reportEmail}
-                      onChange={e => { setReportEmail(e.target.value); if (reportStatus === 'error') setReportStatus('idle') }}
-                      placeholder="parent@email.com"
-                      className="w-full rounded-2xl px-4 py-2.5 font-round text-sm mb-2 outline-none"
-                      style={{ background: theme.bg, border: `1.5px solid ${theme.primary}40`, color: theme.text }}
-                    />
+                    <p className="font-round text-sm mb-2" style={{ color: theme.text }}>Sign in with a verified parent email to send reports.</p>
                   )}
                   <motion.button whileTap={{ scale: 0.95 }}
                     onClick={sendProgressReport}
-                    disabled={reportStatus === 'sending'}
+                    disabled={!guardianEmail || reportStatus === 'sending'}
                     className="w-full py-3 rounded-2xl font-bubble text-white disabled:opacity-50"
                     style={{ background: `linear-gradient(135deg, ${theme.primary}, ${theme.accent})` }}>
                     {reportStatus === 'sending' ? 'Sending…' : 'Send Progress Report 📧'}
                   </motion.button>
                   {reportStatus === 'error' && (
-                    <p className="font-round text-xs text-red-400 mt-2 text-center">Failed to send. Check email and try again.</p>
+                    <p role="alert" className="font-round text-xs text-red-400 mt-2 text-center">Report not sent. Check your connection and verified account email, then try again.</p>
                   )}
                 </>
               )}

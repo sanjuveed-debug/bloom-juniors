@@ -1,3 +1,5 @@
+import { authenticateBilling as authenticateAccount } from './_billing-auth.js'
+
 function escapeHtml(v) {
   return String(v || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
 }
@@ -5,7 +7,7 @@ function escapeHtml(v) {
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
   })
 }
 
@@ -49,7 +51,7 @@ export function buildDigestHtml({ parentName, childName, period, stats, modules,
       ${topModule ? `
       <div style="margin:20px;background:linear-gradient(135deg,${topModule.color}18,white);border:1.5px solid ${topModule.color}35;border-radius:16px;padding:16px">
         <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:#64748b;margin:0 0 6px">This week's star module</p>
-        <p style="font-size:20px;margin:0;font-weight:900;color:#1e293b">${topModule.emoji} ${escapeHtml(topModule.label)}</p>
+        <p style="font-size:20px;margin:0;font-weight:900;color:#1e293b">${escapeHtml(topModule.emoji)} ${escapeHtml(topModule.label)}</p>
         <p style="font-size:13px;color:#64748b;margin:4px 0 0">${topModule.sessions} sessions · ${topModule.accuracy == null ? 'No answer accuracy recorded' : `${accuracyText(topModule.accuracy)} accuracy`} · ${topModule.stars} stars</p>
       </div>
       ` : ''}
@@ -130,21 +132,41 @@ export async function onRequest(context) {
 
   if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405)
 
-  let body = {}
-  try { body = await request.json() } catch {}
+  const auth = await authenticateAccount(request, env)
+  if (!auth.user) return json({ error: auth.error }, auth.status)
+  const recipient = auth.user.email?.trim()
+  if (!recipient || !auth.user.email_confirmed_at) return json({ error: 'Verify your account email before sending reports' }, 403)
 
+  let body
+  try {
+    const raw = await request.text()
+    if (raw.length > 32768) return json({ error: 'Report is too large' }, 413)
+    body = JSON.parse(raw)
+  } catch { return json({ error: 'Invalid report' }, 400) }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return json({ error: 'Invalid report' }, 400)
   const { parentEmail, parentName, childName, period, stats, modules, topModule, streakDays, type } = body
 
-  if (!parentEmail || !parentEmail.includes('@')) return json({ error: 'Valid parent email required' }, 400)
+  if (typeof parentEmail !== 'string' || parentEmail.trim().toLowerCase() !== recipient.toLowerCase()) {
+    return json({ error: 'Reports can only be sent to your account email' }, 403)
+  }
+  const text = (value, max) => typeof value === 'string' && value.length > 0 && value.length <= max && !/[\r\n]/.test(value)
+  const count = value => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 1000000
+  const validModule = m => m && text(m.label, 80) && text(m.emoji, 32) && /^#[\da-f]{6}$/i.test(m.color)
+    && count(m.sessions) && count(m.stars) && (m.accuracy === null || (count(m.accuracy) && m.accuracy <= 100))
+  const isNudge = type === 'nudge'
+  if (!text(childName, 120) || (type != null && !isNudge) || (!isNudge && (
+    !text(period, 100) || !stats || !count(stats.stars) || !count(stats.minutes) || !count(stats.sessions)
+    || !count(streakDays) || !Array.isArray(modules) || modules.length > 32 || !modules.every(validModule)
+    || (topModule != null && !validModule(topModule))
+  ))) return json({ error: 'Invalid report fields' }, 400)
 
   const apiKey = String(env.RESEND_API_KEY || '').trim()
   const from = String(env.USAGE_NOTIFY_FROM || '').trim()
 
   if (!apiKey || !from) {
-    return json({ ok: false, skipped: true, reason: 'missing_email_config' }, 202)
+    return json({ error: 'Email delivery is unavailable. Try again later.' }, 503)
   }
 
-  const isNudge = type === 'nudge'
   const html = isNudge
     ? buildNudgeHtml({ childName })
     : buildDigestHtml({ parentName, childName, period, stats, modules: modules || [], topModule, streakDays: streakDays || 0 })
@@ -153,16 +175,19 @@ export async function onRequest(context) {
     ? `${escapeHtml(childName || 'Your child')} has a new adventure waiting at Bloom Juniors 🌱`
     : `${escapeHtml(childName)}'s weekly learning report ⭐`
 
-  const emailRes = await fetch('https://api.resend.com/emails', {
+  let emailRes
+  try { emailRes = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from, to: [parentEmail], subject, html }),
-  })
+    body: JSON.stringify({ from, to: [recipient], subject, html }),
+    signal: AbortSignal.timeout(10000),
+  }) } catch { return json({ error: 'Email delivery failed. Try again later.' }, 502) }
 
   if (!emailRes.ok) {
-    const err = await emailRes.text()
-    return json({ error: 'Failed to send', details: err }, 502)
+    return json({ error: 'Email delivery failed. Try again later.' }, 502)
   }
 
+  const delivered = await emailRes.json().catch(() => null)
+  if (!delivered?.id) return json({ error: 'Email delivery was not confirmed' }, 502)
   return json({ ok: true })
 }

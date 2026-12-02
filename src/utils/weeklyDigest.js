@@ -1,4 +1,5 @@
 import { sessionAccuracy } from './sessionAccuracy.js'
+import { supabase } from '../lib/supabase.js'
 
 const optInKey = (profileId) => `bj_digest_optin_${profileId}`
 const sentKey  = (profileId) => `bj_digest_sent_${profileId}`
@@ -81,19 +82,41 @@ export function buildDigestPayload({ progress, profileName, parentEmail }) {
   }
 }
 
-export async function sendDigestEmail(payload) {
+async function sendReport(payload) {
+  const { data, error } = await supabase?.auth.getSession() || {}
+  const token = data?.session?.access_token
+  if (error || !token) return false
   const res = await fetch('/api/weekly-digest', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
     body: JSON.stringify(payload),
   })
-  return res.ok
+  const result = await res.json().catch(() => null)
+  return res.ok && result?.ok === true
 }
-export async function sendNudgeEmail({ parentEmail, childName }) {
-  const res = await fetch('/api/weekly-digest', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ type: 'nudge', parentEmail, childName }),
-  })
-  return res.ok
+
+export function sendDigestEmail(payload) {
+  return sendReport(payload)
+}
+
+export function sendNudgeEmail({ parentEmail, childName }) {
+  return sendReport({ type: 'nudge', parentEmail, childName })
+}
+
+const pendingDigests = new Set()
+export async function sendAutoDigest({ profileId, progress, profileName, parentEmail }) {
+  if (!profileId || !parentEmail || pendingDigests.has(profileId) || !shouldSendAutoDigest(profileId)) return false
+  pendingDigests.add(profileId)
+  try {
+    const hasActivity = (progress.sessions || []).some(s => s.date >= Date.now() - 7 * 86400000)
+    const ok = await (hasActivity
+      ? sendDigestEmail(buildDigestPayload({ progress, profileName, parentEmail }))
+      : sendNudgeEmail({ parentEmail, childName: profileName || 'Your child' }))
+    if (ok) markDigestSent(profileId)
+    return ok
+  } catch {
+    return false
+  } finally {
+    pendingDigests.delete(profileId)
+  }
 }

@@ -28,7 +28,7 @@ import { usePremium } from './hooks/usePremium'
 import PremiumLockModal from './components/PremiumLockModal'
 import RetentionSetup from './components/RetentionSetup'
 import { formatLocalDate, formatYesterdayLocalDate } from './utils/date.js'
-import { shouldSendAutoDigest, markDigestSent, buildDigestPayload, sendDigestEmail, sendNudgeEmail } from './utils/weeklyDigest.js'
+import { sendAutoDigest } from './utils/weeklyDigest.js'
 import { getClassroomLesson, setClassroomLesson, clearClassroomLesson } from './utils/classroomLesson.js'
 import { getTodayWorldEvent, isEventBonusCollected, markEventBonusCollected, WORLD_EVENT_BONUS } from './utils/worldEvent.js'
 import { recordAdaptiveSession } from './utils/adaptiveLearning.js'
@@ -443,16 +443,7 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
   }, [])
 
   useEffect(() => {
-    if (!guardianEmail || !profileId) return
-    if (!shouldSendAutoDigest(profileId)) return
-    const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000
-    const hasActivity = (progress.sessions || []).some(s => s.date >= sevenDaysAgo)
-    markDigestSent(profileId)
-    if (hasActivity) {
-      sendDigestEmail(buildDigestPayload({ progress, profileName, parentEmail: guardianEmail }))
-    } else {
-      sendNudgeEmail({ parentEmail: guardianEmail, childName: profileName })
-    }
+    void sendAutoDigest({ profileId, progress, profileName, parentEmail: guardianEmail })
   // run once per profile mount
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profileId, guardianEmail])

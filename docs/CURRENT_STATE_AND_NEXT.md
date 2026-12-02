@@ -1,5 +1,36 @@
 # Bloom Juniors: Current State and Next
 
+## Email report authorization and delivery truth - 2026-12-02
+
+The weekly-digest endpoint previously allowed unsigned requests to arbitrary
+recipients and returned HTTP 202 for missing email configuration; clients treated
+any 2xx as success and marked automatic reports sent before the request finished.
+It now reuses the existing server auth check, requires a confirmed account email,
+and restricts recipients to that server-verified address. No user metadata is used
+for authorization. Payload size, strings, numeric statistics, module arrays and
+CSS colours are validated; the remaining raw emoji interpolation is escaped.
+Missing settings, outages, malformed provider responses and rejected delivery
+return failure without exposing provider details. Responses are not cached.
+
+The client supplies the session bearer token and requires `ok: true`. One shared
+automatic sender replaces three copies; concurrent mounts are deduplicated in
+the tab, and only accepted sends advance the seven-day timestamp. Failed sends
+remain retryable. Parent Zone shows the account recipient, removes arbitrary
+address entry, disables sending/weekly opt-in for signed-out local profiles, and
+labels the weekly toggle for assistive technology.
+
+628 unit tests and the production build passed. `verify-email-reports.mjs`
+passed mobile signed-out state, account recipient, bearer authorization,
+skipped-response error, retry and success. Server/email boundaries are mocked;
+no live emails were sent. Publication follows. This is not an email deliverability
+claim. No database schema
+or auth settings changed. Old cached clients must update to supply authorization.
+
+Next: profile deletion during an in-flight creation write. The digest endpoint
+still needs a durable per-account sending quota and provider retry idempotency;
+the tab-level duplicate guard is not a cross-device quota. Automatic inactivity
+copy also assumes a visit history that may not yet have finished cloud restore.
+
 ## Game Arena evidence correction - 2026-12-02
 
 Reproduced Quest Dash advancing two questions from two collisions in one frame

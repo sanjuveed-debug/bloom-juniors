@@ -10,7 +10,7 @@ import MoodCheckIn from '../components/MoodCheckIn'
 import ParentZone from '../components/ParentZone'
 import HeroAvatar from './HeroAvatar'
 import { formatLocalDate } from '../utils/date.js'
-import { shouldSendAutoDigest, markDigestSent, buildDigestPayload, sendDigestEmail, sendNudgeEmail } from '../utils/weeklyDigest.js'
+import { sendAutoDigest } from '../utils/weeklyDigest.js'
 import { getClassroomLesson } from '../utils/classroomLesson.js'
 import { trackActivityComplete, trackEvent, trackRetentionOpen } from '../utils/analytics.js'
 import { recordActivationTelemetry, recordRetentionOpen } from '../utils/retentionTelemetry.js'
@@ -667,16 +667,7 @@ export default function KS2App({ profileId, profileName, profileAgeGroup, onSwit
 
   // Weekly digest
   useEffect(() => {
-    if (!guardianEmail || !profileId) return
-    if (!shouldSendAutoDigest(profileId)) return
-    const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000
-    const hasActivity = (progress.sessions || []).some(s => s.date >= sevenDaysAgo)
-    markDigestSent(profileId)
-    if (hasActivity) {
-      sendDigestEmail(buildDigestPayload({ progress, profileName, parentEmail: guardianEmail }))
-    } else {
-      sendNudgeEmail({ parentEmail: guardianEmail, childName: profileName })
-    }
+    void sendAutoDigest({ profileId, progress, profileName, parentEmail: guardianEmail })
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profileId, guardianEmail])
 
