@@ -17,7 +17,12 @@ home/story/Parent Zone browser check also seeds old exercise mastery and confirm
 it produces no mastery card or 100% claim. Production build passes. This does not
 verify physical movement, motor skill, child learning or retention. The junior
 movement path already awards participation without answer accuracy and was not
-changed. Release publication and live checks follow below; goal remains active.
+changed. Published source `0d53672` on the existing feature branch to
+https://3f112eea.bloom-juniors.pages.dev / https://bloomjuniors.com/.
+Live entry/account/guest assets and service worker match the tested build;
+fixtures remain excluded. Public mobile story ending, account/free-activity
+links, reload, replay and fit pass with voice blocked and no account created.
+No real email or campaign was sent. Goal remains active.
 
 ## Story participation without invented reading accuracy - 2026-12-02
 
