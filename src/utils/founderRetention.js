@@ -16,6 +16,13 @@ const DAY_MS = 86400000
 export const FIRST_SESSION_TRACKING_START = '2026-08-06'
 export const ACQUISITION_TRACKING_START = '2026-08-10'
 
+export function isValidSignupSince(value) {
+  if (value === '') return true
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  const date = new Date(`${value}T00:00:00Z`)
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
+}
+
 function dateKey(value, timezone = 'UTC') {
   const date = value instanceof Date ? value : new Date(value)
   if (Number.isNaN(date.getTime())) return ''
@@ -104,9 +111,21 @@ export function buildFounderRetentionReport({
   now = new Date(),
   timezone = 'UTC',
   rangeDays = 30,
+  signupSince = '',
 } = {}) {
   const safeTimezone = String(timezone || 'UTC').slice(0, 80)
   const today = dateKey(now, safeTimezone)
+  if (!isValidSignupSince(signupSince)) throw new RangeError('Invalid signup cohort date')
+  if (signupSince) {
+    const accounts = new Set(authUsers.filter(user => {
+      const joined = user.created_at ? dateKey(user.created_at, safeTimezone) : ''
+      return joined && joined >= signupSince && joined <= today
+    }).map(user => user.id))
+    profiles = profiles.filter(row => accounts.has(row.user_id))
+    progressRows = progressRows.filter(row => accounts.has(row.user_id))
+    guardians = guardians.filter(row => accounts.has(row.user_id))
+    authUsers = authUsers.filter(user => accounts.has(user.id))
+  }
   const testUsers = new Set(
     authUsers.filter(user => isInternalTestEmail(user?.email)).map(user => user?.id).filter(Boolean)
   )
@@ -393,6 +412,7 @@ export function buildFounderRetentionReport({
     timezone: safeTimezone,
     today,
     rangeDays: recentDates.length,
+    signupSince: signupSince || null,
     summary: {
       totalFamilyAccounts: familyAccounts.length,
       registeredToday: registeredToday.length,

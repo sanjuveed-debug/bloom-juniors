@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import AppUpdateNotice from '../components/AppUpdateNotice.jsx'
 
@@ -95,6 +95,8 @@ function HorizontalBars({ rows, max, color = '#4f46e5' }) {
 
 export default function FounderDashboard({ onBack, onLogout, initialData = null, onReactivationSend = null }) {
   const [range, setRange] = useState(30)
+  const [signupSince, setSignupSince] = useState(initialData?.signupSince || '')
+  const loadRequest = useRef(0)
   const [data, setData] = useState(initialData)
   const [status, setStatus] = useState(initialData ? 'ready' : 'loading')
   const [error, setError] = useState('')
@@ -102,6 +104,7 @@ export default function FounderDashboard({ onBack, onLogout, initialData = null,
 
   const load = useCallback(async ({ force = false } = {}) => {
     if (initialData && !force) return
+    const request = ++loadRequest.current
     setStatus('loading')
     setError('')
     try {
@@ -109,22 +112,27 @@ export default function FounderDashboard({ onBack, onLogout, initialData = null,
       const token = sessionData?.session?.access_token
       if (!token) throw new Error('Your secure login has expired. Sign in again.')
       const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
-      const response = await fetch(`/api/founder-retention?days=${range}&timezone=${encodeURIComponent(timezone)}`, {
+      const query = new URLSearchParams({ days: String(range), timezone })
+      if (signupSince) query.set('signupSince', signupSince)
+      const response = await fetch(`/api/founder-retention?${query}`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       const body = await response.json().catch(() => ({}))
       if (!response.ok) throw new Error(body.error || 'Could not load retention data')
+      if (request !== loadRequest.current) return
       setData(body)
       setStatus('ready')
     } catch (loadError) {
+      if (request !== loadRequest.current) return
       setError(loadError.message || 'Could not load retention data')
       setStatus('error')
     }
-  }, [initialData, range])
+  }, [initialData, range, signupSince])
 
-  useEffect(() => { load() }, [load])
+  useEffect(() => { load(); return () => { loadRequest.current++ } }, [load])
 
   const sendReactivation = useCallback(async () => {
+    if (signupSince || data?.signupSince) return
     setReactivationState({ status: 'sending', message: '' })
     try {
       let body
@@ -160,7 +168,7 @@ export default function FounderDashboard({ onBack, onLogout, initialData = null,
     } catch (sendError) {
       setReactivationState({ status: 'error', message: sendError.message || 'Could not send reactivation email.' })
     }
-  }, [data?.reactivation, initialData, load, onReactivationSend])
+  }, [data?.reactivation, data?.signupSince, signupSince, initialData, load, onReactivationSend])
 
   const biggestDrop = useMemo(() => {
     if (!data?.funnel?.length) return null
@@ -214,6 +222,17 @@ export default function FounderDashboard({ onBack, onLogout, initialData = null,
       </header>
 
       <div className="mx-auto max-w-7xl py-4 sm:px-4">
+        <section aria-label="Family signup cohort" className="mb-4 border border-slate-200 bg-white p-4">
+          <div className="flex flex-wrap items-end gap-3">
+            <label className="font-round text-xs font-black text-slate-700">Family signup date from
+              <input type="date" value={signupSince} max={data.today} onChange={event => { setSignupSince(event.target.value); setReactivationState({ status: 'idle', message: '' }) }} className="mt-1 block min-h-11 max-w-full border border-slate-300 bg-white px-3 text-slate-950" />
+            </label>
+            <button type="button" onClick={() => { setSignupSince(''); setReactivationState({ status: 'idle', message: '' }) }} disabled={!signupSince} className="min-h-11 border border-slate-300 px-3 font-round text-xs font-black disabled:opacity-50">All signup dates</button>
+          </div>
+          <p role="status" className="mt-3 font-round text-sm font-black text-slate-900">{data.signupSince ? `Families whose login accounts were created from ${data.signupSince} through ${data.today} (${data.timezone})` : 'All signup dates'}</p>
+          <p className="mt-1 font-round text-xs text-slate-600">This filters families by account creation, separately from the activity chart range. Accounts without a known signup date are excluded when filtered. Saved history can include imported guest activity; a signup date does not prove which app version a family used.</p>
+          {data.signupSince && <p className="mt-2 font-round text-xs font-bold text-amber-800">Reactivation sending is unavailable in a filtered report. Clear the signup filter to review the full campaign audience.</p>}
+        </section>
         <div className="border-y border-slate-200 bg-white sm:grid sm:grid-cols-2 sm:border lg:grid-cols-7">
           <Metric label="Registered today" value={summary.registeredToday || 0} note={`${summary.totalFamilyAccounts || 0} saved families`} />
           <Metric label="Child profiles" value={summary.totalProfiles || 0} note={`${summary.newToday || 0} created today`} />
@@ -425,7 +444,7 @@ export default function FounderDashboard({ onBack, onLogout, initialData = null,
                 {reactivationState.status === 'idle' && (
                   <button
                     type="button"
-                    disabled={!data.reactivation?.eligible}
+                    disabled={Boolean(signupSince || data.signupSince || !data.reactivation?.eligible)}
                     onClick={() => setReactivationState({ status: 'confirm', message: '' })}
                     className="min-h-11 bg-slate-900 px-4 font-round text-sm font-black text-white disabled:cursor-not-allowed disabled:bg-slate-300"
                   >
@@ -436,7 +455,7 @@ export default function FounderDashboard({ onBack, onLogout, initialData = null,
                   <div data-testid="reactivation-confirmation" className="border border-amber-300 bg-amber-50 p-3 text-left">
                     <p className="font-round text-xs font-black text-amber-950">Send once to {data.reactivation?.eligible || 0} opted-in families?</p>
                     <div className="mt-2 flex gap-2">
-                      <button type="button" onClick={sendReactivation} className="min-h-10 bg-rose-700 px-3 font-round text-xs font-black text-white">Send now</button>
+                      <button type="button" onClick={sendReactivation} disabled={Boolean(signupSince || data.signupSince)} className="min-h-10 bg-rose-700 px-3 font-round text-xs font-black text-white disabled:opacity-50">Send now</button>
                       <button type="button" onClick={() => setReactivationState({ status: 'idle', message: '' })} className="min-h-10 border border-slate-300 bg-white px-3 font-round text-xs font-black">Cancel</button>
                     </div>
                   </div>

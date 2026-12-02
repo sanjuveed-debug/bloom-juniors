@@ -1,5 +1,41 @@
 # Bloom Juniors: Current State and Next
 
+## Founder signup cohorts for release evaluation - 2026-12-02
+
+The founder dashboard now has a separate family signup-date filter. The existing
+7/30/90-day chart range did not limit lifetime activation/story/return aggregates.
+With signupSince selected, all report inputs are scoped to login accounts created
+on or after that local calendar date through today, using the selected timezone.
+New profiles on old accounts, unknown signup dates and future signup dates do not
+enter this cohort. Clearing restores the existing all-signup report. Imported
+guest history is retained and described; this is not an app-version exposure
+measure. Retention still uses the earliest saved activity and can predate signup
+when history was imported; the filter does not redefine D1/D3/D7 eligibility.
+
+The API validates the civil date before reading family tables and returns only
+aggregates. An older in-flight result cannot replace a newer report. Reactivation
+review/sending is disabled while the signup filter is active, including a handler
+guard; the campaign endpoint's all-family audience has not changed.
+
+669 unit tests pass, including filter ownership/timezone/unknown dates, unchanged
+source data, retention eligibility and API validation/parameter forwarding. Browser
+checks use synthetic auth and aggregate data: filter, chart range retention,
+clear, stale StrictMode response, disabled campaign and mobile/desktop fit pass.
+Existing founder story section review and production build pass. No live family
+data was read or campaign sent. Deployment checks are pending.
+
+The preceding operational check observed seven successful scheduler invocations
+and zero runtime errors for 2026-12-02 15:29-17:29 UTC via Cloudflare aggregate
+analytics. This proves execution in that window, not recipient delivery. Native
+founder review was stopped by computer-use URL verification; it was not bypassed.
+Fresh family usage remains unverified. Existing founder source reads are bounded
+(Data API/default row window and first auth-user page); larger-cohort completeness
+needs pagination before treating a large-population report as comprehensive.
+
+Next: obtain a fresh authorized founder snapshot and evaluate new signup cohorts,
+then use observed completion/return losses to select child-experience work.
+No retention/product-market-fit claim follows from these releases. Goal active.
+
 ## Story choices within the first mobile screen - 2026-12-02
 
 Reproduced both story choices falling below the first screen on a 360x640 phone:

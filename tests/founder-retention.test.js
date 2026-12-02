@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {
   buildFounderRetentionReport,
   retentionCalendarDayDiff,
+  isValidSignupSince,
 } from '../src/utils/founderRetention.js'
 import {
   answerRetentionFeedback,
@@ -19,6 +20,70 @@ import {
 import { onRequestGet } from '../functions/api/founder-retention.js'
 
 const noon = day => new Date(`2026-07-${String(day).padStart(2, '0')}T12:00:00Z`).getTime()
+
+test('signup cohort filters every report input by auth signup rather than recent child or progress creation', () => {
+  const authUsers = [
+    { id: 'new', created_at: '2026-07-25T12:00:00Z', email: 'new@family.invalid' },
+    { id: 'old', created_at: '2026-01-01T12:00:00Z', email: 'old@family.invalid' },
+    { id: 'unknown', email: 'unknown@family.invalid' },
+    { id: 'future', created_at: '2026-08-01T12:00:00Z', email: 'future@family.invalid' },
+  ]
+  const source = {
+    authUsers,
+    guardians: authUsers.map(user => ({ user_id: user.id, registered_at: '2026-07-26T12:00:00Z' })),
+    profiles: authUsers.flatMap(user => [0, 1].map(i => ({ id: `${user.id}-${i}`, user_id: user.id, age_group: 'early', created_at: '2026-07-26T12:00:00Z' }))),
+    progressRows: authUsers.flatMap(user => [0, 1].map(i => ({ user_id: user.id, profile_id: `${user.id}-${i}`, updated_at: '2026-07-27T12:00:00Z', progress: {
+      sessions: i === 0 ? [{ module: 'phonics', date: noon(25) }, { module: 'math', date: noon(26) }] : [],
+      storyAdventure: { beat: 7, complete: true, updatedAt: noon(26), report: { id: 'bumi-giant-shadow', at: noon(26), mode: 'watch' } },
+    } }))),
+  }
+  const options = { now: new Date(noon(27)), timezone: 'UTC' }
+  const before = JSON.stringify(source)
+  const report = buildFounderRetentionReport(source, { ...options, signupSince: '2026-07-25' })
+  assert.equal(report.signupSince, '2026-07-25')
+  assert.equal(report.summary.totalAuthAccounts, 1)
+  assert.equal(report.summary.totalFamilyAccounts, 1)
+  assert.equal(report.summary.totalProfiles, 2)
+  assert.equal(report.summary.firstMission, 1)
+  assert.deepEqual(report.summary.d1, { day: 1, eligible: 1, retained: 1, rate: 100 })
+  assert.deepEqual(report.summary.d3, { day: 3, eligible: 0, retained: 0, rate: null })
+  assert.equal(report.storyAdventure.completedProfiles, 2)
+  assert.equal(report.modules.reduce((n, item) => n + item.completions, 0), 2)
+  assert.equal(JSON.stringify(report).includes('new@family.invalid'), false)
+  assert.equal(JSON.stringify(source), before, 'aggregation does not modify source records')
+  const unfiltered = buildFounderRetentionReport(source, options)
+  assert.equal(unfiltered.signupSince, null)
+  assert.equal(unfiltered.summary.totalProfiles, 8)
+})
+
+test('signup cohort dates use the selected local calendar and reject malformed civil dates', () => {
+  for (const value of ['2026-02-30', '2026-13-01', '2026-1-1', 'invalid', null]) assert.equal(isValidSignupSince(value), false)
+  assert.equal(isValidSignupSince('2024-02-29'), true)
+  assert.throws(() => buildFounderRetentionReport({}, { signupSince: '2026-02-30' }), RangeError)
+  const source = { authUsers: [
+    { id: 'before', created_at: '2026-07-24T19:59:59Z' },
+    { id: 'after', created_at: '2026-07-24T20:00:00Z' },
+  ] }
+  assert.equal(buildFounderRetentionReport(source, { signupSince: '2026-07-25', timezone: 'Asia/Dubai', now: new Date(noon(27)) }).summary.totalAuthAccounts, 1)
+  assert.equal(buildFounderRetentionReport(source, { signupSince: '2026-07-25', timezone: 'UTC', now: new Date(noon(27)) }).summary.totalAuthAccounts, 0)
+})
+
+test('founder API rejects malformed signup filters before reading family tables', async () => {
+  const original = globalThis.fetch, calls = []
+  globalThis.fetch = async url => {
+    calls.push(String(url))
+    assert.ok(String(url).endsWith('/auth/v1/user'))
+    return Response.json({ id: 'founder', email: 'founder@example.com' })
+  }
+  try {
+    const response = await onRequestGet({
+      request: new Request('https://app.test/api/founder-retention?signupSince=2026-02-30', { headers: { Authorization: 'Bearer synthetic' } }),
+      env: { SUPABASE_URL: 'https://auth.invalid', SUPABASE_SERVICE_ROLE_KEY: 'synthetic-service', FOUNDER_EMAILS: 'founder@example.com' },
+    })
+    assert.equal(response.status, 400)
+    assert.equal(calls.length, 1)
+  } finally { globalThis.fetch = original }
+})
 
 test('story completion is measured separately by first mode without creating scored sessions', () => {
   const story = (mode, extra = {}) => ({ beat: 7, updatedAt: noon(27), report: { id: 'bumi-giant-shadow', at: noon(26), mode }, ...extra })
@@ -473,8 +538,8 @@ test('founder API returns aggregate retention data without names', async () => {
   globalThis.fetch = async url => {
     const value = String(url)
     if (value.includes('/auth/v1/user')) return new Response(JSON.stringify({ id: 'founder', email: 'founder@example.com' }))
-    if (value.includes('/child_profiles')) return new Response(JSON.stringify([{ ...profile('a', 27), name: 'Must Not Leak' }]))
-    if (value.includes('/child_progress')) return new Response(JSON.stringify([progress('a', [27])]))
+    if (value.includes('/child_profiles')) return new Response(JSON.stringify([{ ...profile('a', 27, 'early', 'family'), name: 'Must Not Leak' }]))
+    if (value.includes('/child_progress')) return new Response(JSON.stringify([progress('a', [27], 'family')]))
     if (value.includes('/guardian_profiles')) return new Response(JSON.stringify([
       { user_id: 'family', school_id: null, registered_at: new Date(noon(27)).toISOString() },
     ]))
@@ -485,11 +550,12 @@ test('founder API returns aggregate retention data without names', async () => {
   }
   try {
     const response = await onRequestGet({
-      request: new Request('https://app.test/api/founder-retention?days=7&timezone=UTC', { headers: { Authorization: 'Bearer token' } }),
+      request: new Request('https://app.test/api/founder-retention?days=7&timezone=UTC&signupSince=2026-07-27', { headers: { Authorization: 'Bearer token' } }),
       env,
     })
     assert.equal(response.status, 200)
     const body = await response.json()
+    assert.equal(body.signupSince, '2026-07-27')
     assert.equal(body.summary.totalProfiles, 1)
     assert.equal(body.summary.totalFamilyAccounts, 1)
     assert.equal(body.summary.totalAuthAccounts, 1)

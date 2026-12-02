@@ -1,4 +1,4 @@
-import { buildFounderRetentionReport } from '../../src/utils/founderRetention.js'
+import { buildFounderRetentionReport, isValidSignupSince } from '../../src/utils/founderRetention.js'
 import { authenticateFounder, json, readAuthUsers, readRows } from './_founder-auth.js'
 
 function safeTimezone(value) {
@@ -20,6 +20,8 @@ export async function onRequestGet({ request, env }) {
   const timezone = safeTimezone(url.searchParams.get('timezone'))
   const requestedRange = Number(url.searchParams.get('days')) || 30
   const rangeDays = [7, 30, 90].includes(requestedRange) ? requestedRange : 30
+  const signupSince = url.searchParams.get('signupSince') || ''
+  if (!isValidSignupSince(signupSince)) return json({ error: 'Choose a valid signup date (YYYY-MM-DD)' }, 400)
 
   try {
     const [profiles, progressRows, guardians, authUsers] = await Promise.all([
@@ -30,7 +32,7 @@ export async function onRequestGet({ request, env }) {
     ])
     const report = buildFounderRetentionReport(
       { profiles, progressRows, guardians, authUsers },
-      { now: new Date(), timezone, rangeDays },
+      { now: new Date(), timezone, rangeDays, signupSince },
     )
     return json(report)
   } catch {
