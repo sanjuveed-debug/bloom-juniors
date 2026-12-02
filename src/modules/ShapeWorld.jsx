@@ -6,13 +6,12 @@ import { useVisibilityTimers } from '../hooks/useVisibilityTimers'
 import { THEMES } from '../themes'
 import InteractiveYaagvi, { useYaagviReactions } from '../components/InteractiveYaagvi'
 import AdventureCompleteBanner from '../components/AdventureCompleteBanner'
+import SolidShape from '../components/SolidShape.jsx'
 
 // ── 3D Shape data from school lesson ─────────────────────────────────────────
 const SHAPES = [
   {
     name: 'Cube',
-    emoji: '🟦',
-    alt: '📦',
     faces: 6,
     faceType: 'squares',
     stacks: true,
@@ -25,8 +24,6 @@ const SHAPES = [
   },
   {
     name: 'Sphere',
-    emoji: '⚽',
-    alt: '🌍',
     faces: 0,
     faceType: 'curved surface (no flat faces)',
     stacks: false,
@@ -39,8 +36,6 @@ const SHAPES = [
   },
   {
     name: 'Cylinder',
-    emoji: '🥫',
-    alt: '🪣',
     faces: 2,
     faceType: 'circles + 1 curved side',
     stacks: true,
@@ -53,8 +48,6 @@ const SHAPES = [
   },
   {
     name: 'Cone',
-    emoji: '🍦',
-    alt: '🔺',
     faces: 1,
     faceType: 'circle base + curved side',
     stacks: false,
@@ -67,8 +60,6 @@ const SHAPES = [
   },
   {
     name: 'Cuboid',
-    emoji: '📦',
-    alt: '🧱',
     faces: 6,
     faceType: 'rectangles',
     stacks: true,
@@ -76,13 +67,11 @@ const SHAPES = [
     vertices: 8,
     edges: 12,
     colour: '#8B5CF6',
-    fun: 'A cuboid is like a cube but with rectangles instead of squares. Perfect for building!',
+    fun: 'A cuboid has six flat rectangular faces. It can be longer in one direction. Great for building!',
     example: 'Like a cereal box or a brick 🧱',
   },
   {
     name: 'Pyramid',
-    emoji: '🔺',
-    alt: '⛺',
     faces: 5,
     faceType: '1 square base + 4 triangles',
     stacks: false,
@@ -90,8 +79,8 @@ const SHAPES = [
     vertices: 5,
     edges: 8,
     colour: '#EC4899',
-    fun: 'A pyramid has a flat square base with 4 triangular faces that meet at a point on top!',
-    example: 'Like the Egyptian pyramids 🏛️ or a party hat',
+    fun: 'A square-based pyramid has a flat square base with 4 triangular faces that meet at a point on top!',
+    example: 'Like a square-based Egyptian pyramid',
   },
 ]
 
@@ -121,10 +110,10 @@ const shapeQuizLevel = played => played < 3 ? 1 : played < 6 ? 2 : 3
 
 function makeQuestions(level = 1) {
   const basic = SHAPES.flatMap(shape => [
-    { id: `name-${shape.name}`, shape, question: `What shape is this? ${shape.emoji}`, type: 'name', options: nameOptions(shape.name) },
-    { id: `roll-${shape.name}`, shape, question: `Does the ${shape.name} ${shape.emoji} roll?`, type: 'yesno',
+    { id: `name-${shape.name}`, shape, question: 'What shape is this?', type: 'name', options: nameOptions(shape.name) },
+    { id: `roll-${shape.name}`, shape, question: `Does the ${shape.name} roll?`, type: 'yesno',
       options: [{ label: 'Yes, it rolls! 🏃', correct: shape.rolls }, { label: 'No, it doesn\'t roll', correct: !shape.rolls }] },
-    { id: `stack-${shape.name}`, shape, question: `Can the ${shape.name} ${shape.emoji} stack?`, type: 'yesno',
+    { id: `stack-${shape.name}`, shape, question: `Can the ${shape.name} stack?`, type: 'yesno',
       options: [{ label: 'Yes, it stacks! 📚', correct: shape.stacks }, { label: 'No, it doesn\'t stack', correct: !shape.stacks }] },
   ])
   if (level === 1) return shuffle(basic).slice(0, 9)
@@ -134,7 +123,7 @@ function makeQuestions(level = 1) {
   })
   const faces = SHAPES.filter(s => s.faces > 0 && s.faces <= 6).map(shape => {
     const near = [...new Set([shape.faces, shape.faces + 1, Math.max(1, shape.faces - 1), shape.faces + 2])].slice(0, 3)
-    return { id: `faces-${shape.name}`, shape, question: `How many flat faces does the ${shape.name} ${shape.emoji} have?`, type: 'faces',
+    return { id: `faces-${shape.name}`, shape, question: `How many flat faces does the ${shape.name} have?`, type: 'faces',
       options: shuffle(near.map(n => ({ label: String(n), correct: n === shape.faces }))) }
   })
   if (level === 2) return shuffle([...shuffle(basic).slice(0, 4), ...shuffle(everyday).slice(0, 3), ...shuffle(faces).slice(0, 3)])
@@ -143,7 +132,7 @@ function makeQuestions(level = 1) {
     { id: 'stack-and-roll', shape: both[0], question: 'Which shape can stack AND roll?', type: 'name', options: nameOptions(both[0].name) },
     { id: 'no-flat-faces', shape: SHAPES.find(s => s.faces === 0), question: 'Which shape has no flat faces at all?', type: 'name', options: nameOptions(SHAPES.find(s => s.faces === 0).name) },
     { id: 'one-point', shape: SHAPES.find(s => s.name === 'Cone'), question: 'Which shape has a round base and one point on top?', type: 'name', options: nameOptions('Cone') },
-    ...SHAPES.filter(s => s.vertices >= 5).map(shape => ({ id: `corners-${shape.name}`, shape, question: `How many corners does the ${shape.name} ${shape.emoji} have?`, type: 'corners',
+    ...SHAPES.filter(s => s.vertices >= 5).map(shape => ({ id: `corners-${shape.name}`, shape, question: `How many corners does the ${shape.name} have?`, type: 'corners',
       options: shuffle([shape.vertices, shape.vertices - 1, shape.vertices + 2].map(n => ({ label: String(n), correct: n === shape.vertices }))) })),
   ]
   return shuffle([...shuffle(basic).slice(0, 2), ...shuffle(everyday).slice(0, 2), ...shuffle(faces).slice(0, 2), ...shuffle(thinking).slice(0, 4)])
@@ -382,12 +371,13 @@ export default function ShapeWorld({ avatar, progress, onAddStars, onBack, profi
 
         {/* Dot progress */}
         <div className="flex gap-2 justify-center mb-3">
-          {SHAPES.map((_, i) => (
+          {SHAPES.map((item, i) => (
             <motion.button key={i}
+              aria-label={`Explore ${item.name}`}
+              aria-pressed={i === currentShape}
               onClick={() => setCurrentShape(i)}
-              className="w-3 h-3 rounded-full"
-              style={{ background: i === currentShape ? shape.colour : theme.secondary }}
-            />
+              className="w-11 h-11 flex items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2"
+            ><span className="w-3 h-3 rounded-full" style={{ background: i === currentShape ? shape.colour : theme.secondary }} /></motion.button>
           ))}
         </div>
 
@@ -403,13 +393,7 @@ export default function ShapeWorld({ avatar, progress, onAddStars, onBack, profi
             {/* Shape hero card */}
             <div className="rounded-3xl p-6 text-center shadow-xl"
               style={{ background: `linear-gradient(135deg, ${shape.colour}CC, ${shape.colour}88)` }}>
-              <motion.div
-                className="text-[120px] leading-none mb-3"
-                animate={{ rotate: [0, 8, -8, 0], scale: [1, 1.05, 1] }}
-                transition={{ duration: 3, repeat: Infinity }}
-              >
-                {shape.emoji}
-              </motion.div>
+              <SolidShape name={shape.name} colour={shape.colour} className="mx-auto mb-3 h-40 w-44" />
               <h2 className="font-bubble text-4xl text-white">{shape.name}</h2>
               <p className="font-round text-white/90 text-sm mt-1">{shape.example}</p>
             </div>
@@ -497,7 +481,7 @@ export default function ShapeWorld({ avatar, progress, onAddStars, onBack, profi
             <p className="font-bubble text-base" style={{ color: theme.primary }}>{qIdx + 1} / {questions.length}</p>
             <p className="font-round text-xs opacity-60" style={{ color: theme.text }}>✅ {correct} first try</p>
           </div>
-          <div className="text-2xl">{question.shape.emoji}</div>
+          <SolidShape name={question.shape.name} colour={question.shape.colour} decorative className="h-10 w-10" />
         </div>
 
         {/* Progress bar */}
@@ -519,12 +503,7 @@ export default function ShapeWorld({ avatar, progress, onAddStars, onBack, profi
 
           <div className="rounded-3xl p-6 flex flex-col items-center shadow-xl"
             style={{ background: `linear-gradient(135deg, ${question.shape.colour}BB, ${question.shape.colour}66)` }}>
-            <motion.div
-              className="text-[90px] leading-none"
-              animate={{ scale: [1, 1.08, 1] }}
-              transition={{ duration: 2, repeat: Infinity }}>
-              {question.shape.emoji}
-            </motion.div>
+            <SolidShape name={question.shape.name} colour={question.shape.colour} identify={question.type === 'name'} className="h-36 w-40" />
           </div>
 
           <p className="font-bubble text-xl text-center" style={{ color: theme.text }}>
@@ -605,7 +584,7 @@ export default function ShapeWorld({ avatar, progress, onAddStars, onBack, profi
                       width: `${Math.max(45, 82 - index * 8)}%`,
                     }}
                   >
-                    <span className="text-xl mr-2">{pickedShape.emoji}</span>{pickedShape.name}
+                    <SolidShape name={pickedShape.name} colour={pickedShape.colour} decorative className="h-10 w-10 shrink-0" />{pickedShape.name}
                   </motion.div>
                 )
               })}
@@ -640,7 +619,7 @@ export default function ShapeWorld({ avatar, progress, onAddStars, onBack, profi
                     ? isCorrect ? '#22C55E' : picked ? '#EF4444' : theme.secondary
                     : picked ? s.colour : theme.secondary}`,
                 }}>
-                <div className="text-5xl">{s.emoji}</div>
+                <SolidShape name={s.name} colour={s.colour} decorative className="mx-auto h-20 w-24" />
                 <p className="font-bubble text-sm" style={{ color: theme.text }}>{s.name}</p>
                 {showResult && (
                   <span className="text-lg">{isCorrect ? '✅' : picked ? '❌' : '—'}</span>

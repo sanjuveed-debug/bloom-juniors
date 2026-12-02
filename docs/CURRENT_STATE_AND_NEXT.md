@@ -1,5 +1,31 @@
 # Bloom Juniors: Current State and Next
 
+## Solid-shape teaching illustrations - 2026-12-02
+
+Shape World used flat emoji substitutes for solids, including a coloured square
+for the cube and a triangle for the pyramid. Original inline SVG illustrations
+now show all six solids consistently in learning cards, quiz pictures/header,
+tower choices and selected-shape previews. Distinct faces/shading and hidden
+base edges convey depth. This is a drawing of a solid, not a manipulable 3D model
+or physics simulation. No external artwork, asset request or dependency added.
+
+Removed the repeated wobble/pulse of learning/quiz pictures so children can
+inspect them. Existing selection/transition feedback remains. Learning selectors
+now have 44px targets, accessible names and selected-state semantics. Quiz
+identification images describe geometric features rather than naming the
+answer; decorative duplicates stay out of screen-reader output. Removed obsolete
+emoji data/text. Cuboid wording acknowledges rectangular faces without implying
+squares are not rectangles, and the pictured pyramid is explicitly square-based;
+its everyday example no longer incorrectly calls a party hat a pyramid.
+
+700 unit tests pass. The new real-component browser check covers all six distinct
+drawings, keyboard selection, 44px hit targets, identification text alternatives,
+the complete tower choices, stable normal-motion quiz image, reduced-motion
+learning views and 320/390/1366px fit. Screenshots of all solids and the tower
+were inspected locally in tmp/. The full actual-router retry/parent-report
+regression and production build pass. No rewards or progress schema changed. Child
+understanding and retention gains remain unverified; goal remains active.
+
 ## Observed repeat use of the animated story - 2026-12-02
 
 Audit confirmed that the founder screen deliberately separates lifetime story
