@@ -21,7 +21,11 @@ reported as pending, with reconnect/sign-in retry guidance.
 new `verify-profile-deletion.mjs` passed. The latter runs the actual hook in React
 StrictMode against synthetic cloud boundaries: delayed creation, stale list,
 local backup cleanup, offline failure and reload retry. No real family records
-were deleted. Publication/live artifact verification follows.
+were deleted. Source `951d64b` was pushed to the existing feature branch and
+published at https://851c6039.bloom-juniors.pages.dev and https://bloomjuniors.com/.
+After custom-domain propagation, live entry/account bundle, guest assets and
+service worker matched the tested build; review fixtures were excluded. Existing
+production cloud settings/zero-row read passed.
 
 These deletion records are device-local; this does not prove protection against
 a write from an older app on another device. No database schema/RLS changes were
