@@ -2,6 +2,7 @@ import { normalizeRetentionFeedback, RETENTION_FEEDBACK_PROMPTS } from './retent
 import { normalizeRetentionTelemetry } from './retentionTelemetry.js'
 import { normalizeReturnReminder } from './returnReminder.js'
 import { normalizeAvatarWorkshop } from './avatarWorkshop.js'
+import { normalizeStoryAdventure } from './storyAdventure.js'
 import { countStarterPathCompletions, STARTER_PATH_LENGTH, STARTER_PATH_TRACKING_START } from './starterPath.js'
 import { attributionLabel, normalizeAttribution } from './acquisition.js'
 import {
@@ -157,6 +158,9 @@ export function buildFounderRetentionReport({
     })
 
   const firstMission = children.filter(child => child.sessions.length > 0)
+  const stories = children.map(child => normalizeStoryAdventure(child.progress.storyAdventure))
+  const startedStories = stories.filter(story => story.updatedAt > 0 || story.report)
+  const completedStories = stories.filter(story => story.report)
   const sameDayActivation = firstMission.filter(child => child.firstMissionDate === child.createdDate)
   const familiesWithProfiles = new Set(children.map(child => child.userId).filter(Boolean))
   const activatedFamilies = new Set(firstMission.map(child => child.userId).filter(Boolean))
@@ -437,6 +441,13 @@ export function buildFounderRetentionReport({
     ],
     ages,
     modules,
+    storyAdventure: {
+      startedProfiles: startedStories.length,
+      completedProfiles: completedStories.length,
+      completionRate: percent(completedStories.length, startedStories.length),
+      watchProfiles: completedStories.filter(story => story.report.mode === 'watch').length,
+      playProfiles: completedStories.filter(story => story.report.mode === 'play').length,
+    },
     notifications: {
       pushEnabled,
       emailEnabled,
@@ -482,8 +493,8 @@ export function buildFounderRetentionReport({
       feedbackBreakdown(children, 'd7'),
     ],
     definitions: {
-      cohortStart: 'The local calendar date of a child profile\'s first completed learning session.',
-      retention: 'Exact calendar-day return after the first completed session. Only eligible profiles are included.',
+      cohortStart: 'The local calendar date of a child profile\'s earliest recorded open or completed learning session.',
+      retention: 'Exact calendar-day return after the earliest recorded activity. Open-only profiles are eligible; first-mission activation still requires a completed session.',
       foundingPilot: 'Profiles are included only when their first app entry carries the Founding Families pilot campaign marker.',
       privacy: 'Aggregate counts only. Child names, guardian emails, and profile identifiers are never returned.',
     },

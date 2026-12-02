@@ -1,5 +1,43 @@
 # Bloom Juniors: Current State and Next
 
+## Ongoing success goal: reliability and measurement pass - 2026-12-02
+
+Founder explicitly asked to keep working and fix the app toward success. An
+active goal tracks that continuing work. Shipping a batch does not complete the
+success goal, and no retention improvement has yet been demonstrated.
+
+- Corrected production configuration is live at
+  https://0dbecdf3.bloom-juniors.pages.dev and https://bloomjuniors.com/.
+  Source safeguard commit `1533f55`. Live HTML/account chunk matched the restored
+  production-configured build. Database zero-row read returned HTTP 200.
+- Next reliability batch: `useProgress` now shows and durably saves actions while
+  the initial cloud read is pending, replays them once against the loaded cloud
+  state, and bounds the initial read wait to eight seconds. Late results or
+  errors from a closed profile cannot reset play or notify a new profile.
+- `useProfiles` rejects stale reads/retries after registration reset, sign-out
+  or a newer sign-in. No profile deletion, account creation or schema change.
+- Unfinished Bumi stories enter the same home resume choice as experiments, with
+  the saved scene number. Next-activity selection respects a story played today.
+- Founder dashboard now separately counts story starters/completions and the
+  mode at first completion. Device-only guests are excluded until imported;
+  legacy session activation remains separate. No scored sessions are invented.
+  Retention footer definitions now match the existing open-based cohort logic.
+- Verification: 596 unit tests passed; production-configured build passed;
+  `verify-progress-restore.mjs` passed against the actual hook in StrictMode
+  with a mocked, deliberately stalled cloud boundary. Story browser verification
+  passed including home resume; founder metrics mobile/desktop checks passed on
+  synthetic data. New review fixture is excluded from production rollup inputs.
+- Reliability batch release pending; record its source/deployment after publish.
+
+Next audit work: reproduce account switching to an account with no cloud child
+profiles (the cache is shared); test profile creation/save failure recovery;
+inspect production activation/return aggregates if authorized account access is
+available. The connected Supabase plugin is a different staging project, so do
+not query it as evidence of this app's usage. No emails or social posts authorized.
+
+Still unverified: physical mobile audio, live cross-device account sync, analytics
+receipt and real children's engagement. Keep these separate from synthetic tests.
+
 ## Production configuration correction - 2026-12-02
 
 The ongoing audit found the first December enhancement build lacked frontend
@@ -13,7 +51,8 @@ production build missing either setting or carrying a private server key;
 explicit `--mode test` remains available for offline review builds.
 Two guard tests pass. Corrected bundle has the expected public settings, and a
 zero-row read of the production database returned HTTP 200 without reading or
-changing account data. Corrected deployment pending; record its URL after publish.
+changing account data. Corrected deployment is live at
+https://0dbecdf3.bloom-juniors.pages.dev; see the ongoing pass above.
 
 ## Whole-app enhancement release - 2026-12-02
 

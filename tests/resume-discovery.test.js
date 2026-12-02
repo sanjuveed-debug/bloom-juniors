@@ -5,9 +5,24 @@ import { applyFloatDiscovery } from '../src/utils/floatDiscovery.js'
 import { applyShadowDiscovery } from '../src/utils/shadowDiscovery.js'
 import { applyPicnicAction } from '../src/utils/picnicProgress.js'
 import { mergeProgress } from '../src/services/cloudStore.js'
+import { applyStoryAdventure } from '../src/utils/storyAdventure.js'
 
 test('a first visit has no unfinished discovery', () => {
   assert.equal(resumeDiscovery(), null)
+})
+
+test('a story resumes its scene, yields to newer exploration, and leaves on completion', () => {
+  let progress = applyStoryAdventure({}, { type: 'START', mode: 'watch' }, 100)
+  progress = applyStoryAdventure(progress, { type: 'NEXT' }, 101)
+  assert.deepEqual(resumeDiscovery(progress), { id: 'story', note: 'Pick up at scene 2 of 8.' })
+  assert.equal(resumeDiscovery(mergeProgress({}, progress)).id, 'story')
+  const exploring = applyFloatDiscovery(progress, { type: 'PREDICT', floats: true }, 200)
+  assert.equal(resumeDiscovery(exploring).id, 'float-discovery')
+  for (let beat = 1; beat < 8; beat++) progress = applyStoryAdventure(progress, { type: 'NEXT' }, 300 + beat)
+  assert.equal(resumeDiscovery(progress), null)
+  progress = applyStoryAdventure(progress, { type: 'REPLAY' }, 400)
+  assert.equal(resumeDiscovery(progress).id, 'story')
+  assert.ok(progress.storyAdventure.report, 'first completion survives replay')
 })
 test('an unfinished experiment outranks an older picnic and survives a fresh-device merge', () => {
   let progress = applyPicnicAction({}, { type: 'PLACE', to: 0 }, 100)

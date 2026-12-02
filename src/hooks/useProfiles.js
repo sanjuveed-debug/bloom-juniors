@@ -61,6 +61,7 @@ function clearStoredProfiles() {
 export function useProfiles() {
   const [profiles, setProfiles] = useState(loadProfiles)
   const [activeId, setActiveId] = useState(loadActiveId)
+  const restoreGenerationRef = useRef(0)
 
   const applyCloudProfiles = useCallback((cloudProfiles) => {
     if (!cloudProfiles?.length) return false
@@ -80,12 +81,13 @@ export function useProfiles() {
     if (!isSupabaseConfigured) return
 
     let active = true
+    const generation = restoreGenerationRef.current
     loadCloudProfiles().then(cloudProfiles => {
-      if (!active) return
+      if (!active || generation !== restoreGenerationRef.current) return
       if (!applyCloudProfiles(cloudProfiles)) {
         loadProfiles().forEach(profile => saveCloudProfile(profile).catch(() => reportSyncError()))
       }
-    }).catch(() => reportSyncError())
+    }).catch(() => { if (active && generation === restoreGenerationRef.current) reportSyncError() })
 
     return () => { active = false }
   }, [applyCloudProfiles])
@@ -98,14 +100,16 @@ export function useProfiles() {
     let firstAttemptTimer = null
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT') { restoreGenerationRef.current++; return }
       if (event === 'SIGNED_IN' && session) {
+        const generation = ++restoreGenerationRef.current
         // Retry with back-off: JWT may not be accepted server-side for a brief window after SIGNED_IN fires
         const attempt = (n) => {
-          if (cancelRetry) return
+          if (cancelRetry || generation !== restoreGenerationRef.current) return
           loadCloudProfiles()
-            .then(cloudProfiles => { if (!cancelRetry) applyCloudProfiles(cloudProfiles) })
+            .then(cloudProfiles => { if (!cancelRetry && generation === restoreGenerationRef.current) applyCloudProfiles(cloudProfiles) })
             .catch(() => {
-              if (cancelRetry) return
+              if (cancelRetry || generation !== restoreGenerationRef.current) return
               if (n < 3) setTimeout(() => attempt(n + 1), 800 * n || 400)
               else reportSyncError()
             })
@@ -263,6 +267,7 @@ export function useProfiles() {
   }, [])
 
   const resetProfiles = useCallback(() => {
+    restoreGenerationRef.current++
     clearStoredProfiles()
     setProfiles([])
     setActiveId(null)

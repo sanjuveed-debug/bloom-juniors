@@ -28,6 +28,9 @@ const progressRows = profiles.map((profile, index) => ({
   profile_id: profile.id,
   user_id: profile.user_id,
   progress: {
+    storyAdventure: [1, 4].includes(index)
+      ? { beat: 7, complete: true, updatedAt: day(-1), report: { id: 'bumi-giant-shadow', at: day(-1), mode: index === 1 ? 'watch' : 'play' } }
+      : index === 7 ? { beat: 2, updatedAt: day(0) } : undefined,
     sessions: patterns[index].flatMap((offset, sessionIndex) => [
       { module: sessionIndex % 2 ? 'math' : 'phonics', date: day(offset) + sessionIndex * 1000 },
       ...(offset === 0 && index % 2 === 0 ? [{ module: 'science', date: day(offset) + 5000 }] : []),

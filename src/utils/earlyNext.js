@@ -3,6 +3,7 @@ import { normalizeShadowDiscovery } from './shadowDiscovery.js'
 import { normalizeMixingLab } from './mixingLab.js'
 import { normalizePicnicProgress } from './picnicProgress.js'
 import { PRACTICE_IDS, normalizePractice } from './foundationPractice.js'
+import { normalizeStoryAdventure } from './storyAdventure.js'
 
 // "Next:" on a Little Stars (4-6) finish screen offers a different kind of
 // activity, as the 3-4 and 7-9 apps do: one not played today, the one least
@@ -22,6 +23,7 @@ function lastPlayed(progress, id) {
     : id === 'shadow-discovery' ? normalizeShadowDiscovery(progress.shadowDiscovery).updatedAt
     : id === 'mixing-lab' ? normalizeMixingLab(progress.mixingLab).updatedAt
     : id === 'picnic' ? normalizePicnicProgress(progress.picnic).updatedAt
+    : id === 'story' ? normalizeStoryAdventure(progress.storyAdventure).updatedAt
     : Number(progress[id]?.lastPlayedAt) || 0
   return Math.max(last, Number(stateTime) || 0)
 }

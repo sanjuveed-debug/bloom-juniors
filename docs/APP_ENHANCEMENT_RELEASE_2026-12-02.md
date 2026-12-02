@@ -40,6 +40,14 @@ browser artifacts are not part of the source commit.
 
 ## Release status
 
+Correction: the first enhancement deployment below lacked the frontend cloud
+settings. Public activity checks missed that release defect. The corrected
+production-configured build was published at
+https://0dbecdf3.bloom-juniors.pages.dev. The live account chunk matches that
+corrected build; a zero-row production database read passed. Commit `1533f55`
+adds a production build guard rejecting missing settings and private server keys.
+Use the latest canonical handoff for subsequent reliability releases.
+
 Published app source commit `feac7cb` on `feature/design-principles-20260911`.
 Cloudflare Pages project `bloom-juniors`, production branch `main`, deployed at
 https://bbfb7cc5.bloom-juniors.pages.dev on 2026-12-02. GitHub main was not

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { chromium, expect } from '@playwright/test'
 
-const origin = process.env.BLOOM_REVIEW_ORIGIN || 'http://127.0.0.1:5173'
+const origin = process.argv[2] || process.env.BLOOM_REVIEW_ORIGIN || 'http://127.0.0.1:5173'
 const browser = await chromium.launch({ headless: true })
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
@@ -123,6 +123,19 @@ try {
   await button('Parents').click()
   for (const digit of ['1', '2', '3', '4']) await button(digit).click()
   await expect(recap).toContainText('Watch & listen mode')
+  await page.evaluate(() => {
+    const progress = JSON.parse(localStorage.getItem('yaagvi_progress_v1'))
+    progress.storyAdventure = { ...progress.storyAdventure, beat: 2, complete: false, updatedAt: Date.now() }
+    localStorage.setItem('yaagvi_progress_v1', JSON.stringify(progress))
+  })
+  await page.reload()
+  const resume = page.getByRole('region', { name: 'Your next activity' })
+  await expect(resume).toContainText('Story Room')
+  await expect(resume).toContainText('Pick up at scene 3 of 8.')
+  await resume.getByRole('button', { name: 'Continue adventure', exact: true }).click()
+  await installVoice()
+  await button('Watch & listen The story plays itself').click()
+  await expect(scene('What do you think?')).toBeVisible()
   assert.deepEqual(errors, [])
   console.log('PASS: playable story gates, physically linked animation, keyboard/touch controls, saved prediction/reload/replay, narration-ended watch progression, stale callback cancellation, natural ending, narrow layout, reduced motion, shadow-lab route, profile home/library/discoveries/parent PIN recap and reload. Voice mocked; synthetic local data only.')
 } finally { await browser.close() }

@@ -34,6 +34,11 @@ test('when everything was played today it still offers something other than the 
   assert.ok(pick && pick !== 'phonics')
 })
 
+test('a Bumi story played today is not offered as an untouched next activity', () => {
+  const sessions = ['phonics', 'shadow-discovery', 'number-bonds'].map(module => ({ module, date: today }))
+  assert.equal(pickNextEarly({ sessions, storyAdventure: { beat: 1, updatedAt: today } }, 'math', day), 'word-builder')
+})
+
 test('every next activity exists on the Little Stars home and the app wires it, except in classroom mode', () => {
   const home = readFileSync(new URL('../src/components/SimpleChildHome.jsx', import.meta.url), 'utf8')
   const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8')

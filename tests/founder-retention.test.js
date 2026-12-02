@@ -20,6 +20,18 @@ import { onRequestGet } from '../functions/api/founder-retention.js'
 
 const noon = day => new Date(`2026-07-${String(day).padStart(2, '0')}T12:00:00Z`).getTime()
 
+test('story completion is measured separately by first mode without creating scored sessions', () => {
+  const story = (mode, extra = {}) => ({ beat: 7, updatedAt: noon(27), report: { id: 'bumi-giant-shadow', at: noon(26), mode }, ...extra })
+  const states = [story('watch', { beat: 0, complete: false }), story('play'), { beat: 2, updatedAt: noon(27) }, { report: { id: 'invalid', at: noon(27) } }]
+  const rows = states.map((state, index) => progress(String(index), [], `user-${index}`, { storyAdventure: state }))
+  const report = buildFounderRetentionReport({ profiles: states.map((_, i) => profile(String(i), 26)), progressRows: rows }, { now: new Date(noon(27)) })
+  assert.deepEqual(report.storyAdventure, { startedProfiles: 3, completedProfiles: 2, completionRate: 67, watchProfiles: 1, playProfiles: 1 })
+  assert.equal(report.summary.firstMission, 0, 'legacy scored/session activation stays separate')
+  assert.equal(rows.every(row => row.progress.sessions.length === 0), true, 'report never mutates stored progress')
+  assert.match(report.definitions.cohortStart, /earliest recorded open/)
+  assert.match(report.definitions.retention, /Open-only profiles are eligible/)
+})
+
 function profile(id, day, ageGroup = 'early', userId = `user-${id}`) {
   return {
     id,

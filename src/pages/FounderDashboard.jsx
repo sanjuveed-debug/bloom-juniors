@@ -504,6 +504,15 @@ export default function FounderDashboard({ onBack, onLogout, initialData = null,
           </div>
         </Section>
 
+        {data.storyAdventure && <Section title="Bumi and the Giant Shadow" subtitle="Saved account profiles, including imported guest progress. Device-only guests are outside these counts; legacy session activation above is reported separately.">
+          <div className="grid sm:grid-cols-4">
+            <Metric label="Started" value={data.storyAdventure.startedProfiles} note="Profiles with saved story activity"/>
+            <Metric label="Reached the ending" value={data.storyAdventure.completedProfiles} note={`${rate(data.storyAdventure.completionRate)} of starters; once per profile`}/>
+            <Metric label="Watch & listen" value={data.storyAdventure.watchProfiles} note="Mode at first completion"/>
+            <Metric label="Played along" value={data.storyAdventure.playProfiles} note="Mode at first completion; no mastery claim"/>
+          </div>
+        </Section>}
+
         <div className="grid gap-4 lg:grid-cols-2">
           <Section title="Learning modules" subtitle="Completed sessions, not button taps">
             <div className="overflow-x-auto">

@@ -251,6 +251,7 @@ export function useProgress(profileId) {
   useEffect(() => {
     if (!isSupabaseConfigured || !profileId) return
     let active = true
+    let readTimer
 
     // Drain any payload that failed all retries in a previous session
     const outbox = loadOutbox(profileId)
@@ -259,10 +260,17 @@ export function useProgress(profileId) {
       let cloudProgress = null
       let cloudReadSucceeded = false
       try {
-        cloudProgress = await loadCloudProgress(profileId)
+        cloudProgress = await Promise.race([
+          loadCloudProgress(profileId),
+          new Promise((_, reject) => {
+            readTimer = setTimeout(() => reject(new Error('Progress restore timed out')), 8000)
+          }),
+        ])
         cloudReadSucceeded = true
       } catch {
-        reportSyncError()
+        if (active) reportSyncError()
+      } finally {
+        clearTimeout(readTimer)
       }
       if (!active) return
 
@@ -295,14 +303,12 @@ export function useProgress(profileId) {
     }
 
     hydrateFromCloudFirst()
-    return () => { active = false }
+    return () => { active = false; clearTimeout(readTimer) }
   }, [profileId, scheduleSync])
 
   const update = useCallback((updater) => {
-    if (!hydratedRef.current && isSupabaseConfigured && profileId) {
-      queuedUpdatesRef.current.push(updater)
-      return
-    }
+    const waitingForCloud = !hydratedRef.current && isSupabaseConfigured && profileId
+    if (waitingForCloud) queuedUpdatesRef.current.push(updater)
     setProgress(prev => {
       const patch = typeof updater === 'function' ? updater(prev) : { ...prev, ...updater }
       const next = {
@@ -311,7 +317,9 @@ export function useProgress(profileId) {
         revision: (prev.revision || 0) + 1,
       }
       saveForProfile(profileId, next)
-      scheduleSync(next)
+      // Keep play responsive and durable while the initial cloud read settles.
+      if (waitingForCloud) saveOutbox(profileId, next)
+      else scheduleSync(next)
       return next
     })
   }, [profileId, scheduleSync])
