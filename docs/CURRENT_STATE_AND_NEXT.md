@@ -28,9 +28,15 @@ four/six displayed stars to saved totals/session history, with no award on exit.
 Broader public/auth/three-age-home/library/parent/mobile/desktop/keyboard checks pass.
 Tests use synthetic local profiles with external/cloud requests and speech controlled.
 
-Release verification pending. This removes demonstrated navigation friction;
-it does not establish better child engagement or retention. Physical-device
-audio/touch feel and actual family outcomes remain unverified. Goal stays active.
+Published source `e3e8c5c` on the existing feature branch to
+https://ab14024f.bloom-juniors.pages.dev / https://bloomjuniors.com/.
+Live shared library and all three age app JS/CSS exactly match the tested build.
+Public production account configuration, guest entry, main/service-worker assets,
+fixture exclusion and mobile story ending/account/free links/reload/replay pass.
+No signed-in production family session, account record or campaign was used.
+This removes demonstrated navigation friction; it does not establish better
+child engagement or retention. Physical-device audio/touch feel and actual family
+outcomes remain unverified. Goal stays active.
 
 ## A truthful, accessible and useful activity ending - 2026-12-03
 
