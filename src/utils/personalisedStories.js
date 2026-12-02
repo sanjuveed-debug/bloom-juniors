@@ -1,11 +1,13 @@
+import { isUnscoredModule } from './sessionAccuracy.js'
+
 const safeName = name => String(name || 'Explorer').trim().split(/\s+/)[0] || 'Explorer'
 
 function weakestSkill(progress = {}, candidates = []) {
   const skills = progress.learningJourney?.skills || {}
-  const practised = candidates.filter(skill => Number(skills[skill]?.attempts) > 0)
+  const practised = candidates.filter(skill => !isUnscoredModule(skill) && Number(skills[skill]?.attempts) > 0)
   return [...(practised.length ? practised : candidates)].sort((a, b) => {
-    const left = skills[a]?.mastery || 0
-    const right = skills[b]?.mastery || 0
+    const left = isUnscoredModule(a) ? 0 : skills[a]?.mastery || 0
+    const right = isUnscoredModule(b) ? 0 : skills[b]?.mastery || 0
     return left - right
   })[0] || candidates[0]
 }

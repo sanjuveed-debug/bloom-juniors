@@ -3,7 +3,7 @@ import { getDreamProjectState } from './dreamProject.js'
 import { normaliseTreasureCollection } from './treasureRewards.js'
 import { normalizeWonderWorld } from './wonderWorld.js'
 import { getWeeklyBloomAdventureView } from './weeklyBloomAdventure.js'
-import { averageSessionAccuracy } from './sessionAccuracy.js'
+import { averageSessionAccuracy, isUnscoredModule } from './sessionAccuracy.js'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -110,7 +110,7 @@ function moduleEvidence(progress, sessions, module) {
   const saved = progress?.[module.id] || {}
   const playedSessions = sessions.filter(session => session.module === module.id)
   const sessionAccuracy = averageSessionAccuracy(playedSessions)
-  const accuracy = module.id === 'games' ? null : Number.isFinite(Number(skill.mastery)) && Number(skill.attempts) > 0
+  const accuracy = isUnscoredModule(module.id) ? null : Number.isFinite(Number(skill.mastery)) && Number(skill.attempts) > 0
     ? Number(skill.mastery)
     : sessionAccuracy ?? (saved.lastAccuracy != null && Number.isFinite(Number(saved.lastAccuracy)) ? Number(saved.lastAccuracy) : null)
   const evidence = Math.max(Number(skill.attempts) || 0, playedSessions.length, Number(saved.played) || 0)
@@ -119,7 +119,7 @@ function moduleEvidence(progress, sessions, module) {
 
 function chooseSkills(progress, allSessions, weekSessions, catalog) {
   const evidence = catalog.map(module => moduleEvidence(progress, allSessions, module))
-  const learning = evidence.filter(item => item.id !== 'games')
+  const learning = evidence.filter(item => !isUnscoredModule(item.id))
   const practised = learning.filter(item => item.evidence > 0)
   const strongest = [...practised].sort((a, b) => (b.accuracy ?? 0) - (a.accuracy ?? 0) || b.evidence - a.evidence)[0] || null
   let developing = [...practised]

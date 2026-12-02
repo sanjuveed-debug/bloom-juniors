@@ -16,6 +16,10 @@ function json(data, status = 200) {
 const accuracyText = value => typeof value === 'number' && Number.isFinite(value) ? `${Math.max(0, Math.min(100, value))}%` : 'Not scored'
 
 export function buildDigestHtml({ parentName, childName, period, stats, modules, topModule, streakDays, story }) {
+  // Cached clients used page counts or game points as answers; neither measures accuracy.
+  const unscored = module => ['Story Room', 'Game Arena'].includes(module?.label)
+  modules = modules.map(module => unscored(module) ? { ...module, accuracy: null } : module)
+  if (unscored(topModule)) topModule = { ...topModule, accuracy: null }
   const moduleRows = modules.map(m => `
     <tr>
       <td style="padding:10px 12px;border-bottom:1px solid #f1f5f9">

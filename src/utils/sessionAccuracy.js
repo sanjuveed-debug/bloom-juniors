@@ -1,5 +1,7 @@
+export const isUnscoredModule = module => module === 'games' || module === 'story'
+
 export function sessionAccuracy(session) {
-  if (!session || session.module === 'games') return null
+  if (!session || isUnscoredModule(session.module)) return null
   const recorded = session.accuracy
   if (recorded !== null && recorded !== undefined && recorded !== '' && Number.isFinite(Number(recorded))) {
     return Math.max(0, Math.min(100, Number(recorded)))

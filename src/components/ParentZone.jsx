@@ -2,7 +2,7 @@ import ParentLearningSnapshot from './ParentLearningSnapshot.jsx'
 import MarketParentSummary from './MarketParentSummary.jsx'
 import CollectionParentSummary from './CollectionParentSummary.jsx'
 import AppUpdateNotice from './AppUpdateNotice.jsx'
-import { averageSessionAccuracy, sessionAccuracy } from '../utils/sessionAccuracy.js'
+import { averageSessionAccuracy, sessionAccuracy, isUnscoredModule } from '../utils/sessionAccuracy.js'
 import PicnicParentSummary from './PicnicParentSummary.jsx'
 import React, { useState, useCallback, useMemo, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -825,12 +825,12 @@ export default function ParentZone({ avatar, progress, progressReady = true, pro
               </div>
             )}
 
-            {Object.keys(progress.learningJourney?.skills || {}).length > 0 && (
+            {Object.keys(progress.learningJourney?.skills || {}).some(id => !isUnscoredModule(id)) && (
               <div className="rounded-3xl p-4 shadow" style={{ background: theme.card }}>
                 <p className="font-bubble text-lg" style={{ color: theme.text }}>Learning Journey 🧭</p>
                 <p className="font-round text-xs opacity-65 mb-3" style={{ color: theme.text }}>Difficulty adapts from independent accuracy, repeated success and recent struggles.</p>
                 <div className="grid gap-2 sm:grid-cols-2">
-                  {Object.entries(progress.learningJourney.skills).sort((a,b)=>(b[1].lastPlayedAt||0)-(a[1].lastPlayedAt||0)).slice(0,10).map(([id,skill])=>{
+                  {Object.entries(progress.learningJourney.skills).filter(([id]) => !isUnscoredModule(id)).sort((a,b)=>(b[1].lastPlayedAt||0)-(a[1].lastPlayedAt||0)).slice(0,10).map(([id,skill])=>{
                     const info=MODULES_INFO.find(m=>m.id===id)
                     const status=skill.mastery>=85?'Mastered':skill.mastery>=65?'Secure':skill.mastery>=40?'Developing':'Building'
                     return <div key={id} className="rounded-2xl p-3" style={{background:`${theme.primary}10`,border:`1px solid ${theme.primary}25`}}>
@@ -954,6 +954,7 @@ export default function ParentZone({ avatar, progress, progressReady = true, pro
                           {s.module === 'games' && <p className="font-round mt-1 text-xs" style={{ color: theme.text }}>
                             {s.gamePoints ?? s.correct ?? 0} game points{s.gameMaxPoints || s.total ? ` / ${s.gameMaxPoints ?? s.total}` : ''} · play, not answer accuracy
                           </p>}
+                          {s.module === 'story' && <p className="font-round mt-1 text-xs" style={{ color: theme.text }}>Story activity · no reading accuracy measured{s.pagesViewed ? ` · ${s.pagesViewed} pages viewed` : ''}</p>}
                         </div>
                         <div className="flex flex-col items-end gap-0.5">
                           <span className="font-bubble text-sm" style={{ color: '#F59E0B' }}>⭐{s.stars || 0}</span>
@@ -1216,7 +1217,7 @@ export default function ParentZone({ avatar, progress, progressReady = true, pro
                 const modProgress = progress[mod.id] || {}
                 const stars = modProgress.stars || 0
                 const played = modProgress.played || 0
-                const acc = mod.id === 'games' ? null : modProgress.lastAccuracy
+                const acc = isUnscoredModule(mod.id) ? null : modProgress.lastAccuracy
                 statsLine = `${stars} ${stars === 1 ? 'star' : 'stars'} · ${played} ${played === 1 ? 'play' : 'plays'}${acc != null ? ` · last ${acc}%` : ''}`
                 percent = growth ? Math.round((growth.level / growth.maxLevel) * 100) : Math.min(100, stars * 20)
               } else {

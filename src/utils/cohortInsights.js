@@ -1,3 +1,5 @@
+import { isUnscoredModule } from './sessionAccuracy.js'
+
 // Anonymised cohort analytics for the teacher dashboard and termly report.
 // Phonics phases mirror SoundPop's RWI set unlock thresholds (sessionsPlayed),
 // and curriculum areas map modules onto the EYFS framework so reports speak
@@ -120,6 +122,7 @@ export function buildCohortInsights(entries) {
       if (inWeek.length > 0) week.activePupils++
       week.sessions += inWeek.length
       inWeek.forEach(s => {
+        if (isUnscoredModule(s.module)) return
         week.correct += Number(s.correct) || 0
         week.total += Number(s.total) || 0
       })
@@ -140,8 +143,10 @@ export function buildCohortInsights(entries) {
       const area = areaById[MODULE_AREA[s.module]]
       if (!area) return
       area.sessions++
-      area.correct += Number(s.correct) || 0
-      area.total += Number(s.total) || 0
+      if (!isUnscoredModule(s.module)) {
+        area.correct += Number(s.correct) || 0
+        area.total += Number(s.total) || 0
+      }
       touched.add(area.id)
     })
     touched.forEach(id => { areaById[id].pupilsEngaged++ })
@@ -155,7 +160,7 @@ export function buildCohortInsights(entries) {
   const prev7 = weeks[2]
   const totalStars = entries.reduce((sum, { progress }) => sum + (progress?.totalStars || 0), 0)
   const allRecent = entries.flatMap(({ progress }) => (progress?.sessions || []).filter(s => s.date >= cutoff))
-  const accTotals = allRecent.reduce((acc, s) => {
+  const accTotals = allRecent.filter(s => !isUnscoredModule(s.module)).reduce((acc, s) => {
     acc.correct += Number(s.correct) || 0
     acc.total += Number(s.total) || 0
     return acc

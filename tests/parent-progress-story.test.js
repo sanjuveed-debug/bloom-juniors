@@ -37,7 +37,7 @@ test('current and previous weeks are separated and produce a useful trend', () =
   assert.equal(story.current.stars, 10)
   assert.equal(story.current.minutes, 10)
   assert.equal(story.current.activeDays, 3)
-  assert.equal(story.current.accuracy, 83)
+  assert.equal(story.current.accuracy, 90, 'story participation does not dilute answer accuracy')
   assert.equal(story.previous.sessions, 1)
   assert.equal(story.trend, 2)
   assert.match(story.narrative, /3 adventures across 3 days/)

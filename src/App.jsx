@@ -32,6 +32,7 @@ import { sendAutoDigest } from './utils/weeklyDigest.js'
 import { getClassroomLesson, setClassroomLesson, clearClassroomLesson } from './utils/classroomLesson.js'
 import { getTodayWorldEvent, isEventBonusCollected, markEventBonusCollected, WORLD_EVENT_BONUS } from './utils/worldEvent.js'
 import { recordAdaptiveSession } from './utils/adaptiveLearning.js'
+import { isUnscoredModule } from './utils/sessionAccuracy.js'
 import { stopAllSpeech } from './lib/speechController.js'
 import { CLASS_SESSION_KEY, loadCloudClassLesson } from './services/cloudStore.js'
 import { getAssistant } from './assistants'
@@ -579,6 +580,7 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
     }
     // Bonus award modules (dailygift, event) don't log game sessions
     const isBonusModule = module === 'dailygift' || module === 'event'
+    const unscored = isUnscoredModule(module)
     const { total = 0, correct = 0, struggles = [], stayOnModule = false, suppressCompletionModal = false } = sessionData
     const coinDate = formatLocalDate()
     const coinAwarded = !isBonusModule && count > 0 &&
@@ -593,16 +595,15 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
         ? Math.round((Date.now() - screenEntryRef.current) / 1000)
         : 0
       screenEntryRef.current = stayOnModule ? Date.now() : null
-      const accuracy = total > 0 ? Math.round((correct / total) * 100) : 0
+      const accuracy = unscored ? null : total > 0 ? Math.round((correct / total) * 100) : 0
       logSession({
         module,
         stars: count,
-        total,
-        correct,
-        accuracy,
+        ...(unscored ? {} : { total, correct, accuracy }),
         duration,
         date: Date.now(),
         struggles,
+        ...(module === 'story' ? { storyId: sessionData.storyId, storyTitle: sessionData.storyTitle, pagesViewed: sessionData.pagesViewed, phonicsFound: sessionData.phonicsFound } : {}),
         ...(Number.isFinite(Number(sessionData.firstTryCorrect))
           ? { firstTryCorrect: Number(sessionData.firstTryCorrect) }
           : {}),
@@ -616,7 +617,7 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
         ...(sessionData.foundationArcs ? { foundationArcs: sessionData.foundationArcs } : {}),
         ...(sessionData.foundationLessonId ? { foundationLessonId: sessionData.foundationLessonId } : {}),
       })
-      update(p => recordAdaptiveSession(p, module, { total, correct, struggles, duration, questionSignatures: sessionData.questionSignatures || [] }))
+      if (!unscored) update(p => recordAdaptiveSession(p, module, { total, correct, struggles, duration, questionSignatures: sessionData.questionSignatures || [] }))
       update(p => {
         const completed = recordInterestComplete(p.childInterest, module, { duration, score: count })
         return { ...p, childInterest: stayOnModule ? recordInterestStart(completed, module, { source: 'replay', at: Date.now() + 1 }) : completed }
@@ -725,8 +726,7 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
           detail: {
             module,
             stars: count,
-            total,
-            correct,
+            ...(unscored ? {} : { total, correct }),
             eventId: learningEventId,
             firstMission,
             starterPath: starterBefore.active ? {

@@ -1,5 +1,28 @@
 # Bloom Juniors: Current State and Next
 
+## Story participation without invented reading accuracy - 2026-12-02
+
+The older Story Room library awarded a correct answer for every page viewed.
+Finishing now saves story identity, pages viewed and phonics discoveries, keeps
+the three participation stars and activity history, and omits answer scores.
+The shared accuracy/adaptive guards also ignore legacy story scores. Parent
+summaries, learning-journey cards, personalised skill recommendations, teacher
+and termly reports, and weekly email rendering exclude those false scores.
+Historical records and rewards are preserved; old raw mastery is not deleted.
+Repeat labels say "Explored" rather than claiming independent reading.
+
+685 unit tests pass, including actual completion-callback execution, forged
+answer-field rejection, legacy report/recommendation handling and teacher
+aggregates. A synthetic browser journey through the real home, story library,
+completion, saved progress and Parent Zone passes. Production build and public
+cloud configuration checks pass. The main animated story remains prominently
+accessible from home; this correction concerns the older story library.
+
+Pages viewed and completion are participation evidence, not proof of reading,
+understanding or retention. Fresh family outcomes and positive authenticated
+founder production reporting remain unverified. No real email or campaign was
+sent during verification. Release publication and live checks follow below.
+
 ## Complete paged founder source reads - 2026-12-02
 
 Founder reporting and manual campaign review now share paginated source reads.

@@ -726,9 +726,7 @@ function StoryLibrary({ avatar, progress, onAddStars, onBack, profileName, onUpd
         { mood: 'celebrate' }
       )
       onAddStars('story', 3, {
-        total: selectedStory.pages.length,
-        correct: selectedStory.pages.length,
-        struggles: [],
+        pagesViewed: selectedStory.pages.length,
         storyId: selectedStory.id,
         storyTitle: selectedStory.title,
         storyDifficulty: selectedStory.difficulty || 1,
@@ -843,7 +841,7 @@ function StoryLibrary({ avatar, progress, onAddStars, onBack, profileName, onUpd
                     {story.pages.length} pages • {story.emoji}
                   </p>
                   <p className="font-round text-xs mt-1 opacity-70" style={{ color: theme.text }}>
-                    {getStoryDifficultyLabel(story)} • {readCount < currentRound ? 'New this round!' : `Read ${readCount}×`}
+                    {getStoryDifficultyLabel(story)} • {readCount < currentRound ? 'New this round!' : `Explored ${readCount}×`}
                   </p>
                 </div>
                 <span style={{ color: theme.primary }}>▶</span>
