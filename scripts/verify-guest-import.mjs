@@ -32,6 +32,7 @@ try {
   await button('See our discoveries').click()
   const panel = page.getByRole('region', { name: 'Continue with a parent account' })
   await expect(panel).toContainText('moves into their own discovery journal')
+  await expect(panel.getByRole('link', { name: 'Bumi and the Giant Shadow →' })).toHaveAttribute('href', '/play/story')
 
   // 2. The float sample, started but not finished.
   await page.goto(origin + '/play/float')
@@ -91,6 +92,34 @@ try {
   await expect(page.getByRole('region', { name: /already discovered/ })).toHaveCount(0)
   assert.ok(await page.evaluate(() => localStorage.getItem('bloom_guest_float_v1')), 'the sample stays on its own page for another child')
 
+  // Storage failure must not erase the sole durable copy or say "Saved".
+  await page.evaluate(() => {
+    localStorage.clear()
+    localStorage.setItem('bloom_guest_story_adventure_v1', JSON.stringify({ beat: 2, mode: 'watch', updatedAt: 100 }))
+  })
+  await page.goto(origin + '/test-picnic-profile.html')
+  const retryOffer = page.getByRole('region', { name: 'Keep what Review child already discovered?' })
+  await expect(retryOffer).toContainText('Bumi and the Giant Shadow')
+  await page.evaluate(() => {
+    const write = Storage.prototype.setItem
+    window.restoreStorageWrites = () => { Storage.prototype.setItem = write }
+    Storage.prototype.setItem = function(key, value) {
+      if (key === 'yaagvi_progress_v1') throw Error('Synthetic profile storage failure')
+      return write.call(this, key, value)
+    }
+  })
+  await retryOffer.getByRole('button', { name: /Keep in Review child/ }).click()
+  await expect(retryOffer.getByRole('alert')).toContainText('The copy could not be saved')
+  assert.ok(await page.evaluate(() => localStorage.getItem('bloom_guest_story_adventure_v1')))
+  await expect(page.locator('.child-guest-kept')).toHaveCount(0)
+  await page.evaluate(() => window.restoreStorageWrites())
+  await retryOffer.getByRole('button', { name: /Keep in Review child/ }).click()
+  await expect(retryOffer).toHaveCount(0)
+  await expect(page.locator('.child-guest-kept')).toContainText('Saved.')
+  const retried = await page.evaluate(() => ({ profile: JSON.parse(localStorage.getItem('yaagvi_progress_v1')), guest: localStorage.getItem('bloom_guest_story_adventure_v1') }))
+  assert.equal(retried.profile.storyAdventure.beat, 2)
+  assert.equal(retried.guest, null)
+
   assert.deepEqual(errors, [])
-  console.log('PASS: free shadow + float samples offered on the child home, Keep imports them (journal entry, continue card, sample records cleared), no repeat offer, skip leaves them out and is remembered.')
+  console.log('PASS: guest story/shadow/float import, explicit consent, journal/resume/reload, skip, and failed device save retains original until successful retry.')
 } finally { await browser.close() }

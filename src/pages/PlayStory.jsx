@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import StoryAdventure from '../modules/StoryAdventure.jsx'
 import { normalizeStoryAdventure } from '../utils/storyAdventure.js'
 import useSampleFunnel from '../hooks/useSampleFunnel.js'
+import GuestParentNext from '../components/GuestParentNext.jsx'
 
 const KEY = 'bloom_guest_story_adventure_v1'
 export default function PlayStory() {
@@ -20,5 +21,6 @@ export default function PlayStory() {
     <p style={{ textAlign: 'center', padding: '8px 16px', background: '#293e3c', color: '#fff7e8', fontSize: 12, margin: 0 }}>FREE STORY · NO ACCOUNT NEEDED · SAVED ON THIS DEVICE ONLY</p>
     {!saved && <p role="status">This browser could not save your place. Keep this page open to continue.</p>}
     <StoryAdventure progress={progress} update={update} onBack={() => { window.location.href = '/' }} onExplore={() => { window.location.href = '/play/shadow' }}/>
+    {progress.storyAdventure.complete && <GuestParentNext sample="story"/>}
   </>
 }

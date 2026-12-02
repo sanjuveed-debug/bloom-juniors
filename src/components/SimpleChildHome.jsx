@@ -32,21 +32,21 @@ function NavIcon({ name }) {
 // Shown once after sign-up when this device holds free samples the child tried
 // before the account existed. The grown-up decides whether they belong to
 // this child; nothing moves without that tap.
-function GuestDiscoveriesCard({ profileName, items, onKeep, onSkip }) {
+function GuestDiscoveriesCard({ profileName, items, status, onKeep, onSkip }) {
   return <section className="child-guest-import" aria-labelledby="child-guest-import-title">
     <p className="child-kicker">FROM YOUR FREE TRY ON THIS DEVICE</p>
     <h2 id="child-guest-import-title">Keep what {profileName} already discovered?</h2>
     <ul>{items.map(item => <li key={item.id}><b aria-hidden="true">{item.complete ? '✓' : '…'}</b> {item.title}<span>{item.complete ? 'Finished' : 'Started: carry on from here'}</span></li>)}</ul>
     <div className="child-guest-actions">
-      <button className="child-start" onClick={onKeep}>Keep in {profileName}’s discoveries <span aria-hidden="true">→</span></button>
-      <button className="child-guest-skip" onClick={onSkip}>These weren’t {profileName}’s</button>
+      <button className="child-start" onClick={onKeep} disabled={status === 'saving'}>{status === 'saving' ? 'Saving…' : <>Keep in {profileName}’s discoveries <span aria-hidden="true">→</span></>}</button>
+      {status !== 'error' && <button className="child-guest-skip" onClick={onSkip} disabled={status === 'saving'}>These weren’t {profileName}’s</button>}
     </div>
+    {status === 'error' && <p role="alert">The copy could not be saved. Your free activity is still here. Check your browser storage, then try Keep again.</p>}
   </section>
 }
 
-export default function SimpleChildHome({ profileName = 'Explorer', nextId = 'phonics', sessions = [], onLaunch, onParents, onSwitchProfiles, onMoreActivities, connected = false, hasPicnic = false, progress = {}, guestDiscoveries = [], onKeepGuest, onSkipGuest }) {
+export default function SimpleChildHome({ profileName = 'Explorer', nextId = 'phonics', sessions = [], onLaunch, onParents, onSwitchProfiles, onMoreActivities, connected = false, hasPicnic = false, progress = {}, guestDiscoveries = [], guestImportStatus = '', onKeepGuest, onSkipGuest }) {
   const [tab, setTab] = useState('home')
-  const [keptGuest, setKeptGuest] = useState(false)
   const [greeting, setGreeting] = useState(0)
   const [category, setCategory] = useState('All')
   const { speak, stopSpeaking, speaking } = useSpeech()
@@ -86,8 +86,8 @@ export default function SimpleChildHome({ profileName = 'Explorer', nextId = 'ph
     <main className="child-main" id="child-main">
       {tab === 'home' && <>
         <div className="child-greeting"><div><p className="child-eyebrow">YOUR LITTLE CORNER OF BLOOM</p><h1>Hello, {profileName}.</h1></div><span className="child-age">Little Stars <span>4–6 years</span></span></div>
-        {guestDiscoveries.length > 0 && onKeepGuest && <GuestDiscoveriesCard profileName={profileName} items={guestDiscoveries} onKeep={() => { setKeptGuest(true); onKeepGuest() }} onSkip={onSkipGuest}/>}
-        {keptGuest && <p className="child-guest-kept" role="status">Saved. <button onClick={() => changeTab('discoveries')}>See {profileName}’s discoveries →</button></p>}
+        {guestDiscoveries.length > 0 && onKeepGuest && <GuestDiscoveriesCard profileName={profileName} items={guestDiscoveries} status={guestImportStatus} onKeep={onKeepGuest} onSkip={onSkipGuest}/>}
+        {guestImportStatus === 'saved' && <p className="child-guest-kept" role="status">Saved. <button onClick={() => changeTab('discoveries')}>See {profileName}’s discoveries →</button></p>}
         {!resuming && storyInvitation}
         <section className="child-adventure" aria-label="Your next activity">
           <img className="child-landscape" src="/yaagvi-secret-world.webp" alt=""/>

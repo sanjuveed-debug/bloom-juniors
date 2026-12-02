@@ -148,6 +148,21 @@ test('clearing removes every sample record; "not this child" is remembered per c
   assert.equal(isGuestImportSkipped(storage, 'child-b'), false)
 })
 
+test('import cleanup removes only the copied snapshot, preserving new or changed samples', () => {
+  const original = startedFloat(5000)
+  const storage = memoryStorage({ bloom_guest_float_v1: JSON.stringify(original) })
+  const found = readGuestDiscoveries(storage)
+  storage.setItem('bloom_guest_shadow_v1', JSON.stringify(finishedShadow()))
+  const changed = { ...original, floatDiscovery: { ...original.floatDiscovery, prediction: !original.floatDiscovery.prediction } }
+  storage.setItem('bloom_guest_float_v1', JSON.stringify(changed))
+  clearGuestDiscoveries(storage, found)
+  assert.ok(storage.getItem('bloom_guest_float_v1'), 'even a changed state with the same timestamp is retained')
+  assert.ok(storage.getItem('bloom_guest_shadow_v1'), 'a newly started sample was not part of the import')
+  clearGuestDiscoveries(storage, readGuestDiscoveries(storage).filter(item => item.id === 'float-discovery'))
+  assert.equal(storage.getItem('bloom_guest_float_v1'), null)
+  assert.ok(storage.getItem('bloom_guest_shadow_v1'))
+})
+
 test('every guest sample key matches the key its page saves under', () => {
   const pages = { story: 'PlayStory', 'shadow-discovery': 'PlayShadow', 'float-discovery': 'PlayFloat', 'mixing-lab': 'PlayMix', snacks: 'PlayPicnic' }
   for (const sample of GUEST_SAMPLES) {

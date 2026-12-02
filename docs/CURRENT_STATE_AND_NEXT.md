@@ -1,5 +1,37 @@
 # Bloom Juniors: Current State and Next
 
+## Public story handoff and safe guest import - 2026-12-02
+
+Reviewed the current first-visit home/story at mobile size. The public story had
+no parent-account handoff at its ending, although its guest record was already
+supported by the importer. It now shows the existing parent save/continue card
+only at the completed ending, with same-browser/explicit Keep guidance and other
+free activities. Replay hides the grown-up card. Other sample endings now link
+back to Bumi's story through the shared free-activity list. Existing sample
+account/next-click tracking applies to the story too; no new vendor or signup
+requirement was added to playback.
+
+Before releasing, reproduced a related loss: rejecting the profile's local write
+still removed the free-story original (`guestRetained:false`,
+`profileImported:false`). Import now waits for a confirmed profile copy in device
+storage before clearing originals or showing Saved. A failed copy keeps the
+offer/original and gives an explicit retry state. Cleanup is limited to the
+imported snapshot; changed or newly started samples are retained. This confirms a
+device copy, not successful cloud backup. Classroom behavior remains excluded.
+
+634 unit tests and production build passed. Expanded browser checks cover the
+story's real ending, handoff/replay, explicit Keep, first-report preservation,
+no invented scores/books, PIN recap and import storage-failure/retry. The public
+handoff has a separate fixture-free verifier for live checks. Voice is mocked or
+blocked in these checks; no parent accounts, emails or family records were
+created. Publication/live verification follows.
+
+Still unproven: physical-device audio, new-family activation and return uptake.
+Next inspect whether first-mission return setup should recognize standalone story
+completion reports (its eligibility currently uses sessions only), while keeping
+listening separate from assessment evidence. Email sending quota/idempotency and
+premature inactivity copy remain follow-ups. The goal stays active.
+
 ## Profile deletion ordering and offline retry - 2026-12-02
 
 Reproduced a delayed creation upsert restoring a cloud child after its deletion.

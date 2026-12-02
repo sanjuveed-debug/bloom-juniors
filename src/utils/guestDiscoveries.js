@@ -81,8 +81,14 @@ export function importGuestDiscoveries(progress = {}, found = [], at = Date.now(
   return { ...next, sessions, guestImport: { at, ids: imported } }
 }
 
-export function clearGuestDiscoveries(storage) {
+export function clearGuestDiscoveries(storage, imported) {
+  const latest = imported ? readGuestDiscoveries(storage) : []
   for (const sample of GUEST_SAMPLES) {
+    if (imported) {
+      const original = imported.find(item => item.id === sample.id)
+      const current = latest.find(item => item.id === sample.id)
+      if (!original || (current && JSON.stringify(current) !== JSON.stringify(original))) continue
+    }
     try { storage.removeItem(sample.key) } catch {}
   }
 }

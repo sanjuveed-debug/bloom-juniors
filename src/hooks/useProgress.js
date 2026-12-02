@@ -196,7 +196,7 @@ function loadForProfile(profileId) {
   } catch { return hydrateProgressData() }
 }
 
-function loadStoredForProfile(profileId) {
+export function loadStoredForProfile(profileId) {
   try {
     const raw = localStorage.getItem(getStorageKey(profileId))
     return raw ? hydrateProgressData(JSON.parse(raw)) : null

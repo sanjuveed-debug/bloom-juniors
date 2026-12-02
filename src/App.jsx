@@ -13,7 +13,7 @@ import { PRACTICE_IDS } from './utils/foundationPractice.js'
 import { preservesGuidedDestination } from './utils/guidedNavigation.js'
 import { AnimatePresence, motion } from 'framer-motion'
 
-import { useProgress } from './hooks/useProgress'
+import { useProgress, loadStoredForProfile } from './hooks/useProgress'
 import { useProfiles } from './hooks/useProfiles'
 import { useGuardian } from './hooks/useGuardian'
 import { useSpeech } from './hooks/useSpeech'
@@ -348,18 +348,36 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
     if (classroomMode) return []
     try { return isGuestImportSkipped(localStorage, profileId || 'local') ? [] : readGuestDiscoveries(localStorage) } catch { return [] }
   })
+  const pendingGuestImport = useRef(null)
+  const [guestImportStatus, setGuestImportStatus] = useState('')
   useEffect(() => {
     if (guestFound.length) trackEvent('guest_import_offer', { samples: guestFound.map(item => item.id).join(',') })
   // offered once per visit to this child's home
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   const acceptGuestImport = useCallback(() => {
+    if (pendingGuestImport.current) return
     const found = guestFound
-    update(p => importGuestDiscoveries(p, found))
-    try { clearGuestDiscoveries(localStorage) } catch {}
+    const at = Date.now()
+    pendingGuestImport.current = { at, found }
+    setGuestImportStatus('saving')
+    update(p => importGuestDiscoveries(p, found, at))
+  }, [guestFound, update])
+  useEffect(() => {
+    const attempt = pendingGuestImport.current
+    if (!attempt || progress.guestImport?.at !== attempt.at) return
+    pendingGuestImport.current = null
+    // Keep the original until the profile copy is confirmed in device storage.
+    if (loadStoredForProfile(profileId)?.guestImport?.at !== attempt.at) {
+      setGuestImportStatus('error')
+      return
+    }
+    clearGuestDiscoveries(localStorage, attempt.found)
+    const found = attempt.found
     trackEvent('guest_import_accept', { samples: found.map(item => item.id).join(',') })
     setGuestFound([])
-  }, [guestFound, update])
+    setGuestImportStatus('saved')
+  }, [progress.guestImport, profileId])
   const skipGuest = useCallback(() => {
     try { skipGuestImport(localStorage, profileId || 'local') } catch {}
     trackEvent('guest_import_skip', { samples: guestFound.map(item => item.id).join(',') })
@@ -825,7 +843,7 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
             progress={progress} nextId={nextAdventure(progress)} hasPicnic={Boolean(progress.picnic?.state?.report)}
             onLaunch={id => navigate(id)} onParents={() => navigate('parent')}
             onSwitchProfiles={onSwitchProfiles} onMoreActivities={() => navigate('library')}
-            guestDiscoveries={guestFound} onKeepGuest={acceptGuestImport} onSkipGuest={skipGuest} />}
+            guestDiscoveries={guestFound} guestImportStatus={guestImportStatus} onKeepGuest={acceptGuestImport} onSkipGuest={skipGuest} />}
       </Screen>
       <Screen id="float-discovery" current={screen}><FloatDiscovery progress={progress} update={update} onNext={() => navigate('shadow-discovery')} onBack={() => navigate('home')} /></Screen>
       <Screen id="shadow-discovery" current={screen}><React.Suspense fallback={<LoadingSpinner/>}><ShadowDiscovery progress={progress} update={update} onBack={() => navigate('home')} {...finishNext('shadow-discovery')} /></React.Suspense></Screen>

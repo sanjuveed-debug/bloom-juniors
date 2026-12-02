@@ -4,10 +4,11 @@ import { chromium, expect } from '@playwright/test'
 const origin = process.argv[2] || process.env.BLOOM_REVIEW_ORIGIN || 'http://127.0.0.1:5173'
 const browser = await chromium.launch({ headless: true })
 try {
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+  const page = await context.newPage()
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
-  await page.route('**/*', route => {
+  await page.context().route('**/*', route => {
     const url = new URL(route.request().url())
     return url.origin === origin && !url.pathname.startsWith('/api/') ? route.continue() : route.abort()
   })
@@ -22,9 +23,11 @@ try {
   })
   const scene = title => page.getByRole('heading', { name: title, exact: true })
   const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('bloom_guest_story_adventure_v1')))
+  const parentNext = page.getByRole('region', { name: 'Continue with a parent account' })
 
   await page.goto(`${origin}/play/story`)
   await expect(scene('Bumi and the Giant Shadow')).toBeVisible()
+  await expect(parentNext).toHaveCount(0)
   await installVoice()
   await button('Play the story You control the torch').click()
   await expect(scene('A very unusual visitor')).toBeVisible()
@@ -58,9 +61,14 @@ try {
   await next()
   await button('Our discovery →').click()
   await expect(scene('A little light. A big discovery.')).toBeVisible()
+  await expect(parentNext).toBeVisible()
+  await expect(parentNext).toContainText('Keep this story in your child’s discoveries.')
+  await expect(parentNext.getByRole('link', { name: 'Save it with a parent account →' })).toHaveAttribute('href', '/?app=1')
+  await expect(parentNext.getByRole('navigation', { name: 'More free activities' }).getByRole('link', { name: /Make a giant shadow/ })).toHaveAttribute('href', '/play/shadow')
   const report = (await saved()).report
   assert.equal(report.prediction, 'Smaller')
   await button('Play again').click()
+  await expect(parentNext).toHaveCount(0)
   assert.deepEqual((await saved()).report, report)
 
   // Real speech failure path: the blocked endpoint must not race through the story.
@@ -97,6 +105,28 @@ try {
   await page.screenshot({ path: 'tmp/story-ending-desktop.png', fullPage: true })
   await button('Try the shadow lab →').click()
   await expect(scene('How can we change a shadow?')).toBeVisible()
+
+  // Keeping the actual guest story requires an explicit choice and preserves
+  // its first listening/play record without manufacturing answers or stars.
+  const importPage = await page.context().newPage()
+  importPage.on('pageerror', error => errors.push(error.message))
+  await importPage.goto(`${origin}/test-picnic-profile.html`)
+  const offer = importPage.getByRole('region', { name: 'Keep what Review child already discovered?' })
+  await expect(offer).toContainText('Bumi and the Giant Shadow')
+  assert.equal(await importPage.evaluate(() => JSON.parse(localStorage.getItem('yaagvi_progress_v1'))?.storyAdventure?.report), null)
+  await offer.getByRole('button', { name: 'Keep in Review child’s discoveries' }).click()
+  await expect(offer).toHaveCount(0)
+  const imported = await importPage.evaluate(() => JSON.parse(localStorage.getItem('yaagvi_progress_v1')))
+  assert.deepEqual(imported.storyAdventure.report, report)
+  assert.equal(imported.sessions.some(session => session.module === 'story'), false)
+  assert.equal(imported.story.booksRead || 0, 0)
+  await importPage.reload()
+  await expect(importPage.getByRole('region', { name: /already discovered/ })).toHaveCount(0)
+  await importPage.getByRole('button', { name: 'My discoveries', exact: true }).click()
+  await expect(importPage.getByRole('heading', { name: 'Story Room', exact: true })).toBeVisible()
+  await importPage.close()
+  // The remaining router checks use a fresh synthetic account record.
+  await page.evaluate(() => localStorage.removeItem('yaagvi_progress_v1'))
 
   // Real profile router, retained library, persistence, discoveries and parent PIN recap.
   await page.goto(`${origin}/test-picnic-profile.html`)
@@ -137,5 +167,5 @@ try {
   await button('Watch & listen The story plays itself').click()
   await expect(scene('What do you think?')).toBeVisible()
   assert.deepEqual(errors, [])
-  console.log('PASS: playable story gates, physically linked animation, keyboard/touch controls, saved prediction/reload/replay, narration-ended watch progression, stale callback cancellation, natural ending, narrow layout, reduced motion, shadow-lab route, profile home/library/discoveries/parent PIN recap and reload. Voice mocked; synthetic local data only.')
+  console.log('PASS: playable story, narration-ended watch progression, stale callbacks, ending-only parent handoff, explicit guest import without scores/books, replay/reload, narrow layout, reduced motion, shadow-lab route and parent PIN recap. Voice mocked; synthetic local data only.')
 } finally { await browser.close() }

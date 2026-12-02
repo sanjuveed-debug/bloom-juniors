@@ -81,8 +81,10 @@ for Little Stars, ages 4–6:
   stars, fabricate assessment scores or overwrite the existing story records.
 - Entry points: Little Stars home, Story Room, public homepage activity card,
   and `/play/story`. The public route has its own search title and sitemap entry.
-- Guest progress is deliberately labelled as saved on this device only; this
-  guest record is not imported into accounts by the existing sample importer.
+- Guest progress starts on this device only. After signup in the same browser,
+  an explicit Keep choice can copy the story into the child's discoveries,
+  preserving the first report without inventing scores or books read. Originals
+  are cleared only after confirming a profile copy in device storage.
 - Existing analytics receive non-identifying story start/completion events;
   the guest route also uses the existing sample funnel. No child name or story
   prediction is sent in these events.

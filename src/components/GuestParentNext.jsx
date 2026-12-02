@@ -40,6 +40,7 @@ export function ShareWithParent({ sample, text = 'A free 5-minute activity for c
 
 // The other free samples, so a parent who is not ready to sign up can keep going.
 const FREE_SAMPLES = [
+  { sample: 'story', href: '/play/story', label: 'Bumi and the Giant Shadow' },
   { sample: 'shadow', href: '/play/shadow', label: 'Make a giant shadow' },
   { sample: 'float', href: '/play/float', label: 'Will it float?' },
   { sample: 'mix', href: '/play/mix', label: 'Mixing Lab' },
@@ -54,7 +55,7 @@ export default function GuestParentNext({ sample }) {
   const others = FREE_SAMPLES.filter(item => item.sample !== sample).slice(0, 3)
   return <section className="guest-parent-next" aria-label="Continue with a parent account">
     <p className="guest-parent-kicker">FOR THE GROWN-UP</p>
-    <h2>{carries ? 'Save this discovery for your child.' : 'Turn one discovery into a little routine.'}</h2>
+    <h2>{sample === 'story' ? 'Keep this story in your child’s discoveries.' : carries ? 'Save this discovery for your child.' : 'Turn one discovery into a little routine.'}</h2>
     <p>{carries
       ? 'Create a parent account on this device and what your child just did moves into their own discovery journal. From there, choose activities for their age and pick up where they left off.'
       : 'Create a parent account to choose activities for your child’s age, keep their adventures in a discovery journal, and revisit what they tried.'}</p>
