@@ -25,9 +25,19 @@ router check fails on the old code and passes after the fix for Sound Pop and
 Sound Buttons background/resume plus exit without rewards. Controlled speech
 callbacks and synthetic visibility are used, with cloud/APIs blocked. The full
 retry/report regression and production build pass, as does the production public
-account configuration check. Release/live verification follows. Real-device
+account configuration check. Published source `9452608` on the existing feature
+branch to https://91cf6a2c.bloom-juniors.pages.dev / https://bloomjuniors.com/.
+Live Sound Pop/Parent Zone, entry/account/guest modules and service worker match
+the tested build; fixtures remain excluded. Public mobile story ending,
+account/free-activity links, reload/replay and fit pass. No real account/family
+record or email/campaign was used. Positive signed-in production phonics play,
+real-device
 visibility/audio and child learning/retention gains remain unverified. Goal stays
 active.
+
+Next: inspect Number World, Star Catch and the other legacy narration callers'
+actual visibility/exit handling before migrating them; the optional scheduler
+does not automatically change those paths.
 
 ## Phonics retries stay playable and keep honest evidence - 2026-12-02
 
