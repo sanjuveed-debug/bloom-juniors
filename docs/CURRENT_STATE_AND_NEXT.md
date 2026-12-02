@@ -30,8 +30,14 @@ motion. Returning from the story also exposed the old screen's scroll position
 being retained; early-age navigation now starts the destination at the top.
 Real story completion -> home -> parent invitation passes without adding
 a session. 637 unit tests, production build, full story/return browser flow and
-mobile visual verification pass. Publication is being completed. Tests use synthetic profiles, blocked voice/API
-requests and mocked push subscription; no notifications/emails were sent.
+mobile visual verification pass. Published source `9a5aeef` to the existing
+feature branch and https://d8f95aa4.bloom-juniors.pages.dev /
+https://bloomjuniors.com/. Live entry/account bundle, guest assets and service
+worker match the tested build; review fixtures remain excluded. The live public
+story ending, account/free links and replay also pass. Production public settings
+and zero-row read passed. Tests use synthetic profiles, blocked voice/API
+requests and mocked push subscription; no notifications/emails were sent. Real
+signed-in delivery is not claimed by the live public check.
 
 Next: audit return links in a multi-child account (the target currently has no
 recipient profile binding), while retaining age and account ownership gates.
