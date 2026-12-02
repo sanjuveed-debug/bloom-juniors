@@ -5,6 +5,7 @@ const DAY_MS = 86400000
 
 export const REACTIVATION_CAMPAIGN_ID = 'first-mission-return-v1'
 export const REACTIVATION_INACTIVE_DAYS = 3
+export const REACTIVATION_BATCH_SIZE = 8
 
 export function isInternalTestEmail(email) {
   const value = String(email || '').trim().toLowerCase()
@@ -47,8 +48,8 @@ export function buildReactivationCandidates({
   for (const [userId, rows] of rowsByUser) {
     const guardian = guardianByUser.get(userId)
     const authUser = authByUser.get(userId)
-    const email = String(guardian?.email || authUser?.email || '').trim().toLowerCase()
-    if (!guardian || guardian.school_id || !email || isInternalTestEmail(email)) continue
+    const email = typeof authUser?.email === 'string' ? authUser.email.trim().toLowerCase() : ''
+    if (!guardian || guardian.school_id || !authUser?.email_confirmed_at || !email.includes('@') || /[\r\n]/.test(email) || isInternalTestEmail(email)) continue
 
     const alreadySent = rows.some(row => {
       const reminder = normalizeReturnReminder(row?.progress?.returnReminder)

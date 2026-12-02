@@ -1,5 +1,41 @@
 # Bloom Juniors: Current State and Next
 
+## Manual reactivation delivery and progress safety - 2026-12-02
+
+The shared report-reader audit exposed the old manual campaign's unversioned
+whole-progress write and editable guardian recipient fallback. Candidate counts
+now require a confirmed Auth email; sending re-verifies the current account
+address and rejects deleted/unconfirmed accounts. The manual path uses the same
+durable receipt/rolling reminder budget as daily mail (six distinct reminder
+requests per account per 24 hours, shared across the two paths). A missing
+provider ID or unavailable ledger never records success.
+
+Campaign-state writes compare the original updated_at and require one returned
+row. A concurrent learning award is preserved. Provider acceptance is counted
+separately from saved delivery records, and the founder screen warns that an email
+may already have arrived if recording failed. Retrying within receipt retention
+avoids a second provider request. Receipt retention is 30 days; longer suppression
+still depends on the saved campaign marker and is not a permanent sending ledger.
+
+Confirmed batches are limited to eight families (29 direct external calls with
+the current source reads), with the batch size stated in review/confirmation.
+Later candidates remain available for another explicit review. Existing consent,
+inactivity, test/school exclusions and manual confirmation remain required. Stored
+child names are escaped in HTML and stripped of subject line breaks.
+
+675 unit tests pass: recipient authority, fresh identity rejection, concurrent
+learning edit, failed-write retry, provider receipt requirement, bounded batches,
+name injection and prior auth/confirmation checks. The synthetic founder browser
+check also verifies the provider-accepted/recording-failed warning without calling
+the campaign endpoint. No real mail or family progress was read/changed. Build
+and deployment checks are pending.
+
+Next: complete/paginate founder source reads without expanding an unsafe campaign
+path, and obtain fresh authorized usage evidence when browser access is available.
+The Data API/default row window and first auth-user page limitation remains; it
+has not been silently treated as solved. Inbox delivery and retention gains are
+unproven. Goal remains active.
+
 ## Founder signup cohorts for release evaluation - 2026-12-02
 
 The founder dashboard now has a separate family signup-date filter. The existing

@@ -79,6 +79,7 @@ const progressRows = profiles.map((profile, index) => ({
 const guardians = Array.from({ length: 10 }, (_, index) => ({
   user_id: `user-${index}`,
   email: `family${index}@example.com`,
+  email_confirmed_at: new Date(day(-10)).toISOString(),
   school_id: null,
   registered_at: new Date(day(index === 9 ? 0 : -10)).toISOString(),
 }))

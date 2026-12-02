@@ -3,11 +3,11 @@ import {
   markReactivationSent,
   REACTIVATION_CAMPAIGN_ID,
   REACTIVATION_INACTIVE_DAYS,
+  REACTIVATION_BATCH_SIZE,
 } from '../../src/utils/founderReactivation.js'
 import { buildPersonalizedReminder, buildReminderDeepLink } from '../../src/utils/personalizedReminder.js'
 import { authenticateFounder, json, readAuthUsers, readRows } from './_founder-auth.js'
-
-const MAX_SENDS = 50
+import { emailRequestKey, sendEmailOnce, verifiedAccountEmail } from './_email-delivery.js'
 
 function escapeHtml(value) {
   return String(value || '')
@@ -40,40 +40,36 @@ function campaignHtml({ profile, recommendation }) {
     </div>`
 }
 
-async function sendEmail(env, candidate, recommendation) {
+async function sendEmail(env, candidate, recommendation, recipient) {
   const payload = {
     from: String(env.USAGE_NOTIFY_FROM || ''),
-    to: [candidate.email],
-    subject: `${candidate.profile?.name || 'Your child'}'s next Bloom adventure is ready`,
+    to: [recipient],
+    subject: `${String(candidate.profile?.name || 'Your child').replace(/[\r\n]/g, ' ').slice(0, 120)}'s next Bloom adventure is ready`,
     html: campaignHtml({ profile: candidate.profile, recommendation }),
   }
   const replyTo = String(env.REACTIVATION_REPLY_TO || '').trim()
   if (replyTo) payload.reply_to = replyTo
-  const response = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${env.RESEND_API_KEY}`,
-      'Content-Type': 'application/json',
-      'Idempotency-Key': `${REACTIVATION_CAMPAIGN_ID}-${candidate.userId}`,
-    },
-    body: JSON.stringify(payload),
-  })
-  if (!response.ok) throw new Error(`Resend rejected reactivation: ${response.status}`)
+  // shortcut: receipts expire after 30 days; use a campaign ledger if suppression must survive lost progress beyond that window.
+  const key = await emailRequestKey('reactivation', [REACTIVATION_CAMPAIGN_ID, candidate.userId])
+  await sendEmailOnce(env.RESEND_API_KEY, payload, key, { db: env.EMAIL_LEDGER, accountId: candidate.userId, kind: 'daily' })
 }
 
 async function saveProgress(url, serviceKey, candidate, progress) {
-  const query = `user_id=eq.${encodeURIComponent(candidate.row.user_id)}&profile_id=eq.${encodeURIComponent(candidate.row.profile_id)}`
+  const query = `user_id=eq.${encodeURIComponent(candidate.row.user_id)}&profile_id=eq.${encodeURIComponent(candidate.row.profile_id)}&updated_at=eq.${encodeURIComponent(candidate.row.updated_at)}`
   const response = await fetch(`${url}/rest/v1/child_progress?${query}`, {
     method: 'PATCH',
     headers: {
       apikey: serviceKey,
       Authorization: `Bearer ${serviceKey}`,
       'Content-Type': 'application/json',
-      Prefer: 'return=minimal',
+      Prefer: 'return=representation',
     },
     body: JSON.stringify({ progress, updated_at: new Date().toISOString() }),
+    signal: AbortSignal.timeout(8000),
   })
   if (!response.ok) throw new Error(`Could not save campaign state: ${response.status}`)
+  const rows = await response.json()
+  if (!Array.isArray(rows) || rows.length !== 1) throw new Error('Progress changed while recording campaign delivery')
 }
 
 export async function onRequestPost({ request, env }) {
@@ -102,15 +98,20 @@ export async function onRequestPost({ request, env }) {
     )
     let sent = 0
     let failed = 0
-    for (const candidate of candidates.slice(0, MAX_SENDS)) {
+    let accepted = 0
+    for (const candidate of candidates.slice(0, REACTIVATION_BATCH_SIZE)) {
       try {
         const now = new Date()
+        if (!Number.isFinite(Date.parse(candidate.row.updated_at))) throw new Error('Progress version is missing')
+        const recipient = await verifiedAccountEmail(supabaseUrl, serviceKey, candidate.userId)
+        if (!recipient) throw new Error('A verified account email is required')
         const recommendation = buildPersonalizedReminder({
           progress: candidate.progress,
           profile: candidate.profile,
           now,
         })
-        await sendEmail(env, candidate, recommendation)
+        await sendEmail(env, candidate, recommendation, recipient)
+        accepted += 1
         await saveProgress(
           supabaseUrl,
           serviceKey,
@@ -126,7 +127,8 @@ export async function onRequestPost({ request, env }) {
       ok: true,
       campaignId: REACTIVATION_CAMPAIGN_ID,
       eligible: candidates.length,
-      attempted: Math.min(candidates.length, MAX_SENDS),
+      attempted: Math.min(candidates.length, REACTIVATION_BATCH_SIZE),
+      accepted,
       sent,
       failed,
     })

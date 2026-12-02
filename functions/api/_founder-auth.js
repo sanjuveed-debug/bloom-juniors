@@ -50,6 +50,7 @@ export async function readAuthUsers(url, serviceKey) {
     id: user.id,
     created_at: user.created_at,
     email: user.email,
+    email_confirmed_at: user.email_confirmed_at,
     user_metadata: user.user_metadata && typeof user.user_metadata === 'object' ? user.user_metadata : {},
   }))
 }

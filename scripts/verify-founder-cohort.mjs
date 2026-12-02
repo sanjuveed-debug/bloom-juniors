@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { buildFounderRetentionReport } from '../src/utils/founderRetention.js'
 const origin = process.argv[2] || 'http://127.0.0.1:5176'
 const now = new Date('2026-07-30T12:00:00Z')
-const authUsers = ['old', 'new', 'fresh'].map((id, index) => ({ id, email: `parent-${id}@family-mail.invalid`, created_at: index ? '2026-07-25T12:00:00Z' : '2026-01-01T12:00:00Z' }))
+const authUsers = ['old', 'new', 'fresh'].map((id, index) => ({ id, email: `parent-${id}@family-mail.invalid`, email_confirmed_at: '2026-07-25T12:00:00Z', created_at: index ? '2026-07-25T12:00:00Z' : '2026-01-01T12:00:00Z' }))
 const source = {
   authUsers,
   guardians: authUsers.map(user => ({ user_id: user.id, email: user.email, registered_at: user.created_at })),
@@ -26,7 +26,7 @@ try {
     if (url.pathname === '/src/lib/supabase.js') return route.fulfill({ contentType: 'application/javascript', body: `export const supabase={auth:{getSession:async()=>({data:{session:{access_token:'synthetic-founder-token'}}})}}; export const isSupabaseConfigured=true;` })
     if (url.pathname === '/src/test-founder-dashboard.jsx') {
       const response = await route.fetch()
-      return route.fulfill({ response, body: (await response.text()).replace('initialData: REPORT', 'initialData: null').replace('jsxDEV(Harness, {},', 'jsxDEV(React.StrictMode, {children: React.createElement(Harness)},') })
+      return route.fulfill({ response, body: (await response.text()).replace('initialData: REPORT', 'initialData: null').replace('jsxDEV(Harness, {},', 'jsxDEV(React.StrictMode, {children: React.createElement(Harness)},').replace('return { sent: 2, failed: 0 };', 'return { accepted: 1, sent: 0, failed: 1 };') })
     }
     if (url.pathname === '/api/founder-reactivation') { sends.push(true); return route.abort() }
     if (url.pathname === '/api/founder-retention') {
@@ -67,7 +67,12 @@ try {
   await expect(cohort.getByRole('status')).toHaveText('All signup dates')
   assert.equal(requests.at(-1).searchParams.has('signupSince'), false)
   await expect(page.getByRole('button', { name: 'Review one-time send', exact: true })).toBeEnabled()
+  await page.getByRole('button', { name: 'Review one-time send', exact: true }).click()
+  await expect(page.getByTestId('reactivation-confirmation')).toContainText('in this batch')
+  await page.getByRole('button', { name: 'Send now', exact: true }).click()
+  await expect(page.getByTestId('reactivation-result')).toContainText('accepted by the email provider')
+  await expect(page.getByTestId('reactivation-result')).toContainText('review before retrying')
   assert.deepEqual(sends, [])
   assert.deepEqual(errors, [])
-  console.log('PASS: signup filter request/auth, chart range preserved, clear filter, stale StrictMode result ignored, filtered campaign disabled, mobile/desktop fit; synthetic data only')
+  console.log('PASS: signup filter/auth, range preserved, stale result ignored, filtered campaign disabled, accepted/recording-failure warning, mobile/desktop fit; synthetic data only')
 } finally { await browser.close() }

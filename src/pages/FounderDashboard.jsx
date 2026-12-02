@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import AppUpdateNotice from '../components/AppUpdateNotice.jsx'
+import { REACTIVATION_BATCH_SIZE } from '../utils/founderReactivation.js'
 
 const AGE_LABELS = { toddler: 'Ages 3-4', early: 'Ages 4-6', junior: 'Ages 7-9' }
 const MODULE_LABELS = {
@@ -152,7 +153,9 @@ export default function FounderDashboard({ onBack, onLogout, initialData = null,
       }
       setReactivationState({
         status: 'sent',
-        message: `${body.sent || 0} sent${body.failed ? `, ${body.failed} failed` : ''}.`,
+        message: body.accepted > body.sent
+          ? `${body.accepted} accepted by the email provider, but ${body.sent || 0} delivery records saved. Some emails may already have arrived; review before retrying.`
+          : `${body.sent || 0} sent${body.failed ? `, ${body.failed} failed` : ''}.`,
       })
       if (initialData) {
         setData(current => ({
@@ -438,7 +441,7 @@ export default function FounderDashboard({ onBack, onLogout, initialData = null,
               <div>
                 <p className="font-bubble text-3xl text-slate-950">{data.reactivation?.eligible || 0}</p>
                 <p className="font-round text-sm font-black text-slate-800">eligible families</p>
-                <p className="mt-1 max-w-2xl font-round text-xs font-bold text-slate-500">One email per family, using the child profile whose opted-in learning was most recently active. Test, school, and already-contacted accounts are excluded.</p>
+                <p className="mt-1 max-w-2xl font-round text-xs font-bold text-slate-500">Up to {REACTIVATION_BATCH_SIZE} families per confirmed batch, sent to their verified account email. Uses the child profile whose opted-in learning was most recently active. Test, school, and recorded prior deliveries are excluded.</p>
               </div>
               <div className="shrink-0 sm:text-right">
                 {reactivationState.status === 'idle' && (
@@ -453,7 +456,7 @@ export default function FounderDashboard({ onBack, onLogout, initialData = null,
                 )}
                 {reactivationState.status === 'confirm' && (
                   <div data-testid="reactivation-confirmation" className="border border-amber-300 bg-amber-50 p-3 text-left">
-                    <p className="font-round text-xs font-black text-amber-950">Send once to {data.reactivation?.eligible || 0} opted-in families?</p>
+                    <p className="font-round text-xs font-black text-amber-950">Send to up to {Math.min(data.reactivation?.eligible || 0, REACTIVATION_BATCH_SIZE)} opted-in families in this batch?</p>
                     <div className="mt-2 flex gap-2">
                       <button type="button" onClick={sendReactivation} disabled={Boolean(signupSince || data.signupSince)} className="min-h-10 bg-rose-700 px-3 font-round text-xs font-black text-white disabled:opacity-50">Send now</button>
                       <button type="button" onClick={() => setReactivationState({ status: 'idle', message: '' })} className="min-h-10 border border-slate-300 bg-white px-3 font-round text-xs font-black">Cancel</button>
