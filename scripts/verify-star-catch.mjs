@@ -1,0 +1,116 @@
+// Real local router; synthetic progress, controlled speech, external/APIs blocked.
+import { chromium, expect } from '@playwright/test'
+import assert from 'node:assert/strict'
+const origin = process.argv[2] || 'http://127.0.0.1:5176'
+const profile = 'star-catch-review', key = `eduapp_progress_${profile}`
+const browser = await chromium.launch({ headless: true })
+try {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.addInitScript(({ key }) => {
+    if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({ avatar: 'rumi', tricky: {sessionsPlayed: 2}, sessions: [{ module: 'math', date: Date.now() - 1000 }] }))
+  }, { key })
+  await page.route('**/*', route => {
+    const url = new URL(route.request().url())
+    if (url.origin !== origin || url.pathname.startsWith('/api/')) return route.abort()
+    if (url.pathname === '/src/lib/supabase.js') return route.fulfill({ contentType: 'application/javascript', body: 'export const isSupabaseConfigured=false; export const supabase={auth:{getSession:async()=>({data:{session:null}})}};' })
+    if (url.pathname === '/src/hooks/useSpeech.js') return route.fulfill({ contentType: 'application/javascript', body: 'const noop=()=>{}; const speak=(_text,options={})=>{(window.voiceEnds ||= []).push(options.onEnd);queueMicrotask(()=>options.onEnd?.())}; export function useSpeech(){return {speak,stopSpeaking:noop,primeSpeech:noop,listen:noop,stopListening:noop,speaking:false,listening:false}}' })
+    return route.continue()
+  })
+  const visibility = hidden => page.evaluate(hidden => {
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden })
+    document.dispatchEvent(new Event('visibilitychange'))
+  }, hidden)
+  const open = async () => {
+    await page.goto(`${origin}/test-picnic-profile.html?profile=${profile}`)
+    await page.getByRole('navigation', { name: 'Child navigation' }).getByRole('button', { name: 'Explore' }).click()
+    await page.locator('.child-library').getByRole('button', { name: /Tricky Words|Star Catch/ }).click()
+    await page.getByRole('button', { name: /Let.*explore/ }).click()
+    await expect(page.getByRole('button', { name: /Let.*explore/ })).toHaveCount(0)
+  }
+  const correct = page.locator('[data-companion-answer="correct"]')
+  const wrong = page.locator('[data-companion-answer="wrong"]').first()
+  const sessions = () => page.evaluate(key => JSON.parse(localStorage.getItem(key)).sessions.filter(s => s.module === 'tricky'), key)
+  await open()
+  for (const [width,height] of [[320,568],[390,844],[1366,900],[390,844]]) {
+    await page.setViewportSize({width,height})
+    await expect.poll(async()=>page.locator('.word-choice').evaluateAll(nodes=>nodes.every(n=>{
+      const r=n.getBoundingClientRect();return r.x>=0 && r.right<=innerWidth && r.bottom<=innerHeight && r.width>=44 && r.height>=44
+    }))).toBe(true)
+    await page.screenshot({path:`tmp/star-catch-opening-${width}.png`})
+  }
+  await page.screenshot({path:'tmp/star-catch-opening-390.png'})
+  const before = await correct.boundingBox()
+  await page.waitForTimeout(500)
+  assert.deepEqual(await correct.boundingBox(), before, 'Words must stay still while the child reads')
+  await wrong.click()
+  await visibility(true)
+  await page.waitForTimeout(6500)
+  await expect(correct).toBeDisabled()
+  await expect(page.getByText('Round 1/12', { exact: true })).toBeVisible()
+  await visibility(false)
+  await expect(correct).toBeEnabled()
+  await wrong.click()
+  await expect(correct).toBeEnabled()
+  await correct.click()
+  await visibility(true)
+  await page.waitForTimeout(6500)
+  await expect(page.getByText('Round 1/12', { exact: true })).toBeVisible()
+  await expect(page.locator('[data-caught-star=true]')).toHaveCount(1)
+  assert.equal(await page.locator('[data-caught-star=true]').evaluate(n=>getComputedStyle(n).animationName),'none')
+  await visibility(false)
+  await expect(page.getByText('Round 2/12', { exact: true })).toBeVisible()
+  for (let round=2; round<=12; round++) {
+    await correct.click()
+    await expect(page.locator('[data-caught-star=true]')).toHaveCount(round)
+    if (round<12) await expect(page.getByText(`Round ${round+1}/12`, { exact: true })).toBeVisible()
+  }
+  await expect(page.getByText('Bonus: Listen and match!', {exact:true})).toBeVisible()
+  await wrong.click()
+  await visibility(true)
+  await page.waitForTimeout(6500)
+  await expect(correct).toBeDisabled()
+  await visibility(false)
+  await expect(correct).toBeEnabled()
+  for (let sentence=1; sentence<=3; sentence++) {
+    await correct.click()
+    if(sentence<3) await expect(page.getByText(`${sentence+1} / 3`,{exact:true})).toBeVisible()
+  }
+  await expect.poll(async()=> (await sessions()).length).toBe(1)
+  const result=(await sessions())[0]
+  assert.equal(result.correct,13)
+  assert.equal(result.firstTryCorrect,13)
+  assert.equal(result.supportedCorrect,2)
+  assert.equal(result.completedCorrect,15)
+  assert.equal(result.stars,14)
+  assert.equal(result.struggles.length,1)
+  await page.goto(`${origin}/test-picnic-profile.html?profile=${profile}`)
+  await page.getByRole('button',{name:'Parents',exact:true}).click()
+  for (const digit of ['1','2','3','4']) await page.getByRole('button',{name:digit,exact:true}).click()
+  await page.getByRole('button',{name:'Stats',exact:true}).click()
+  await expect(page.getByText('13 on first try | 2 after support',{exact:true})).toBeVisible()
+  await open()
+  await correct.click()
+  await page.getByRole('button',{name:'Back to adventure',exact:true}).click()
+  await page.evaluate(()=>window.voiceEnds.forEach(end=>end?.()))
+  await page.waitForTimeout(6500)
+  assert.equal((await sessions()).length,1)
+  await open()
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await correct.click()
+  const lit = page.locator('[data-caught-star=true]')
+  await expect.poll(async()=>lit.evaluate(n=>n.getAnimations()[0]?.playState)).toBe('running')
+  assert.equal(await lit.evaluate(n=>n.getAnimations()[0].effect.getTiming().iterations),1)
+  await visibility(true)
+  await expect.poll(async()=>lit.evaluate(n=>n.getAnimations()[0]?.playState)).toBe('paused')
+  const frozen = await lit.evaluate(n=>getComputedStyle(n).transform)
+  await page.waitForTimeout(300)
+  assert.equal(await lit.evaluate(n=>getComputedStyle(n).transform),frozen)
+  await visibility(false)
+  await page.getByRole('button',{name:'Back to adventure',exact:true}).click()
+  assert.equal((await sessions()).length,1)
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
+  assert.deepEqual(errors,[])
+  console.log('PASS: real-router word sky, still/readable choices, paused word/sentence retries and advancement, 13 first choices plus 2 supported, preserved 14 stars, parent recap and no late award after exit. Synthetic profile and controlled voice.')
+} finally {await browser.close()}

@@ -1,12 +1,14 @@
-import React, { useState, useCallback, useEffect, useRef } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import React, { useState, useCallback, useEffect, useLayoutEffect, useRef } from 'react'
+import { motion, useReducedMotion } from 'framer-motion'
 import confetti from '../lib/celebrate.js'
 import { useSpeech } from '../hooks/useSpeech'
+import { useVisibilityTimers } from '../hooks/useVisibilityTimers'
+import StarCatchSky from '../components/StarCatchSky.jsx'
 import { THEMES } from '../themes'
 import { speakThenAdvance } from '../utils/speechAdvance'
-import InteractiveYaagvi, { useYaagviReactions } from '../components/InteractiveYaagvi'
+import { useYaagviReactions } from '../components/InteractiveYaagvi'
 
-// Official Read Write Inc. (RWI) Red Words — progressive sets
+// Common-word matching practice; decodability depends on phonics already learned.
 const WORD_SETS = [
   ['I', 'the', 'to', 'no', 'go', 'into', 'he', 'she', 'we', 'me', 'be', 'was', 'my', 'you'],
   ['they', 'her', 'all', 'are', 'said', 'have', 'like', 'so', 'do', 'some', 'come', 'were', 'there', 'little'],
@@ -30,22 +32,21 @@ function getWordSetLevel(sessionsPlayed) {
 
 function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5) }
 
-// Bonus "Sentence Match" round — short RWI-decodable sentences matched to a picture.
-// Unlocks once a child has progressed past the first Red word set (setLevel >= 2).
+// Listening and picture matching, not a test of independent sentence reading.
 const SENTENCE_BANK = [
   { text: 'I can see the cat.',     match: '🐱', other: '🐶' },
   { text: 'The dog can run.',       match: '🐶', other: '🐱' },
-  { text: 'We go to the sun.',      match: '☀️', other: '🌙' },
+  { text: 'The sun is hot.',      match: '☀️', other: '🌙' },
   { text: 'She can hop like a frog.', match: '🐸', other: '🐢' },
   { text: 'He has a big hat.',      match: '🎩', other: '👞' },
   { text: 'The pig is in the mud.', match: '🐷', other: '🐄' },
   { text: 'I can run to you.',      match: '🏃', other: '🚶' },
-  { text: 'We sit on the mat.',     match: '🧘', other: '🛏️' },
+  { text: 'I can see a bed.',       match: '🛏️', other: '🪑' },
   { text: 'The duck can swim.',     match: '🦆', other: '🐔' },
-  { text: 'My bag is big.',         match: '🎒', other: '👜' },
+  { text: 'I have a bag.',          match: '🎒', other: '🎩' },
 ]
 
-function SentenceMatchPhase({ theme, speak, onComplete }) {
+function SentenceMatchPhase({ theme, speak, onComplete, onBack, hidden }) {
   const [questions] = useState(() =>
     shuffle(SENTENCE_BANK).slice(0, 3).map(q => ({ ...q, options: shuffle([q.match, q.other]) }))
   )
@@ -55,29 +56,35 @@ function SentenceMatchPhase({ theme, speak, onComplete }) {
   const [picked, setPicked] = useState(null)
   const lockedRef = useRef(false)
   const completedRef = useRef(false)
-  const timersRef = useRef([])
-  const spokenQ = useRef(-1)
+  const timers = useVisibilityTimers()
+  const { track, clearAll } = timers
+  const activeRef = useRef(true)
+  const supportedRef = useRef(0)
   const missedRef = useRef(false)
   const current = questions[q]
 
-  useEffect(() => () => { timersRef.current.forEach(clearTimeout); timersRef.current = [] }, [])
+  useLayoutEffect(() => {
+    activeRef.current = true
+    return () => { activeRef.current = false; clearAll() }
+  }, [clearAll])
 
   useEffect(() => {
-    if (spokenQ.current === q) return
-    spokenQ.current = q
-    const timer = setTimeout(() => speak(current.text, { mood: 'instruct', rate: 0.85 }), 400)
-    return () => clearTimeout(timer)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [q])
+    let cancelled = false
+    track(() => { if (!cancelled) speak(current.text, { mood: 'instruct', rate: 0.85 }) }, 400)
+    return () => { cancelled = true }
+  }, [current.text, speak, track])
 
   const handlePick = (emoji) => {
     if (lockedRef.current || completedRef.current) return
     lockedRef.current = true
+    clearAll()
     setPicked(emoji)
     const correct = emoji === current.match
     const nextScore = score + (correct && !missedRef.current ? 1 : 0)
+    const supported = supportedRef.current + (correct && missedRef.current ? 1 : 0)
     if (correct) {
       setScore(nextScore)
+      supportedRef.current = supported
       confetti({ particleCount: 70, spread: 90, origin: { x: 0.5, y: 0.6 } })
     }
     if (!correct) missedRef.current = true
@@ -92,27 +99,28 @@ function SentenceMatchPhase({ theme, speak, onComplete }) {
       }
       if (q + 1 >= questions.length) {
         completedRef.current = true
-        onComplete(nextScore, questions.length)
+        onComplete(nextScore, questions.length, supported)
       } else {
         setQ(v => v + 1)
         missedRef.current = false
         lockedRef.current = false
       }
-    }, timersRef, { minMs: 1200, maxMs: 6000 })
+    }, null, { minMs: 1200, maxMs: 6000, scheduler: timers, isActive: () => activeRef.current })
   }
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center px-6"
+    <div className={`star-catch flex flex-col items-center px-6 pt-4 pb-5${hidden ? ' is-hidden' : ''}`}
       style={{ background: `linear-gradient(160deg, ${theme.bg}, ${theme.card})` }}>
+      <button onClick={onBack} aria-label="Back to adventure" className="self-start w-11 h-11 rounded-full bg-white shadow mb-4">←</button>
       <div className="text-center mb-6">
         <div className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl mb-4"
           style={{ background: theme.primary + '20' }}>
           <span>📖</span>
-          <p className="font-round text-sm font-bold" style={{ color: theme.text }}>Bonus: Read the sentence!</p>
+          <p className="font-round text-sm font-bold" style={{ color: theme.text }}>Bonus: Listen and match!</p>
         </div>
         <p className="font-bubble text-2xl mb-2" style={{ color: theme.text }}>{current.text}</p>
         <motion.button whileTap={{ scale: 0.9 }} onClick={() => speak(current.text, { rate: 0.85 })}
-          className="px-5 py-1.5 rounded-full font-round text-sm"
+          className="min-h-11 px-5 py-1.5 rounded-full font-round text-sm"
           style={{ background: theme.primary + '20', color: theme.text }}>
           🔊 Hear it
         </motion.button>
@@ -120,6 +128,7 @@ function SentenceMatchPhase({ theme, speak, onComplete }) {
       <div className="grid grid-cols-2 gap-6 w-full max-w-xs">
         {current.options.map(opt => (
           <motion.button key={opt} data-companion-answer={opt === current.match ? 'correct' : 'wrong'} whileTap={{ scale: 0.85 }} onClick={() => handlePick(opt)}
+            disabled={feedback !== null}
             className="aspect-square rounded-3xl flex items-center justify-center text-6xl shadow-xl"
             style={{
               background: feedback === 'correct' && opt === current.match ? '#22C55E55' : theme.card,
@@ -148,7 +157,8 @@ function makeStars(targetWord, activeWords) {
 
 export default function StarCatch({ avatar, progress, onAddStars, onBack, profileName }) {
   const theme = THEMES[avatar] || THEMES.rumi
-  const { speak } = useSpeech()
+  const { speak, stopSpeaking } = useSpeech()
+  const reduced = useReducedMotion()
 
   const sessionsPlayed = progress?.tricky?.sessionsPlayed || 0
   const activeWords = useRef(getActiveWords(sessionsPlayed)).current
@@ -166,10 +176,45 @@ export default function StarCatch({ avatar, progress, onAddStars, onBack, profil
   const [phase, setPhase] = useState('catch')
   const totalRounds = 12
   const completedRef = useRef(false)
-  const timersRef = useRef([])
-  const pendingScoreRef = useRef(0)
+  const timers = useVisibilityTimers()
+  const { track, clearAll } = timers
+  const activeRef = useRef(true)
+  const lockedRef = useRef(false)
+  const awardedRef = useRef(false)
+  const missedRef = useRef(false)
+  const firstTryRef = useRef(0)
+  const supportedRef = useRef(0)
+  const [hidden, setHidden] = useState(false)
 
-  useEffect(() => () => { timersRef.current.forEach(clearTimeout); timersRef.current = [] }, [])
+  useLayoutEffect(() => {
+    activeRef.current = true
+    return () => { activeRef.current = false; clearAll() }
+  }, [clearAll])
+  useEffect(() => {
+    const sync = () => setHidden(document.hidden)
+    sync()
+    document.addEventListener('visibilitychange', sync)
+    return () => document.removeEventListener('visibilitychange', sync)
+  }, [])
+  const leave = () => {
+    activeRef.current = false
+    clearAll()
+    stopSpeaking()
+    onBack()
+  }
+  const complete = useCallback((sentenceCorrect = 0, sentenceTotal = 0, sentenceSupported = 0) => {
+    if (!activeRef.current || awardedRef.current) return
+    awardedRef.current = true
+    const firstTryCorrect = firstTryRef.current + sentenceCorrect
+    const supportedCorrect = supportedRef.current + sentenceSupported
+    onAddStars('tricky', totalRounds + sentenceCorrect, {
+      total: totalRounds + sentenceTotal,
+      correct: firstTryCorrect, firstTryCorrect, supportedCorrect,
+      completedCorrect: firstTryCorrect + supportedCorrect,
+      struggles: wrongWords,
+    })
+    setPhase('done')
+  }, [onAddStars, wrongWords])
 
   const currentWord = shuffledWords[wordIndex % shuffledWords.length]
 
@@ -180,13 +225,14 @@ export default function StarCatch({ avatar, progress, onAddStars, onBack, profil
 
   // Speak the instruction whenever the word changes
   useEffect(() => {
+    if (phase !== 'catch') return
+    let cancelled = false
     reactYaagvi('question')
-    const timer = setTimeout(() => {
-      speak(`Find the word: ${currentWord}`, { mood: 'instruct' })
+    track(() => {
+      if (!cancelled) speak(`Find the word: ${currentWord}`, { mood: 'instruct' })
     }, 400)
-    return () => clearTimeout(timer)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentWord])
+    return () => { cancelled = true }
+  }, [currentWord, phase, speak, reactYaagvi, track])
 
   const nextRound = useCallback(() => {
     const nextIdx = (wordIndex + 1) % shuffledWords.length
@@ -195,16 +241,22 @@ export default function StarCatch({ avatar, progress, onAddStars, onBack, profil
     setCaught(new Set())
     setShaking(new Set())
     setFeedback(null)
+    missedRef.current = false
+    lockedRef.current = false
   }, [wordIndex, shuffledWords, activeWords])
 
   const handleStarClick = useCallback((star) => {
-    if (caught.has(star.id) || shaking.has(star.id) || completedRef.current) return
+    if (lockedRef.current || completedRef.current || !activeRef.current) return
+    lockedRef.current = true
+    clearAll()
 
     if (star.isTarget) {
       // Correct — celebrate (no need to speak star.word; celebrate message includes the word)
       setCaught(prev => new Set([...prev, star.id]))
       const finalScore = score + 1
       setScore(finalScore)
+      if (missedRef.current) supportedRef.current++
+      else firstTryRef.current++
       reactYaagvi('correct', { streak: finalScore % 3 === 0 ? 3 : 1 })
       setFeedback({ type: 'correct', msg: `✨ "${currentWord.toUpperCase()}" — well done!` })
       confetti({
@@ -219,55 +271,45 @@ export default function StarCatch({ avatar, progress, onAddStars, onBack, profil
         reactYaagvi('complete')
         speakThenAdvance(speak, feedbackText, { mood: 'celebrate' }, () => {
           if (setLevel >= 2) {
-            pendingScoreRef.current = finalScore
             setPhase('sentences')
           } else {
-            onAddStars('tricky', finalScore, {
-              total: totalRounds,
-              correct: finalScore,
-              struggles: wrongWords,
-            })
-            setPhase('done')
+            complete()
           }
-        }, timersRef, { minMs: 900, maxMs: 6000 })
+        }, null, { minMs: 900, maxMs: 6000, scheduler: timers, isActive: () => activeRef.current })
       } else {
         // Wait for the celebrate speech to finish before the next instruction fires
         speakThenAdvance(speak, feedbackText, { mood: 'celebrate' }, () => {
           setRound(r => r + 1)
           nextRound()
-        }, timersRef, { minMs: 1400, maxMs: 6000 })
+        }, null, { minMs: 1400, maxMs: 6000, scheduler: timers, isActive: () => activeRef.current })
       }
     } else {
       // Wrong — speak the tapped word, then re-cue the instruction
       // (wrong-word speak can kill the pending instruction TTS fetch)
       speak(star.word, { rate: 0.85 })
-      setWrongWords(prev => [...prev, currentWord])
+      if (!missedRef.current) setWrongWords(prev => [...prev, currentWord])
+      missedRef.current = true
       reactYaagvi('wrong', { attempt: wrongWords.length + 1 })
       setFeedback({ type: 'wrong', msg: `That says "${star.word}" — keep looking for "${currentWord}"!` })
       setShaking(prev => new Set([...prev, star.id]))
-      const id = window.setTimeout(() => {
-        timersRef.current = timersRef.current.filter(t => t !== id)
+      track(() => {
+        if (!activeRef.current) return
         setShaking(prev => { const n = new Set(prev); n.delete(star.id); return n })
         setFeedback(null)
+        lockedRef.current = false
         speak(`Find the word: ${currentWord}`, { mood: 'instruct' })
       }, 1200)
-      timersRef.current.push(id)
     }
-  }, [caught, shaking, currentWord, score, round, totalRounds, wrongWords, speak, nextRound, onAddStars, profileName, setLevel, reactYaagvi])
+  }, [currentWord, score, round, totalRounds, wrongWords, speak, nextRound, complete, profileName, setLevel, reactYaagvi, timers, track, clearAll])
 
   if (phase === 'sentences') {
     return (
       <SentenceMatchPhase
         theme={theme}
         speak={speak}
-        onComplete={(sentenceScore, sentenceTotal) => {
-          onAddStars('tricky', pendingScoreRef.current + sentenceScore, {
-            total: totalRounds + sentenceTotal,
-            correct: pendingScoreRef.current + sentenceScore,
-            struggles: wrongWords,
-          })
-          setPhase('done')
-        }}
+        onComplete={complete}
+        onBack={leave}
+        hidden={hidden}
       />
     )
   }
@@ -276,13 +318,14 @@ export default function StarCatch({ avatar, progress, onAddStars, onBack, profil
     return (
       <div className="min-h-screen flex flex-col items-center justify-center p-6"
         style={{ background: `linear-gradient(160deg, ${theme.bg}, ${theme.card})` }}>
-        <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring' }} className="text-center">
+        <motion.div initial={reduced ? false : { opacity: 0, transform: 'scale(.95)' }} animate={{ opacity: 1, transform: 'scale(1)' }} transition={{ duration: .25 }} className="text-center">
           <div className="text-8xl mb-4">🌟</div>
           <h2 className="font-bubble text-4xl shimmer-text mb-2">Word Wizard!</h2>
           <p className="font-round text-xl mb-6" style={{ color: theme.text }}>
             You caught <span className="font-bold text-yellow-500">{score}</span> tricky words!
           </p>
-          <motion.button whileTap={{ scale: 0.9 }} onClick={onBack}
+          <p className="font-round text-sm mb-4" style={{ color: theme.text }}>With a grown-up, look for one of these words in a book.</p>
+          <motion.button whileTap={{ scale: 0.9 }} onClick={leave}
             className="bubble-btn px-8 py-4 text-xl"
             style={{ background: `linear-gradient(135deg, ${theme.primary}, ${theme.accent})` }}>
             Back to Home 🏠
@@ -293,22 +336,17 @@ export default function StarCatch({ avatar, progress, onAddStars, onBack, profil
   }
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ background: `linear-gradient(160deg, ${theme.bg}, ${theme.card})` }}>
+    <div data-testid="star-catch" className={`star-catch flex flex-col pb-5${hidden ? ' is-hidden' : ''}`} style={{ background: `linear-gradient(160deg, ${theme.bg}, ${theme.card})` }}>
 
       {/* Header */}
-      <div className="flex items-center justify-between px-4 pt-safe pb-2">
-        <motion.button whileTap={{ scale: 0.9 }} onClick={onBack}
-          className="w-10 h-10 rounded-full flex items-center justify-center shadow"
+      <div className="flex items-center justify-between px-4 pt-2 pb-2">
+        <motion.button whileTap={{ scale: 0.9 }} onClick={leave} aria-label="Back to adventure"
+          className="w-11 h-11 rounded-full flex items-center justify-center shadow"
           style={{ background: theme.card, color: theme.text }}>←</motion.button>
         <div className="text-center">
           <p className="font-round text-xs font-bold opacity-60" style={{ color: theme.text }}>
             Round {round}/{totalRounds}
           </p>
-          <div className="flex gap-1 justify-center mt-0.5">
-            {Array.from({ length: score }).map((_, i) => (
-              <motion.span key={i} initial={{ scale: 0 }} animate={{ scale: 1 }} className="text-xs">⭐</motion.span>
-            ))}
-          </div>
         </div>
         <div className="flex items-center gap-1 px-3 py-1.5 rounded-full"
           style={{ background: theme.primary + '20' }}>
@@ -318,39 +356,38 @@ export default function StarCatch({ avatar, progress, onAddStars, onBack, profil
       </div>
 
       <div className="px-4">
-        <InteractiveYaagvi reaction={yaagviReaction} placement="strip" />
+        <StarCatchSky caught={score} reaction={yaagviReaction} />
       </div>
 
       {/* Target word card */}
-      <motion.div
-        key={currentWord}
-        initial={{ opacity: 0, scale: 0.85 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ type: 'spring', stiffness: 320, damping: 22 }}
-        className="mx-4 rounded-3xl p-5 text-center shadow-lg"
-        style={{ background: `linear-gradient(135deg, ${theme.primary}, ${theme.accent})` }}
+      <div
+        className="word-prompt rounded-3xl p-3 text-center shadow-sm"
+        style={{ background: '#fffaf0', color: '#27364d' }}
       >
         <div className="flex items-center justify-center gap-2 mb-1">
-          <p className="font-round text-white/80 text-sm">Tap the star that says...</p>
+          <p className="font-round text-sm">Match the word. Light your sky.</p>
           {setLevel > 1 && (
-            <span className="bg-white/30 rounded-full px-2 py-0.5 font-bubble text-white text-xs leading-none">
+            <span className="bg-violet-100 rounded-full px-2 py-0.5 font-bubble text-violet-900 text-xs leading-none">
               Lv.{setLevel}
             </span>
           )}
         </div>
-        <p className="font-bubble text-white tracking-wider" style={{ fontSize: 52 }}>{currentWord}</p>
+        <div className="flex items-center justify-center gap-4">
+        <p className="font-bubble tracking-wider" style={{ fontSize: currentWord.length > 6 ? 32 : 38 }}>{currentWord}</p>
         <motion.button
           whileTap={{ scale: 0.9 }}
           onClick={() => speak(currentWord, { rate: 0.7 })}
-          className="mt-2 bg-white/20 rounded-full px-5 py-1.5 text-white font-round text-sm"
+          className="min-h-11 bg-amber-100 rounded-full px-3 font-round text-sm"
+          aria-label="Hear the word"
         >
-          🔊 Hear it
+          🔊 Hear
         </motion.button>
-      </motion.div>
+        </div>
+      </div>
 
       {/* 2×2 star grid — large tap targets, readable words */}
       <div className="flex-1 flex items-center justify-center px-4 mt-3 pb-4">
-        <div className="grid grid-cols-2 gap-4 w-full" style={{ maxWidth: 400 }}>
+        <div className="grid grid-cols-2 gap-3 w-full" style={{ maxWidth: 400 }}>
           {stars.map((star) => {
             const isCaught  = caught.has(star.id)
             const isShaking = shaking.has(star.id)
@@ -360,18 +397,10 @@ export default function StarCatch({ avatar, progress, onAddStars, onBack, profil
               <motion.button
                 key={`${round}-${star.id}`}
                 data-companion-answer={star.isTarget ? 'correct' : 'wrong'}
-                animate={
-                  isCaught ? { scale: [1, 1.5, 0], opacity: [1, 1, 0] } :
-                             { scale: [1, 1.04, 1] }
-                }
-                transition={
-                  isCaught ? { duration: 0.45 } :
-                             { duration: 2.4, repeat: Infinity, ease: 'easeInOut' }
-                }
-                disabled={isCaught}
-                className="aspect-square rounded-3xl flex flex-col items-center justify-center shadow-xl"
+                disabled={feedback !== null}
+                className={`word-choice rounded-3xl flex flex-col items-center justify-center shadow-md${isCaught ? ' is-caught' : ''}`}
                 style={{
-                  background: `radial-gradient(circle at 35% 30%, rgba(255,255,255,0.7), ${star.color})`,
+                  background: `linear-gradient(140deg, #fffdf5, ${star.color}55)`,
                   border: `3px solid rgba(255,255,255,0.9)`,
                   boxShadow: isShaking
                     ? `0 0 0 4px #EF4444, 0 4px 20px ${star.color}80`
@@ -381,8 +410,8 @@ export default function StarCatch({ avatar, progress, onAddStars, onBack, profil
                 }}
                 onClick={() => handleStarClick(star)}
               >
-                <span style={{ fontSize: 28, lineHeight: 1 }}>⭐</span>
-                <span className="font-bubble text-white text-center mt-1 px-2 leading-tight"
+                <svg viewBox="0 0 30 30" className="word-choice-star" style={{ color: '#b57a24' }} aria-hidden="true"><path d="M15 2 19 10 28 11 21 18 23 27 15 22 7 27 9 18 2 11 11 10Z"/></svg>
+                <span className="font-bubble text-center mt-1 px-2 leading-tight"
                   style={{ fontSize, wordBreak: 'break-word' }}>
                   {star.word}
                 </span>
@@ -392,23 +421,7 @@ export default function StarCatch({ avatar, progress, onAddStars, onBack, profil
         </div>
       </div>
 
-      {/* Feedback toast */}
-      <AnimatePresence>
-        {feedback && (
-          <motion.div
-            key={feedback.msg}
-            initial={{ opacity: 0, y: 30, scale: 0.8 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 30 }}
-            className={`fixed bottom-safe-toast left-1/2 -translate-x-1/2 px-6 py-3 rounded-2xl shadow-xl z-50 ${
-              feedback.type === 'correct' ? 'bg-green-400' : 'bg-orange-400'
-            }`}
-            style={{ maxWidth: 'calc(100vw - 32px)' }}
-          >
-            <p className="font-bubble text-white text-base text-center">{feedback.msg}</p>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <div className="px-4"><p role="status" className="star-catch-feedback" data-kind={feedback?.type}>{feedback?.msg || 'Listen, look, then choose. Take your time.'}</p></div>
     </div>
   )
 }

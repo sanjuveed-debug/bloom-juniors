@@ -1,5 +1,52 @@
 # Bloom Juniors: Current State and Next
 
+## Star Catch: a word sky, readable choices and honest retry evidence - 2026-12-02
+
+Star Catch is guided matching practice. It now lights an illustrated twelve-star
+sky as words are matched, with the family's selected companion reacting in the
+scene. Readable dark words replace white-on-bright tiles; answer tiles stay still
+while the child reads. A catch animates only its star icon and the newly lit sky
+star/connection. CSS transform/opacity feedback is finite (300/450ms, existing
+strong ease-out); reduced motion keeps final states. The first four choices fit
+at 320x568, with 44px+ choice targets; screenshots at 320/390/1366 were reviewed.
+The calmer prompt replaces the unsupported race-against-fading-stars copy.
+
+The revised activity is reachable from the current early-years Explore library,
+where Star Catch previously had no card. Existing saved word-set progression and
+rewards are preserved. The end suggests finding a practised word in a book with
+a grown-up. Unsupported official RWI/decodability comments were removed. The
+listening bonus now says Listen and match, uses a literal sun sentence, and
+replaces ambiguous bag-vs-bag / mat pictures with clear object choices.
+
+Word retries previously still yielded a perfect answer score. Per-round support
+now survives retries: completed matches still earn their existing stars, while
+firstTryCorrect, supportedCorrect and completedCorrect describe the actual
+choices. Sentence matching carries its supported choices too. Parent history
+shows first-try/support counts and labels the activity guided word and picture
+matching. This is not evidence of independent word or sentence reading. Old
+sessions/rewards remain intact; unknown historical assistance is not invented.
+
+Both phases use the existing visibility scheduler for instructions and feedback.
+An atomic choice lock prevents overlapping picks and old retry narration from
+interrupting the next question. Choosing cancels the pending instruction before
+feedback begins. Prompt cleanup invalidates only its own cue, not a newly queued
+answer. Exit clears queued work, stops speech and invalidates the owner before
+late voice callbacks; the bonus now has its own accessible Back action.
+
+718 unit tests pass, including actual handler checks for repeated mistakes,
+duplicate picks, preserved reward/first-try evidence and late word/sentence
+callbacks after exit. The full real-router mobile regression checks twelve word
+matches plus three pictures, hidden/resumed feedback, 13 first choices and two
+supported choices, the preserved 14-star reward, parent recap and exit without an
+extra award. Synthetic progress and controlled voice are used with APIs blocked.
+Normal-motion catch feedback runs once and pauses while hidden; reduced-motion
+feedback stays static. The production build and public account configuration
+preflight pass. Public/sign-in/signup, all three age homes/libraries, parent PIN
+navigation and enlarged-text/keyboard checks pass with no runtime errors.
+Publication/live verification is recorded after release below.
+No real family record, email/campaign or new service/dependency was used.
+Physical-device audio/tap feel and actual learning/return gains remain unverified.
+
 ## Measure each new story ending without changing its first report - 2026-12-02
 
 The client GA event story_adventure_complete was emitted only once per mounted
