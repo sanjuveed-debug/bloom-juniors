@@ -23,9 +23,9 @@ export default function StoryAdventure({ progress = {}, update, onBack, onLibrar
 
   useEffect(() => {
     if (state.complete && !completionTracked.current) {
-      completionTracked.current = true
       trackEvent('story_adventure_complete', { episode: 'giant-shadow', mode: state.mode })
     }
+    completionTracked.current = state.complete
   }, [state.complete, state.mode])
 
   useEffect(() => {

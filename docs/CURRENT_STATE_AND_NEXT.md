@@ -1,5 +1,43 @@
 # Bloom Juniors: Current State and Next
 
+## Measure each new story ending without changing its first report - 2026-12-02
+
+The client GA event story_adventure_complete was emitted only once per mounted
+story component. Its ref stayed true after Replay, and a saved completed story
+loaded the ref as true. Consequently fresh replay endings could be absent while
+explicit start/resume actions continued to emit. The effect now follows the
+current complete state: a false-to-true ending emits once, Replay resets the
+in-memory guard, and loading an already-complete save does not invent a finish.
+The first discovery report, mode/prediction history, rewards and account
+retentionTelemetry remain unchanged. No historical events are backfilled.
+
+Measurement definitions matter:
+- sample_view/start/complete remain acquisition milestones deduplicated within
+  the browser tab session, not a count of every replay or unique children.
+- story_adventure_start is an explicit start OR resume action. Do not divide
+  event totals and call that a per-run completion rate.
+- story_adventure_complete now observes each new ending, with current play/watch
+  mode. It is participation evidence, not learning mastery or unique families.
+- Account founder story/profile counts and distinct-day repeats are a separate
+  source; guest story history is device-local. An imported report is not a fresh
+  account play. Queue emission is not proof that GA4 received the event.
+
+Two tests fail on the old effect and pass after the fix. The public mobile
+browser check verifies two watch endings, a saved-ending reload, a paused and
+resumed play ending, current event modes and the unchanged first report through
+the real gtag queue. External analytics/voice/APIs are blocked, so these checks
+cannot contaminate production analytics. All 714 unit tests and production build
+pass. Publication/live checks are recorded after release below.
+
+Actual GA4 totals remain unread. Integration discovery found Supermetrics
+Marketing Agent supports GA4 but it is not installed/connected; one suggestion
+was made. No connection was confirmed. Browser inventory reports the access host
+unavailable; both returned Edge windows are minimized and cannot be read by the
+current interface even after documented app launch. No browser login or access
+change was attempted. No live family record, campaign or email was used. Reading
+real acquisition/completion/return evidence still requires a working report
+connection. Do not substitute test passes or event counts for proven success.
+
 ## Story direction and Bumi's acting - 2026-12-02
 
 The founder's explicit **Animation** answer now has a child-visible implementation
