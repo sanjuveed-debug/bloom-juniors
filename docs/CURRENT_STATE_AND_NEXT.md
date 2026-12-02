@@ -43,7 +43,16 @@ Normal-motion catch feedback runs once and pauses while hidden; reduced-motion
 feedback stays static. The production build and public account configuration
 preflight pass. Public/sign-in/signup, all three age homes/libraries, parent PIN
 navigation and enlarged-text/keyboard checks pass with no runtime errors.
-Publication/live verification is recorded after release below.
+Published source `f436146` on the existing feature branch to
+https://977cc870.bloom-juniors.pages.dev / https://bloomjuniors.com/.
+Live Star Catch and parent-report/App library JS and CSS exactly match the tested
+build. The public root and /play entry initially served the prior main file;
+subsequent route inspection and the same checks pass after propagation, without
+another deployment. Correct production account configuration, guest entry,
+service worker and fixture exclusion pass. Public mobile story ending/account/
+free-activity links, reload/replay and fit pass. The new signed-in Star Catch
+flow was exercised through the real local router with synthetic boundaries;
+positive authenticated production gameplay has not been exercised.
 No real family record, email/campaign or new service/dependency was used.
 Physical-device audio/tap feel and actual learning/return gains remain unverified.
 
