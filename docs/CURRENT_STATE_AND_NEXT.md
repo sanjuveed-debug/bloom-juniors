@@ -33,7 +33,15 @@ and confirming import creates none. Its voice mock now hooks
 the loaded controller instead of importing a potentially different Vite module
 version, and waits for lazy loading after reload. The blocked real-voice failure
 path, narration-ended progression, manual play, replay/reload, explicit import,
-parent recap, reduced motion and narrow layout pass. Release/live checks follow.
+parent recap, reduced motion and narrow layout pass. Published source `8ad8a22`
+on the existing feature branch to https://a91c236d.bloom-juniors.pages.dev /
+https://bloomjuniors.com/. Live story/founder, entry/account/guest modules and
+service worker match the tested build; fixtures remain excluded. Anonymous
+founder-report access returns 401. Live story checks pass at 320/360/390/1366px,
+including first-screen choices, owned voice failure/manual continuation, saved
+scene resume and toast fit/dismissal. Voice is intentionally blocked. No real
+family report or email/campaign was accessed. Positive signed-in production
+repeat-use counts remain unverified; this release enables future observation.
 Fresh authenticated family outcomes and physical-device audio remain unverified.
 Goal remains active.
 
