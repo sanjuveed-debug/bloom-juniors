@@ -22,9 +22,13 @@ labels the weekly toggle for assistive technology.
 628 unit tests and the production build passed. `verify-email-reports.mjs`
 passed mobile signed-out state, account recipient, bearer authorization,
 skipped-response error, retry and success. Server/email boundaries are mocked;
-no live emails were sent. Publication follows. This is not an email deliverability
-claim. No database schema
-or auth settings changed. Old cached clients must update to supply authorization.
+no live emails were sent. Published source `43dcdd8` to the existing feature
+branch and https://aba85b54.bloom-juniors.pages.dev / https://bloomjuniors.com/.
+Live unsigned POST with no recipient was rejected with HTTP 401. Live entry,
+account bundle, guest assets and service worker match the tested build; review
+fixtures are absent. Production cloud configuration/zero-row read passed.
+This is not an email deliverability claim. No database schema or auth settings
+changed. Old cached clients must update to supply authorization.
 
 Next: profile deletion during an in-flight creation write. The digest endpoint
 still needs a durable per-account sending quota and provider retry idempotency;
@@ -55,10 +59,9 @@ worker match the tested build; local review fixtures are absent. Production
 cloud configuration/zero-row read passed. Physical-device play and changes in
 family retention remain unverified; goal stays active.
 
-Next: review the existing weekly-digest endpoint's authorization and payload
-validation (it currently accepts a client-provided recipient); test profile
-deletion during an in-flight creation write. No outbound messages are authorized
-by this audit.
+Weekly-digest authorization and validation are now corrected above. Test profile
+deletion during an in-flight creation write next. No outbound messages are
+authorized by this audit.
 
 ## Live aggregate review and break/update fixes - 2026-12-02
 
