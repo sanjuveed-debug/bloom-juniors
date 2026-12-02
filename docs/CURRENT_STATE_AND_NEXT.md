@@ -15,9 +15,13 @@ from answer accuracy. Existing rewards/history are retained. Unscored sessions
 show no score rather than fabricated zero accuracy. Digest template is tested
 locally; no email was sent.
 
-622 unit tests and production build passed. The mobile browser verifier checks
-penalties, completion fields, reward bounds, replay/menu and legacy parent reports.
-Publication and live artifact checks follow. Physical-device play and changes in
+622 unit tests and production build passed. `scripts/verify-game-arena.mjs`
+passed mobile penalties, completion fields, reward bounds, replay/menu and
+PIN-gated legacy parent reports. Source `da0596e` is pushed to the existing
+feature branch and published at https://cef30196.bloom-juniors.pages.dev and
+https://bloomjuniors.com/. Live entry/account bundle, guest assets and service
+worker match the tested build; local review fixtures are absent. Production
+cloud configuration/zero-row read passed. Physical-device play and changes in
 family retention remain unverified; goal stays active.
 
 Next: review the existing weekly-digest endpoint's authorization and payload
