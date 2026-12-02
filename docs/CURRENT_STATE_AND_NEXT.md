@@ -28,10 +28,16 @@ deployment, performance and guest-import status in the story entry below.
   unrelated marketing renders and local browser evidence are excluded from Git.
 - Verification: 584 unit tests passed; production build passed. Browser checks
   passed: story, enhancement interactions, site design/all age homes, 16 older-age
-  checks, early-age replays, mixing lab, and production-build phonics. See
+  checks, early-age replays, mixing lab, guest import and production-build phonics. See
   `docs/APP_ENHANCEMENT_RELEASE_2026-12-02.md` for release status and limits.
-- Release in progress; update this entry with the pushed commit and verified
-  production deployment before treating it as published.
+- Published to https://bloomjuniors.com/ on 2026-12-02. App source commit
+  `feac7cb` pushed to `feature/design-principles-20260911`; Cloudflare Pages
+  production deployment https://bbfb7cc5.bloom-juniors.pages.dev (explicit
+  production branch `main`; GitHub main was not overwritten).
+- Live verification passed: entry JS, both world SVGs and manifest match the
+  local build byte-for-byte; story/phonics metadata and entry, twilight colour,
+  mobile homepage and real narration progression/pause. TTS returned HTTP 200.
+  Local live screenshots: `tmp/live-release-story.png`, `tmp/live-release-home.png`.
 
 Physical iPhone/Android audio, actual child response, analytics receipt and live
 cross-device account synchronization remain unverified. Automated browser checks

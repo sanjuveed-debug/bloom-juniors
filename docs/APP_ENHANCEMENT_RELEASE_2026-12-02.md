@@ -40,10 +40,18 @@ browser artifacts are not part of the source commit.
 
 ## Release status
 
-Preparing source push on `feature/design-principles-20260911` and an explicit
-Cloudflare Pages production deployment to project `bloom-juniors`.
+Published app source commit `feac7cb` on `feature/design-principles-20260911`.
+Cloudflare Pages project `bloom-juniors`, production branch `main`, deployed at
+https://bbfb7cc5.bloom-juniors.pages.dev on 2026-12-02. GitHub main was not
+overwritten; source was pushed to the existing feature branch.
 Previous production: `234f636c-5c4a-4351-98e1-c3171a135685`.
 Production URL: https://bloomjuniors.com/
+
+Live checks passed: entry JavaScript, both background SVGs and PWA manifest
+match the built files byte-for-byte. Mobile homepage, story/phonics titles and
+entry, twilight background, actual story narration (HTTP 200), automatic scene
+two arrival and pause passed without browser JavaScript errors. Screenshots:
+`tmp/live-release-home.png` and `tmp/live-release-story.png` (local evidence).
 
 ## Remaining limits
 
