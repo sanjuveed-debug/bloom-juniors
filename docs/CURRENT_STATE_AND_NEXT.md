@@ -25,6 +25,15 @@ learning views and 320/390/1366px fit. Screenshots of all solids and the tower
 were inspected locally in tmp/. The full actual-router retry/parent-report
 regression and production build pass. No rewards or progress schema changed. Child
 understanding and retention gains remain unverified; goal remains active.
+Published source `f673b15` on the existing feature branch to
+https://489ccd7a.bloom-juniors.pages.dev / https://bloomjuniors.com/.
+Live Shape World/Parent Zone, entry/account/guest modules and service worker
+match the tested build, with fixtures excluded. Public mobile story ending,
+account/free-activity links, reload/replay and fit pass on retry after an initial
+30-second navigation timeout; the same deployed artifacts were retained.
+Positive signed-in production
+shape play remains unverified; component and real-router checks use local
+synthetic progress. No family records, email or campaign was used.
 
 ## Observed repeat use of the animated story - 2026-12-02
 
