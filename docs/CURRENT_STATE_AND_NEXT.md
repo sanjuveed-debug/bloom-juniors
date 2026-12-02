@@ -1,5 +1,45 @@
 # Bloom Juniors: Current State and Next
 
+## Story direction and Bumi's acting - 2026-12-02
+
+The founder's explicit **Animation** answer now has a child-visible implementation
+in the existing eight-scene story. The opening moves toward the giant shadow;
+the second shot reveals the small paper rabbit. Prediction, torch experiments
+and explanation retain one wide camera position, so camera movement cannot
+masquerade as a size change during the child's comparison. The paper stays fixed.
+Bumi leans and looks toward the relevant part of the stage, faces the child for
+the prediction/ending, celebrates the enlarged shadow, nods when it shrinks and
+waves when the child switches off the torch. Reactions happen once at the tested
+state change, rather than restarting on every slider pixel.
+
+The shared rig's point gesture previously reused its folded thinking arm. It now
+extends a full-length arm toward the scene; thinking remains separate. A new
+unit test checks direction, full arm length, neutral endpoints and reduced-motion
+stability. Existing preview cards retain a wide camera and the rig's gentle idle
+motion, with its existing offscreen/hidden pause handling.
+
+Camera and actor blocking use native transform animation, 650ms with the existing
+strong ease-in-out curve. Interruption commits the current picture before
+cancelling; Pause and hiding the tab freeze the camera and articulated Bumi.
+The rig now accepts optional parent pause ownership; other callers keep their
+existing visibility handling. Reduced motion uses the final shot and expression
+without the camera move. The narrative, physics model, first report, rewards and
+start/completion measurement are retained; no new asset service or dependency.
+
+712 unit tests pass. The new browser check passes full play, controlled narration
+watch/replay, child action reactions, fixed-paper geometry, keyboard torch,
+mid-transition pause/resume and hidden-tab freeze, and reduced motion at
+320/390/1366px. Existing mobile/voice-failure/resume checks pass at
+320/360/390/1366px. Mobile and desktop opening/reveal screenshots were inspected.
+Synthetic guest storage and controlled/blocked voice are used, with external APIs
+blocked. Production configuration preflight passes without reading family rows.
+Production build/publication verification is recorded after release below.
+
+This is a richer presentation of one story, not a claim of feature-film animation
+or proven child appeal. Physical-device timing/audio and actual return-use gains
+remain unverified. Existing story start/completion and distinct-day repeat-use
+reporting can observe future account activity; no new family outcomes were read.
+
 ## Maths demonstrations keep the child's visible time - 2026-12-02
 
 Number World now uses the existing visibility scheduler for question narration,

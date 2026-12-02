@@ -16,10 +16,13 @@ consequence; moving every card would not address this gap.
 The founder subsequently answered the preference question explicitly:
 **animation** is what appears to bring his daughter back to Arya. Treat this as
 a direct family observation that strengthens the animation priority, rather
-than proof of broader demand or a causal retention result. The next substantial
-product pass should improve character acting and scene progression in the
-existing Bumi adventure, with a child-visible result to review. Reliability
-fixes remain necessary but are not a substitute for that product work.
+than proof of broader demand or a causal retention result. A follow-up now gives
+the existing Bumi adventure directed shadow/puppet shots, scene-specific acting,
+a true pointing gesture and reactions to the child's torch actions. Prediction
+and experiments stay in one wide shot for an honest size comparison. Camera and
+character pause together; reduced motion keeps the final states. Verification
+and publication are recorded in the canonical handoff. Reliability fixes remain
+necessary but are not a substitute for this child-visible product work.
 
 ## What was inspected
 

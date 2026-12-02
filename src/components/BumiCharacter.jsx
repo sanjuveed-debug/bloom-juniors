@@ -7,10 +7,11 @@ const PARTS = ['body', 'leaves', 'arm-left', 'arm-right', 'eye', 'pupil', 'smile
 const asset = part => `/bumi/rig-v2/${part}.webp`
 function Part({ name, className = '' }) { return <img className={`bumi-part ${className}`} src={asset(name)} alt="" draggable={false}/> }
 
-export default function BumiCharacter({ state = 'idle', reactionKey = 0, size = 180, speech, autoIdle, talking = false, attentionTarget = null, style = {}, className = '' }) {
+export default function BumiCharacter({ state = 'idle', reactionKey = 0, size = 180, speech, autoIdle, talking = false, attentionTarget = null, paused: pauseMotion = false, style = {}, className = '' }) {
   const root = useRef(null)
   const animations = useRef([])
-  const [paused, setPaused] = useState(false)
+  const [outOfView, setOutOfView] = useState(false)
+  const paused = pauseMotion || outOfView
   const [failed, setFailed] = useState(false)
   const [loaded, setLoaded] = useState(false)
   const reduced = useReducedMotion()
@@ -40,7 +41,7 @@ export default function BumiCharacter({ state = 'idle', reactionKey = 0, size = 
   }, [])
   useEffect(() => {
     let visible = true
-    const sync = () => setPaused(document.hidden || !visible)
+    const sync = () => setOutOfView(document.hidden || !visible)
     const observer = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync() })
     if (root.current) observer?.observe(root.current)
     document.addEventListener('visibilitychange', sync); sync()

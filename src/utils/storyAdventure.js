@@ -6,7 +6,7 @@ export const STORY_ADVENTURE_TITLE = 'Bumi and the Giant Shadow'
 export const STORY_HOME_PROMPT = 'With a grown-up, shine a torch past a paper shape onto a wall. Keep the paper still. What happens to its shadow when the torch moves closer? Never shine the torch into anyone\'s eyes.'
 
 export const STORY_BEATS = [
-  { title: 'A very unusual visitor', text: 'Bumi was getting the little theatre ready for a show. Then two enormous ears appeared on the wall. “Oh!” said Bumi. “Who is that?”', position: 100, pose: 'think' },
+  { title: 'A very unusual visitor', text: 'Bumi was getting the little theatre ready for a show. Then two enormous ears appeared on the wall. “Oh!” said Bumi. “Who is that?”', position: 100, pose: 'wonder' },
   { title: 'Just a little rabbit?', text: 'Behind the giant shadow stood a tiny paper rabbit. “You are so small,” said Bumi. “How did your shadow get so BIG?” Bumi spotted the torch.', position: 0, pose: 'point' },
   { title: 'What do you think?', text: '“Let’s move the torch closer to the paper rabbit,” said Bumi. “Will its shadow get bigger or smaller?” You can make a guess. Then we will try it together.', position: 0, pose: 'think' },
   { title: 'Here comes the giant!', text: 'Slide the torch closer to the paper rabbit. The paper stays still. Watch what happens to the shadow on the wall!', position: 0, pose: 'point' },

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { animate, useReducedMotion } from 'framer-motion'
 import BumiCharacter from './BumiCharacter.jsx'
 import { storyShadowGeometry } from '../utils/storyAdventure.js'
@@ -6,9 +6,57 @@ import './story-shadow-stage.css'
 
 const rabbit = 'M-11 7C-23 2-22-16-11-20C-18-46-7-49-3-22C3-51 16-45 8-18C24-10 21 8 10 12C22 23 13 27 1 23C-15 28-24 18-11 7Z'
 
-export default function StoryShadowStage({ position = 0, off = false, pose = 'idle', talking = false, paused = false, preview = false }) {
+const SHOTS = [
+  { camera: 'translate(-18%, 7%) scale(1.55)', actor: 'translate(0%, 0%) rotate(-7deg)', look: 'shadow' },
+  { camera: 'translate(-2%, 5%) scale(1.65)', actor: 'translate(9%, -2%) rotate(4deg)', look: 'paper' },
+  { actor: 'translate(0%, 0%) rotate(0deg)', look: 'audience' },
+  { actor: 'translate(9%, -2%) rotate(2deg)', look: 'shadow' },
+  { actor: 'translate(5%, -6%) rotate(-2deg)', look: 'shadow' },
+  { actor: 'translate(9%, -2%) rotate(2deg)', look: 'shadow' },
+  { actor: 'translate(0%, 0%) rotate(-4deg)', look: 'shadow' },
+  { actor: 'translate(0%, 0%) rotate(0deg)', look: 'audience' },
+]
+
+export default function StoryShadowStage({ position = 0, off = false, pose = 'idle', talking = false, paused = false, preview = false, scene = 2, tested = false }) {
   const id = useId().replace(/:/g, '')
   const reduced = useReducedMotion()
+  const stage = useRef(null)
+  const camera = useRef(null)
+  const actor = useRef(null)
+  const [attentionTarget, setAttentionTarget] = useState(null)
+  const shot = SHOTS[scene] || SHOTS[2]
+  const actingPose = tested ? ({ 3: 'celebrate', 5: 'nod', 6: 'wave' }[scene] || pose) : pose
+  const actorTransform = tested && scene === 3 ? SHOTS[4].actor : shot.actor
+  useLayoutEffect(() => {
+    const animations = []
+    for (const [node, transform] of [[camera.current, preview ? 'none' : shot.camera || 'none'], [actor.current, preview ? 'none' : actorTransform]]) {
+      if (reduced || preview) { node.style.transform = transform; continue }
+      if (paused) continue
+      const animation = node.animate([{ transform: getComputedStyle(node).transform }, { transform }], {
+        duration: 650, easing: 'cubic-bezier(.77, 0, .175, 1)', fill: 'forwards',
+      })
+      animations.push([node, animation])
+    }
+    // Keep the current picture when paused or interrupted, then continue from it.
+    return () => animations.forEach(([node, animation]) => {
+      node.style.transform = getComputedStyle(node).transform
+      animation.cancel()
+    })
+  }, [shot, actorTransform, paused, preview, reduced])
+  useEffect(() => {
+    const look = () => {
+      const rect = stage.current.getBoundingClientRect()
+      setAttentionTarget(preview || shot.look === 'audience' ? null : {
+        x: rect.left + rect.width * (shot.look === 'paper' ? .54 : .84),
+        y: rect.top + rect.height * .45,
+      })
+    }
+    look()
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(look)
+    observer?.observe(stage.current)
+    window.addEventListener('scroll', look, { passive: true })
+    return () => { observer?.disconnect(); window.removeEventListener('scroll', look) }
+  }, [shot, preview])
   const [displayPosition, setDisplayPosition] = useState(position)
   const current = useRef(position)
   useEffect(() => {
@@ -22,7 +70,8 @@ export default function StoryShadowStage({ position = 0, off = false, pose = 'id
     return () => animation.stop()
   }, [position, reduced, paused, preview])
   const { lightX, scale } = storyShadowGeometry(displayPosition)
-  return <div className={`story-stage${paused ? ' is-paused' : ''}${preview ? ' is-preview' : ''}`}>
+  return <div ref={stage} data-story-scene={scene} className={`story-stage${paused ? ' is-paused' : ''}${preview ? ' is-preview' : ''}`}>
+    <div ref={camera} className="story-stage-camera" data-testid="story-camera">
     <svg viewBox="0 0 900 490" role="img" aria-label={off ? 'The torch is off. The paper rabbit is still there, but its torch shadow has disappeared.' : `A small paper rabbit blocks torch light. Its shadow on the wall is ${position > 50 ? 'big' : 'small'}.`}>
       <defs>
         <linearGradient id={`${id}-room`} x2="0" y2="1"><stop stopColor="#242943"/><stop offset="1" stopColor="#49516d"/></linearGradient>
@@ -48,7 +97,7 @@ export default function StoryShadowStage({ position = 0, off = false, pose = 'id
         <g transform={`translate(753 260) scale(${scale * .36} ${scale * .6})`} data-story-shadow-scale={scale.toFixed(3)}><path d={rabbit} fill="#333047"/></g>
       </>}
       <path d="M480 280V384M461 387H500" stroke="#9a684d" strokeWidth="8" strokeLinecap="round"/>
-      <g transform="translate(480 260) scale(.6)"><path d={rabbit} fill="#edb795" stroke="#ffdeba" strokeWidth="2"/><circle cx="8" cy="-7" r="2" fill="#65483e"/></g>
+      <g data-story-puppet transform="translate(480 260) scale(.6)"><path d={rabbit} fill="#edb795" stroke="#ffdeba" strokeWidth="2"/><circle cx="8" cy="-7" r="2" fill="#65483e"/></g>
       <g transform={`translate(${lightX} 260)`} data-story-torch-position={position}>
         <path d="M-65 13L-78 122M-28 13L-12 122" stroke="#755e58" strokeWidth="7" strokeLinecap="round"/>
         <rect x="-95" y="-15" width="74" height="32" rx="10" fill="#e7b96b" stroke="#795a46" strokeWidth="3"/>
@@ -59,8 +108,9 @@ export default function StoryShadowStage({ position = 0, off = false, pose = 'id
       <g fill="#f2d5ad"><path d="M320 71Q435 117 591 64" fill="none" stroke="#9e8d83" strokeWidth="3"/>{[[335,78],[397,92],[460,94],[526,83],[584,68]].map(([x,y]) => <circle key={x} cx={x} cy={y} r="6"/>)}</g>
       <g transform="translate(67 410) rotate(-8)"><rect width="77" height="13" rx="4" fill="#bd888c"/><rect x="7" y="-13" width="73" height="12" rx="3" fill="#e0b86d"/><rect x="2" y="-27" width="68" height="13" rx="3" fill="#7ea998"/></g>
     </svg>
-    <div className={`story-stage-bumi${pose === 'celebrate' ? ' has-discovered' : ''}`}>
-      <BumiCharacter state={pose} reactionKey={`${pose}-${off}`} size="100%" talking={talking} autoIdle={1600}/>
+    </div>
+    <div ref={actor} className="story-stage-bumi" data-testid="story-actor">
+      <BumiCharacter state={actingPose} reactionKey={`${scene}-${actingPose}-${off}`} size="100%" talking={talking} paused={paused} attentionTarget={attentionTarget} autoIdle={1600}/>
     </div>
     {!preview && <div className="story-stage-label" aria-hidden="true">BUMI’S LITTLE THEATRE</div>}
   </div>

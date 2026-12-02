@@ -12,6 +12,16 @@ test('a wave raises and lowers an articulated arm with neutral endpoints', () =>
   assert.ok(getBumiMotion('wave', 700).leftArm > 100)
   assert.ok(Math.abs(getBumiMotion('wave', 2200).leftArm) < 3)
 })
+
+test('pointing reaches toward the scene instead of folding the thinking arm', () => {
+  const point = getBumiMotion('point', 700)
+  assert.ok(point.rightArm < -70)
+  assert.equal(point.rightArmScale, 1)
+  assert.ok(getBumiMotion('think', 700).rightArm > 100)
+  assert.ok(Math.abs(getBumiMotion('point', 0).rightArm) < 3)
+  assert.ok(Math.abs(getBumiMotion('point', 2200).rightArm) < 3)
+  assert.deepEqual(getBumiMotion('point', 700, { reduced: true }), getBumiMotion('point', 1700, { reduced: true }))
+})
 test('blink closes and opens smoothly; reduced motion freezes all ambient movement', () => {
   assert.ok(getBumiMotion('idle', 3200).blink < .1)
   assert.equal(getBumiMotion('idle', 3400).blink, 1)

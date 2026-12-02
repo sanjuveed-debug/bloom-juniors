@@ -12,7 +12,8 @@ export function getBumiMotion(state, elapsed, { reduced = false, talking = false
   const duration = autoIdle > 0 ? Math.min(autoIdle, 2100) : 2100
   const e = reduced ? 1 : envelope(t, duration)
   const wave = state === 'wave' ? e : 0
-  const think = ['think', 'point', 'read'].includes(state) ? e : 0
+  const think = ['think', 'read'].includes(state) ? e : 0
+  const point = state === 'point' ? e : 0
   const joy = ['clap', 'dance', 'celebrate'].includes(state) ? e : 0
   // A happy side-to-side rock with both arms a little raised.
   const sway = state === 'sway' ? e : 0
@@ -33,11 +34,11 @@ export function getBumiMotion(state, elapsed, { reduced = false, talking = false
     blink, scaleX: 1 - breath * .45, scaleY: 1 + breath,
     // Squash and stretch about the feet; 1 for every gesture except the hop.
     squashX: 1 + .06 * crouch - .03 * air, squashY: 1 - .08 * crouch + .04 * air,
-    lean: (reduced ? 0 : Math.sin(t / 1200) * .7 + Math.sin(t / 170) * 1.5 * hop) - 4 * think - 2 * wave + 5 * rock - 3 * wonder,
+    lean: (reduced ? 0 : Math.sin(t / 1200) * .7 + Math.sin(t / 170) * 1.5 * hop) - 4 * think - 3 * point - 2 * wave + 5 * rock - 3 * wonder,
     lift: reduced ? 0 : -18 * joy * Math.max(0, Math.sin((t - 250) / 240)) + (state === 'nod' ? Math.sin(t / 150) * 5 * e : 0) - 26 * air,
     leaf: (reduced ? 0 : Math.sin(t / 690) * 2.4 + Math.sin(t / 330) * .7) + wave * 3 - think * 6 - 5 * rock + 6 * wonder + 7 * crouch - 9 * air,
-    leftArm: 128 * wave + (reduced ? 0 : Math.sin(t / 100) * 12 * wave + Math.sin(t / 980) * 2) + joy * 133 + 36 * sway + 12 * rock + 14 * wonder + 70 * hop + 30 * air,
-    rightArm: 110 * think - 130 * joy - 36 * sway + 12 * rock - 14 * wonder - 70 * hop - 30 * air + (reduced ? 0 : Math.sin(t / 1100 + 1) * 2),
+    leftArm: 128 * wave + (reduced ? 0 : Math.sin(t / 100) * 12 * wave + Math.sin(t / 980) * 2) + joy * 133 + 8 * point + 36 * sway + 12 * rock + 14 * wonder + 70 * hop + 30 * air,
+    rightArm: 110 * think - 78 * point - 130 * joy - 36 * sway + 12 * rock - 14 * wonder - 70 * hop - 30 * air + (reduced ? 0 : Math.sin(t / 1100 + 1) * 2),
     rightArmScale: 1 - .38 * think,
     faceX: think * 2, faceY: -think * 2, brow: -think * 5 - joy * 3 - sway * 2 - wonder * 6 - hop * 5,
     mouth: clamp(joy + hop + wave * .18 + (!reduced && talking ? .35 + .3 * Math.sin(t / 85) : 0), 0, 1),
