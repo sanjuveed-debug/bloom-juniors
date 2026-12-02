@@ -1,3 +1,5 @@
+import { sessionAccuracy } from './sessionAccuracy.js'
+
 const optInKey = (profileId) => `bj_digest_optin_${profileId}`
 const sentKey  = (profileId) => `bj_digest_sent_${profileId}`
 
@@ -34,6 +36,7 @@ const MODULE_INFO = {
   anatomy:  { emoji: '🫀', label: 'My Body',           color: '#FB7185' },
   davinci:  { emoji: '🎨', label: 'Da Vinci Studio',  color: '#FCD34D' },
   exercise: { emoji: '🏃', label: 'Fun Exercise',     color: '#FCA5A5' },
+  games:    { emoji: '🎮', label: 'Game Arena',       color: '#7C3AED' },
 }
 
 export function buildDigestPayload({ progress, profileName, parentEmail }) {
@@ -42,16 +45,17 @@ export function buildDigestPayload({ progress, profileName, parentEmail }) {
 
   const moduleMap = {}
   weekSessions.forEach(s => {
-    if (!moduleMap[s.module]) moduleMap[s.module] = { sessions: 0, totalAccuracy: 0, stars: 0 }
+    if (!moduleMap[s.module]) moduleMap[s.module] = { sessions: 0, scored: 0, totalAccuracy: 0, stars: 0 }
     moduleMap[s.module].sessions++
-    moduleMap[s.module].totalAccuracy += (s.accuracy || 0)
+    const accuracy = sessionAccuracy(s)
+    if (accuracy !== null) { moduleMap[s.module].totalAccuracy += accuracy; moduleMap[s.module].scored++ }
     moduleMap[s.module].stars += (s.stars || 0)
   })
 
   const modules = Object.entries(moduleMap).map(([id, d]) => ({
     ...(MODULE_INFO[id] || { emoji: '📚', label: id, color: '#8B00FF' }),
     sessions: d.sessions,
-    accuracy: d.sessions > 0 ? Math.round(d.totalAccuracy / d.sessions) : 0,
+    accuracy: d.scored > 0 ? Math.round(d.totalAccuracy / d.scored) : null,
     stars: d.stars,
   })).sort((a, b) => b.stars - a.stars)
 
@@ -85,7 +89,6 @@ export async function sendDigestEmail(payload) {
   })
   return res.ok
 }
-
 export async function sendNudgeEmail({ parentEmail, childName }) {
   const res = await fetch('/api/weekly-digest', {
     method: 'POST',

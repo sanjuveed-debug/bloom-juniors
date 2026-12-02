@@ -9,7 +9,9 @@ function json(data, status = 200) {
   })
 }
 
-function buildDigestHtml({ parentName, childName, period, stats, modules, topModule, streakDays }) {
+const accuracyText = value => typeof value === 'number' && Number.isFinite(value) ? `${Math.max(0, Math.min(100, value))}%` : 'Not scored'
+
+export function buildDigestHtml({ parentName, childName, period, stats, modules, topModule, streakDays }) {
   const moduleRows = modules.map(m => `
     <tr>
       <td style="padding:10px 12px;border-bottom:1px solid #f1f5f9">
@@ -18,7 +20,7 @@ function buildDigestHtml({ parentName, childName, period, stats, modules, topMod
       </td>
       <td style="padding:10px 12px;border-bottom:1px solid #f1f5f9;text-align:center;color:#64748b">${m.sessions}</td>
       <td style="padding:10px 12px;border-bottom:1px solid #f1f5f9;text-align:center">
-        <span style="color:${m.accuracy >= 80 ? '#22c55e' : m.accuracy >= 60 ? '#f59e0b' : '#ef4444'};font-weight:700">${m.accuracy}%</span>
+        <span style="color:${m.accuracy == null ? '#64748b' : m.accuracy >= 80 ? '#22c55e' : m.accuracy >= 60 ? '#f59e0b' : '#ef4444'};font-weight:700">${accuracyText(m.accuracy)}</span>
       </td>
       <td style="padding:10px 12px;border-bottom:1px solid #f1f5f9;text-align:center;color:#64748b">${m.stars}⭐</td>
     </tr>
@@ -48,7 +50,7 @@ function buildDigestHtml({ parentName, childName, period, stats, modules, topMod
       <div style="margin:20px;background:linear-gradient(135deg,${topModule.color}18,white);border:1.5px solid ${topModule.color}35;border-radius:16px;padding:16px">
         <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:#64748b;margin:0 0 6px">This week's star module</p>
         <p style="font-size:20px;margin:0;font-weight:900;color:#1e293b">${topModule.emoji} ${escapeHtml(topModule.label)}</p>
-        <p style="font-size:13px;color:#64748b;margin:4px 0 0">${topModule.sessions} sessions · ${topModule.accuracy}% accuracy · ${topModule.stars} stars</p>
+        <p style="font-size:13px;color:#64748b;margin:4px 0 0">${topModule.sessions} sessions · ${topModule.accuracy == null ? 'No answer accuracy recorded' : `${accuracyText(topModule.accuracy)} accuracy`} · ${topModule.stars} stars</p>
       </div>
       ` : ''}
       <div style="padding:0 20px 20px">

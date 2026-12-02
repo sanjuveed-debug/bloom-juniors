@@ -34,6 +34,7 @@ import RetentionSetup from '../components/RetentionSetup.jsx'
 import { hasCompletedFirstMission } from '../utils/returnReminder.js'
 import { getStarterPathCompletion, getStarterPathState } from '../utils/starterPath.js'
 import { questionSignature, recordAdaptiveSession } from '../utils/adaptiveLearning.js'
+import { buildGameResult } from '../utils/gameArena.js'
 import ModuleArrival from '../components/ModuleArrival'
 import AdventureModuleFrame from '../components/AdventureModuleFrame'
 import { pickNextJuniorModule } from './juniorContent.js'
@@ -790,6 +791,26 @@ export default function KS2App({ profileId, profileName, profileAgeGroup, onSwit
     }
   }, [update, logSession, todayKey, profileId, progress])
 
+  const handleGameDone = useCallback(({ game, points, maxPoints }) => {
+    const result = buildGameResult(game, points, maxPoints)
+    trackActivityComplete('games', 'junior', profileId)
+    update(p => {
+      const next = {
+        ...p,
+        childInterest: recordInterestComplete(p.childInterest, 'games', { score: result.points }),
+        totalStars: (p.totalStars || 0) + result.stars,
+        ks2Xp: (p.ks2Xp || 0) + result.xp,
+        ks2TreasurePoints: (p.ks2TreasurePoints || 0) + (p.games?.lastPlayedDate === todayKey ? 0 : getKS2Treasure('games')),
+        games: { ...p.games, played: (p.games?.played || 0) + 1, stars: Math.max(p.games?.stars || 0, result.stars),
+          lastPlayedDate: todayKey, lastAccuracy: null, lastGame: result.game, gamePoints: result.points, gameMaxPoints: result.maxPoints },
+      }
+      return result.points > 0 ? awardBloomCoin(next, 'games', todayKey).progress : next
+    })
+    logSession({ module: 'games', game: result.game, gamePoints: result.points, gameMaxPoints: result.maxPoints, stars: result.stars, date: Date.now() })
+    confetti({ particleCount: 100, spread: 130 })
+    window.dispatchEvent(new CustomEvent('yaagvi:celebrate', { detail: { module: 'games', stars: result.stars, eventId: `game:${profileId || 'local'}:${Date.now()}` } }))
+  }, [update, logSession, todayKey, profileId])
+
   const handleExerciseDone = useCallback(() => {
     const coinAwarded = canEarnBloomCoin(progress.avatarWorkshop, 'exercise', todayKey)
     const firstMission = !hasCompletedFirstMission(progress)
@@ -901,7 +922,7 @@ export default function KS2App({ profileId, profileName, profileAgeGroup, onSwit
           onOpenExplorer={() => setShowCountryLibrary(true)}
         />,
     spirituality: <SpiritualityModule {...props} played={p('spirituality')} onDone={(s, t, e) => handleModuleDone('spirituality', s, t, e)} />,
-    games:        <GamesModule        {...props} played={p('games')} gamesUnlocked={gamesUnlocked} onComplete={({ correct, total }) => handleModuleDone('games', correct, total, { suppressCompletionModal: true })} />,
+    games:        <GamesModule        {...props} played={p('games')} gamesUnlocked={gamesUnlocked} onComplete={handleGameDone} />,
     exercise:     <ExerciseModule     {...props} onDone={handleExerciseDone} />,
   }
 

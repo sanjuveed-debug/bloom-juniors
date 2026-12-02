@@ -3,6 +3,7 @@ import { getDreamProjectState } from './dreamProject.js'
 import { normaliseTreasureCollection } from './treasureRewards.js'
 import { normalizeWonderWorld } from './wonderWorld.js'
 import { getWeeklyBloomAdventureView } from './weeklyBloomAdventure.js'
+import { averageSessionAccuracy } from './sessionAccuracy.js'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -93,16 +94,13 @@ function summariseSessions(sessions, from, to) {
     const at = sessionTime(session)
     return at >= from && at < to
   })
-  const scored = chosen.filter(session => Number.isFinite(Number(session.accuracy)))
   const activeDays = new Set(chosen.map(session => new Date(sessionTime(session)).toDateString())).size
   return {
     sessions: chosen.length,
     stars: chosen.reduce((sum, session) => sum + Math.max(0, Number(session.stars) || 0), 0),
     minutes: Math.round(chosen.reduce((sum, session) => sum + Math.max(0, Number(session.duration) || 0), 0) / 60),
     activeDays,
-    accuracy: scored.length
-      ? Math.round(scored.reduce((sum, session) => sum + Number(session.accuracy), 0) / scored.length)
-      : null,
+    accuracy: averageSessionAccuracy(chosen),
     items: chosen,
   }
 }
@@ -111,25 +109,23 @@ function moduleEvidence(progress, sessions, module) {
   const skill = progress?.learningJourney?.skills?.[module.id] || {}
   const saved = progress?.[module.id] || {}
   const playedSessions = sessions.filter(session => session.module === module.id)
-  const scored = playedSessions.filter(session => Number.isFinite(Number(session.accuracy)))
-  const sessionAccuracy = scored.length
-    ? Math.round(scored.reduce((sum, session) => sum + Number(session.accuracy), 0) / scored.length)
-    : null
-  const accuracy = Number.isFinite(Number(skill.mastery)) && Number(skill.attempts) > 0
+  const sessionAccuracy = averageSessionAccuracy(playedSessions)
+  const accuracy = module.id === 'games' ? null : Number.isFinite(Number(skill.mastery)) && Number(skill.attempts) > 0
     ? Number(skill.mastery)
-    : sessionAccuracy ?? (Number.isFinite(Number(saved.lastAccuracy)) ? Number(saved.lastAccuracy) : null)
+    : sessionAccuracy ?? (saved.lastAccuracy != null && Number.isFinite(Number(saved.lastAccuracy)) ? Number(saved.lastAccuracy) : null)
   const evidence = Math.max(Number(skill.attempts) || 0, playedSessions.length, Number(saved.played) || 0)
   return { ...module, accuracy, evidence, played: Math.max(playedSessions.length, Number(saved.played) || 0) }
 }
 
 function chooseSkills(progress, allSessions, weekSessions, catalog) {
   const evidence = catalog.map(module => moduleEvidence(progress, allSessions, module))
-  const practised = evidence.filter(item => item.evidence > 0)
+  const learning = evidence.filter(item => item.id !== 'games')
+  const practised = learning.filter(item => item.evidence > 0)
   const strongest = [...practised].sort((a, b) => (b.accuracy ?? 0) - (a.accuracy ?? 0) || b.evidence - a.evidence)[0] || null
   let developing = [...practised]
     .filter(item => item.id !== strongest?.id)
     .sort((a, b) => (a.accuracy ?? 100) - (b.accuracy ?? 100) || b.evidence - a.evidence)[0] || null
-  if (!developing) developing = evidence.find(item => item.id !== strongest?.id && item.evidence === 0) || strongest
+  if (!developing) developing = learning.find(item => item.id !== strongest?.id && item.evidence === 0) || strongest
 
   const counts = new Map()
   for (const session of weekSessions.length ? weekSessions : allSessions) {

@@ -2,6 +2,7 @@ import ParentLearningSnapshot from './ParentLearningSnapshot.jsx'
 import MarketParentSummary from './MarketParentSummary.jsx'
 import CollectionParentSummary from './CollectionParentSummary.jsx'
 import AppUpdateNotice from './AppUpdateNotice.jsx'
+import { averageSessionAccuracy, sessionAccuracy } from '../utils/sessionAccuracy.js'
 import PicnicParentSummary from './PicnicParentSummary.jsx'
 import React, { useState, useCallback, useMemo, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -271,9 +272,7 @@ export default function ParentZone({ avatar, progress, profileId, onBack, onSetC
 
   const todayStars    = today.reduce((sum, s) => sum + (s.stars || 0), 0)
   const todayMinutes  = Math.round(today.reduce((sum, s) => sum + (s.duration || 0), 0) / 60)
-  const todayAccuracy = today.length > 0
-    ? Math.round(today.reduce((sum, s) => sum + (s.accuracy || 0), 0) / today.length)
-    : 0
+  const todayAccuracy = averageSessionAccuracy(today)
 
   // 7-day heatmap
   const heatmap = useMemo(() => {
@@ -297,9 +296,9 @@ export default function ParentZone({ avatar, progress, profileId, onBack, onSetC
   // Module accuracy (from sessions)
   const moduleAccuracy = useMemo(() => {
     return MODULES_INFO.map(mod => {
-      const modSessions = sessions.filter(s => s.module === mod.id && s.total > 0)
+      const modSessions = sessions.filter(s => s.module === mod.id)
       if (!modSessions.length) return { ...mod, accuracy: null, sessionCount: 0 }
-      const avg = Math.round(modSessions.reduce((sum, s) => sum + (s.accuracy || 0), 0) / modSessions.length)
+      const avg = averageSessionAccuracy(modSessions)
       return { ...mod, accuracy: avg, sessionCount: modSessions.length }
     })
   }, [sessions])
@@ -748,10 +747,7 @@ export default function ParentZone({ avatar, progress, profileId, onBack, onSetC
               const modLines = playedIds.map(id => {
                 const info = MODULES_INFO.find(m => m.id === id)
                 const sess = today.filter(s => s.module === id)
-                const hasScored = sess.some(s => s.total > 0)
-                const avg = hasScored
-                  ? Math.round(sess.reduce((sum, s) => sum + (s.accuracy || 0), 0) / sess.filter(s => s.total > 0).length)
-                  : null
+                const avg = averageSessionAccuracy(sess)
                 const count = sess.length
                 return info
                   ? `${info.emoji} ${info.label}${count > 1 ? ` ×${count}` : ''}${avg !== null ? ` (${avg}%)` : ''}`
@@ -781,7 +777,7 @@ export default function ParentZone({ avatar, progress, profileId, onBack, onSetC
                   { label: 'Sessions',  value: today.length,     emoji: '🎮', color: '#8B5CF6' },
                   { label: 'Stars',     value: todayStars,       emoji: '⭐', color: '#F59E0B' },
                   { label: 'Minutes',   value: todayMinutes || 0, emoji: '⏱', color: '#06B6D4' },
-                  { label: 'Accuracy',  value: `${todayAccuracy}%`, emoji: '🎯', color: '#22C55E' },
+                  { label: 'Accuracy',  value: todayAccuracy === null ? '—' : `${todayAccuracy}%`, emoji: '🎯', color: '#22C55E' },
                 ].map((card, i) => (
                   <motion.div key={i}
                     initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
@@ -939,7 +935,8 @@ export default function ParentZone({ avatar, progress, profileId, onBack, onSetC
                 <div className="flex flex-col gap-2">
                   {[...sessions].reverse().slice(0, 10).map((s, i) => {
                     const mod = MODULES_INFO.find(m => m.id === s.module) || {}
-                    const accColor = (s.accuracy || 0) >= 80 ? '#22C55E' : (s.accuracy || 0) >= 60 ? '#F59E0B' : '#EF4444'
+                    const accuracy = sessionAccuracy(s)
+                    const accColor = accuracy >= 80 ? '#22C55E' : accuracy >= 60 ? '#F59E0B' : '#EF4444'
                     return (
                       <div key={i} className="flex items-center gap-2 p-2 rounded-2xl"
                         style={{ background: (mod.color || '#999') + '12' }}>
@@ -956,13 +953,16 @@ export default function ParentZone({ avatar, progress, profileId, onBack, onSetC
                               {Number(s.firstTryCorrect) || 0} independently | {Number(s.supportedCorrect)} after support
                             </p>
                           )}
+                          {s.module === 'games' && <p className="font-round mt-1 text-xs" style={{ color: theme.text }}>
+                            {s.gamePoints ?? s.correct ?? 0} game points{s.gameMaxPoints || s.total ? ` / ${s.gameMaxPoints ?? s.total}` : ''} · play, not answer accuracy
+                          </p>}
                         </div>
                         <div className="flex flex-col items-end gap-0.5">
                           <span className="font-bubble text-sm" style={{ color: '#F59E0B' }}>⭐{s.stars || 0}</span>
-                          {s.total > 0 && (
+                          {accuracy !== null && (
                             <span className="font-round rounded-lg px-1.5 py-0.5 text-white"
                               style={{ fontSize: 9, background: accColor }}>
-                              {s.accuracy ?? 0}%
+                              {accuracy}%
                             </span>
                           )}
                         </div>
@@ -1219,15 +1219,13 @@ export default function ParentZone({ avatar, progress, profileId, onBack, onSetC
                 const modProgress = progress[mod.id] || {}
                 const stars = modProgress.stars || 0
                 const played = modProgress.played || 0
-                const acc = modProgress.lastAccuracy
+                const acc = mod.id === 'games' ? null : modProgress.lastAccuracy
                 statsLine = `${stars} ${stars === 1 ? 'star' : 'stars'} · ${played} ${played === 1 ? 'play' : 'plays'}${acc != null ? ` · last ${acc}%` : ''}`
                 percent = growth ? Math.round((growth.level / growth.maxLevel) * 100) : Math.min(100, stars * 20)
               } else {
                 const score = getModuleScore(mod.id)
                 const modSessions = sessions.filter(s => s.module === mod.id)
-                const avgAcc = modSessions.length > 0
-                  ? Math.round(modSessions.reduce((sum, s) => sum + (s.accuracy || 0), 0) / modSessions.length)
-                  : null
+                const avgAcc = averageSessionAccuracy(modSessions)
                 statsLine = `${score.score} stars · ${modSessions.length} sessions${avgAcc !== null ? ` · ${avgAcc}% avg` : ''}`
                 percent = score.percent
               }

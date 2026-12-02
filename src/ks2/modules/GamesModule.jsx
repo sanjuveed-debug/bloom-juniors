@@ -4,6 +4,7 @@ import confetti from '../../lib/celebrate.js'
 import BloomQuizShow from '../../components/BloomQuizShow.jsx'
 import YaagviCharacter from '../../components/YaagviCharacter.jsx'
 import { dailySeedFor, seededShuffle } from '../../utils/seededRandom'
+import { advanceQuestFrame, buildGameResult } from '../../utils/gameArena.js'
 
 const pick = (items) => items[Math.floor(Math.random() * items.length)]
 const randomInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min
@@ -45,6 +46,8 @@ function QuestDashGame({ theme, onDone }) {
   const questions = useMemo(() => seededShuffle([...QUEST_QUESTIONS], dailySeedFor('questdash')), [])
   const [lane, setLane] = useState(1)
   const [items, setItems] = useState([])
+  const itemsRef = useRef([])
+  const hitCooldownRef = useRef(0)
   const [questionIndex, setQuestionIndex] = useState(0)
   const [score, setScore] = useState(0)
   const [health, setHealth] = useState(3)
@@ -78,10 +81,11 @@ function QuestDashGame({ theme, onDone }) {
       const correct = Math.random() < 0.45
       const obstacle = Math.random() < 0.18
       const value = correct ? question.a : pick(question.wrong)
-      setItems((list) => [
-        ...list.slice(-8),
+      const next = [
+        ...itemsRef.current.slice(-8),
         {
           id: nextId.current++,
+          questionIndex,
           lane: randomInt(0, 2),
           y: -12,
           value,
@@ -89,48 +93,39 @@ function QuestDashGame({ theme, onDone }) {
           obstacle,
           speed: Math.random() * 0.9 + 1.1,
         },
-      ])
+      ]
+      itemsRef.current = next
+      setItems(next)
     }, 760)
     return () => clearInterval(spawn)
-  }, [finished, suspended, question])
+  }, [finished, suspended, question, questionIndex])
 
   useEffect(() => {
     if (finished || suspended) return undefined
     const tick = setInterval(() => {
-      setItems((list) => {
-        const next = []
-        let clearFallingAnswers = false
-        list.forEach((item) => {
-          const moved = { ...item, y: item.y + item.speed }
-          const hit = moved.y > 74 && moved.y < 90 && moved.lane === lane
-          if (hit) {
-            if (moved.correct) {
-              const nextScore = score + 25
-              setScore(nextScore)
-              clearFallingAnswers = true
-              if (questionIndex + 1 >= questions.length) {
-                setFinished(true)
-                confetti({ particleCount: 100, spread: 120 })
-              } else {
-                setQuestionIndex((value) => value + 1)
-              }
-              setMessage('Gem collected')
-              confetti({ particleCount: 25, spread: 55 })
-            } else {
-              setHealth((value) => Math.max(0, value - 1))
-              setMessage(moved.obstacle ? 'Dodge the blockers' : 'Wrong answer')
-            }
-            const mid = window.setTimeout(() => {
-              timersRef.current = timersRef.current.filter(t => t !== mid)
-              setMessage('Catch the right answer')
-            }, 600)
-            timersRef.current.push(mid)
-          } else if (moved.y < 106) {
-            next.push(moved)
-          }
-        })
-        return clearFallingAnswers ? [] : next
-      })
+      const frame = advanceQuestFrame(itemsRef.current, lane, questionIndex, Date.now() >= hitCooldownRef.current)
+      itemsRef.current = frame.items
+      setItems(frame.items)
+      if (frame.hit) {
+        hitCooldownRef.current = Date.now() + 600
+        if (frame.hit.correct) {
+          setScore(score + 25)
+          if (questionIndex + 1 >= questions.length) {
+            setFinished(true)
+            confetti({ particleCount: 100, spread: 120 })
+          } else setQuestionIndex(value => value + 1)
+          setMessage('Gem collected')
+          confetti({ particleCount: 25, spread: 55 })
+        } else {
+          setHealth(value => Math.max(0, value - 1))
+          setMessage(frame.hit.obstacle ? 'Dodge the blockers' : 'Try the next answer')
+        }
+        const mid = window.setTimeout(() => {
+          timersRef.current = timersRef.current.filter(t => t !== mid)
+          setMessage('Catch the right answer')
+        }, 600)
+        timersRef.current.push(mid)
+      }
     }, 45)
     return () => clearInterval(tick)
   }, [finished, suspended, lane, questionIndex, score, questions])
@@ -270,7 +265,7 @@ function TowerBuilderGame({ theme, onDone }) {
           <p className="font-bubble text-white text-lg">Sky Tower</p>
           <p className="font-round text-white/55 text-xs">Build by choosing the right block</p>
         </div>
-        <p className="font-round text-white/70 text-xs">Score {score}</p>
+        <p className="font-round text-white/70 text-xs">Game points {Math.max(0, score - penalty)}</p>
       </div>
 
       <div className="min-h-[260px] rounded-3xl border p-4 flex flex-col justify-end items-center overflow-hidden" style={{ borderColor: `${theme.primary}55`, background: 'linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.03))' }}>
@@ -393,7 +388,7 @@ function WordForgeGame({ theme, onDone }) {
           <p className="font-bubble text-white text-lg">Word Builder</p>
           <p className="font-round text-white/55 text-xs">Tap letters in the correct order</p>
         </div>
-        <p className="font-round text-white/70 text-xs">Score {score}</p>
+        <p className="font-round text-white/70 text-xs">Game points {Math.max(0, score - penalty)}</p>
       </div>
 
       <div className="rounded-3xl border p-5 text-center" style={{ borderColor: `${theme.primary}55`, background: theme.card }}>
@@ -867,9 +862,10 @@ export default function GamesModule({ theme, onBack, gamesUnlocked, played = 0, 
     const handleDone = (score, total = 1) => {
       if (gameCompleteCalledRef.current) return
       gameCompleteCalledRef.current = true
-      setResult({ game, score })
+      const result = buildGameResult(game, score, total)
+      setResult(result)
       confetti({ particleCount: 100, spread: 130 })
-      onComplete?.({ game, score, correct: score, total })
+      onComplete?.(result)
     }
 
     return (
@@ -898,7 +894,8 @@ export default function GamesModule({ theme, onBack, gamesUnlocked, played = 0, 
         <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring' }} className="text-center">
           <YaagviCharacter state="celebrate" size={130} className="mx-auto mb-4" />
           <h2 className="font-bubble text-white text-2xl mb-2">Game Complete</h2>
-          <p className="font-round text-white/60 mb-6">Score: {result.score}</p>
+          <p className="font-round text-white/60 mb-2">Game points: {result.points} / {result.maxPoints}</p>
+          <p className="font-round text-white/50 text-sm mb-6">Game points celebrate play. They are not a learning accuracy score.</p>
           <div className="flex gap-3 justify-center">
             <motion.button
               whileTap={{ scale: 0.93 }}

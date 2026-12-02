@@ -1,5 +1,30 @@
 # Bloom Juniors: Current State and Next
 
+## Game Arena evidence correction - 2026-12-02
+
+Reproduced Quest Dash advancing two questions from two collisions in one frame
+while awarding points once. Its collision step is now pure, takes one hit per
+frame, clears old answers on a correct catch and gives a short damage cooldown.
+React state updaters no longer run collision side effects. Sky Tower/Word Builder
+show penalties in their points immediately.
+
+Game completion now has a separate KS2 callback: game points, at most three stars
+and 30 XP, no answer counts or adaptive-learning trials. Parent Stats, learning
+map, progress story and weekly digest exclude games (including legacy sessions)
+from answer accuracy. Existing rewards/history are retained. Unscored sessions
+show no score rather than fabricated zero accuracy. Digest template is tested
+locally; no email was sent.
+
+622 unit tests and production build passed. The mobile browser verifier checks
+penalties, completion fields, reward bounds, replay/menu and legacy parent reports.
+Publication and live artifact checks follow. Physical-device play and changes in
+family retention remain unverified; goal stays active.
+
+Next: review the existing weekly-digest endpoint's authorization and payload
+validation (it currently accepts a client-provided recipient); test profile
+deletion during an in-flight creation write. No outbound messages are authorized
+by this audit.
+
 ## Live aggregate review and break/update fixes - 2026-12-02
 
 Account isolation release is live: source `221247e` pushed to the existing feature
@@ -39,7 +64,7 @@ game points/rewards separate from learning evidence and update parent summaries.
 Also check Quest Dash's collision loop: multiple hits in one frame can increment
 question index more than once while using the same captured score, and side
 effects run inside a React state updater. Reproduce these cases before changing.
-No game-scoring changes have been made yet. Profile deletion while a creation
+These game-scoring changes are now implemented above. Profile deletion while a creation
 write is still in flight also deserves an explicit cancellation/retry test.
 
 ## Account isolation follow-up - 2026-12-02
