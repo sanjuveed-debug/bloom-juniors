@@ -6,7 +6,7 @@ Founder reporting and manual campaign review now share paginated source reads.
 Tables use their actual unique keys, exact Content-Range totals and keyset cursors;
 Auth users use explicit page numbers and X-Total-Count. Smaller server page caps
 do not imply the end of a result. Malformed JSON/metadata, changing totals,
-duplicate identities or missing progress reject the read rather than becoming
+duplicate identities or non-advancing pages reject the read rather than becoming
 empty or partial totals. The same complete-read gate precedes any campaign send.
 
 A shared 20-page source budget plus one founder authentication and eight bounded
@@ -33,8 +33,13 @@ verification; cursors now use quoted logical expressions instead, which pass for
 all three source tables. Exact headers/order also pass with public-key limit-zero
 reads. No family rows, Auth-admin records or real campaign were accessed. Auth
 pagination uses the current official GoTrue offset headers and installed SDK
-contract; a positive authenticated production read remains unverified. Deployment
-checks pending. Goal remains active.
+contract; a positive authenticated production read remains unverified. Published
+source `4713fc7` on the existing feature branch to
+https://3104d44e.bloom-juniors.pages.dev / https://bloomjuniors.com/.
+Live entry/account/guest assets and service worker match the tested build;
+fixtures remain excluded. Public mobile story ending/links/replay pass. Anonymous
+founder report/campaign requests remain rejected before reads or sends. No live
+family report or campaign was invoked. Goal remains active.
 
 Next: fresh authorized founder/cohort evidence, then child-experience changes
 guided by measured losses. Pagination correctness does not prove child activation,
