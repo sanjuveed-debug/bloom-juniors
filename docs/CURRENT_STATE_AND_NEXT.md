@@ -1,5 +1,35 @@
 # Bloom Juniors: Current State and Next
 
+## Story choices within the first mobile screen - 2026-12-02
+
+Reproduced both story choices falling below the first screen on a 360x640 phone:
+the primary button began around y=662. The small-screen introduction now removes
+repeated description/episode copy, compacts the heading/navigation and preserves
+the illustrated theatre. Both choices fit without scrolling at 320x568, 360x640
+and 390x844. The public banner still says free/no account; device-only saving is
+explained in a footer, with the existing save-failure warning retained.
+
+Also reproduced the shared voice toast extending beyond the right screen edge:
+its motion transform overwrote the CSS centring transform. A separate constrained
+wrapper now owns positioning. Its 48px dismiss control remains at least 44px
+during the entrance scale animation and supports keyboard dismissal. Story scene
+narration now owns its inline error through the shared controller's onError hook;
+it no longer adds the duplicate floating message over Next. A broken inline
+handler falls back to global feedback. Failed completion signals are preserved,
+and a voice failure still cannot advance a watch scene automatically. Other
+activities and the ending's home-idea voice retain shared error feedback.
+
+666 unit tests pass. The browser verifier covers first-screen choices, failed
+narration/manual continuation, saved-scene resume, centred toast, touch target,
+keyboard dismissal and overflow at 320/360/390/1366px, including normal and reduced
+motion. Mobile visual review and the existing story ending/handoff check pass.
+Voice/analytics were intentionally blocked; this does not establish audio delivery
+or improved real-child completion. Production build/release verification pending.
+
+Next: observe scheduled health without extra messages and gather fresh child
+activation/completion/return evidence. These visible friction fixes are progress,
+not proof of retention or product-market fit. Goal remains active.
+
 ## Durable email quotas and delivery receipts - 2026-12-02
 
 Report and daily reminder email now share a server-side D1 ledger. An atomic

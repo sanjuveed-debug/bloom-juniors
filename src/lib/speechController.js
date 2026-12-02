@@ -155,7 +155,10 @@ export function createSpeechController({
 
   const fail = (id, error) => {
     if (!active || active.id !== id || error?.name === 'AbortError') return
-    emitFailure(error)
+    try {
+      if (active.onError) active.onError(error)
+      else emitFailure(error)
+    } catch { emitFailure(error) }
     finish(id, { failed: true })
   }
 
@@ -196,6 +199,7 @@ export function createSpeechController({
       ratePercent: overrideRate ?? moodRate,
       ssmlInner: options.ssmlInner || null,
       onEnd: options.onEnd,
+      onError: options.onError,
     }
     if (options.queue && active) {
       pending = request

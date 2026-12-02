@@ -61,6 +61,25 @@ test('local development uses the deployed Azure proxy, never browser speech synt
   assert.equal(getAzureTtsEndpoint({ hostname: 'bloomjuniors.com' }), '/api/tts?v=5')
 })
 
+test('owned inline voice failures replace the global toast and retain failed completion signals', async () => {
+  for (const brokenHandler of [false, true]) {
+    const inline = [], global = [], ended = []
+    const controller = createSpeechController({
+      createAudio: makeAudio, getCachedImpl: async () => null, endpoint: () => '/api/tts',
+      fetchImpl: async () => { throw new Error('Synthetic voice failure') },
+      reportFailure: error => global.push(error.message),
+    })
+    controller.speak('story', 'A story scene', {
+      onError: error => { inline.push(error.message); if (brokenHandler) throw Error('Broken inline feedback') },
+      onEnd: result => ended.push(result),
+    })
+    await flush()
+    assert.deepEqual(inline, ['Synthetic voice failure'])
+    assert.equal(global.length, brokenHandler ? 1 : 0)
+    assert.deepEqual(ended, [{ failed: true }])
+  }
+})
+
 test('speech text cleanup removes emoji and repairs repeated punctuation', () => {
   assert.equal(preprocessSpeechText('Great job!! 🎉  Try A & B...'), 'Great job! Try A and B.')
   assert.equal(preprocessSpeechText('Count one — then two'), 'Count one, then two')

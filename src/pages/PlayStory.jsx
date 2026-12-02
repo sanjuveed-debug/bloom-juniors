@@ -18,9 +18,10 @@ export default function PlayStory() {
   }, [progress])
   useSampleFunnel('story', progress.storyAdventure.updatedAt > 0, Boolean(progress.storyAdventure.report))
   return <>
-    <p style={{ textAlign: 'center', padding: '8px 16px', background: '#293e3c', color: '#fff7e8', fontSize: 12, margin: 0 }}>FREE STORY · NO ACCOUNT NEEDED · SAVED ON THIS DEVICE ONLY</p>
+    <p style={{ textAlign: 'center', padding: '8px 16px', background: '#293e3c', color: '#fff7e8', fontSize: 12, margin: 0 }}>Free story · no account needed</p>
     {!saved && <p role="status">This browser could not save your place. Keep this page open to continue.</p>}
     <StoryAdventure progress={progress} update={update} onBack={() => { window.location.href = '/' }} onExplore={() => { window.location.href = '/play/shadow' }}/>
+    {saved && <p style={{ textAlign: 'center', padding: '12px 16px', background: '#293e3c', color: '#fff7e8', fontSize: 12, margin: 0 }}>Your place is saved only on this device.</p>}
     {progress.storyAdventure.complete && <GuestParentNext sample="story"/>}
   </>
 }

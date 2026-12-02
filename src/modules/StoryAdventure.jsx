@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import StoryShadowStage from '../components/StoryShadowStage.jsx'
 import { useSpeech } from '../hooks/useSpeech.js'
-import { speechController } from '../lib/speechController.js'
 import { trackEvent } from '../utils/analytics.js'
 import { applyStoryAdventure, normalizeStoryAdventure, STORY_BEATS, STORY_ADVENTURE_TITLE, STORY_HOME_PROMPT } from '../utils/storyAdventure.js'
 import './story-adventure.css'
@@ -29,10 +28,6 @@ export default function StoryAdventure({ progress = {}, update, onBack, onLibrar
     }
   }, [state.complete, state.mode])
 
-  useEffect(() => speechController.subscribe(event => {
-    if (event.failed) { failed.current = true; setVoiceFailed(true) }
-  }), [])
-
   useEffect(() => {
     const visibility = () => {
       setHidden(document.hidden)
@@ -48,7 +43,9 @@ export default function StoryAdventure({ progress = {}, update, onBack, onLibrar
     failed.current = false
     setVoiceFailed(false)
     let timer
-    const read = () => speak(beat.text, { mood: 'story', voice: 'en-US-AvaMultilingualNeural', onEnd: () => {
+    const read = () => speak(beat.text, { mood: 'story', voice: 'en-US-AvaMultilingualNeural', onError: () => {
+      if (request.current === token) { failed.current = true; setVoiceFailed(true) }
+    }, onEnd: () => {
       if (request.current !== token || failed.current) return
       if (state.mode === 'watch') {
         if ([3, 5].includes(state.beat)) update(current => applyStoryAdventure(current, { type: 'MOVE', position: state.beat === 3 ? 100 : 0 }))
