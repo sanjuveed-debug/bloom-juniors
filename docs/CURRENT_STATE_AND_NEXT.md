@@ -22,7 +22,12 @@ source data, retention eligibility and API validation/parameter forwarding. Brow
 checks use synthetic auth and aggregate data: filter, chart range retention,
 clear, stale StrictMode response, disabled campaign and mobile/desktop fit pass.
 Existing founder story section review and production build pass. No live family
-data was read or campaign sent. Deployment checks are pending.
+data was read or campaign sent. Published source `828ac76` on the existing feature
+branch to https://d9dfb733.bloom-juniors.pages.dev / https://bloomjuniors.com/.
+Live entry/account/founder/guest bundles and service worker match the tested build;
+fixtures remain excluded. Public mobile story ending/links/replay pass. Anonymous
+filtered founder requests remain rejected. The signed-in filter is verified with
+synthetic auth/data locally; real-family cohort figures remain unavailable.
 
 The preceding operational check observed seven successful scheduler invocations
 and zero runtime errors for 2026-12-02 15:29-17:29 UTC via Cloudflare aggregate
