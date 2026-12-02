@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { onRequest } from '../functions/api/weekly-digest.js'
 import { readFileSync } from 'node:fs'
 import vm from 'node:vm'
+import { normalizeStoryAdventure, applyStoryAdventure } from '../src/utils/storyAdventure.js'
 
 const env = { SUPABASE_URL: 'https://auth.invalid', SUPABASE_SERVICE_ROLE_KEY: 'mock-service', RESEND_API_KEY: 'mock-email', USAGE_NOTIFY_FROM: 'Bloom <bloom@example.test>' }
 const user = { id: '11111111-1111-4111-8111-111111111111', email: 'parent@example.test', email_confirmed_at: '2026-12-01' }
@@ -70,7 +71,10 @@ test('missing email settings, rejected sends and outages never claim success or 
     assert.equal(result.body.ok, undefined)
     assert.equal(JSON.stringify(result.body).includes('private'), false)
   }
-  assert.equal((await exercise({ parentEmail: user.email, childName: 'Synthetic child', type: 'nudge' })).status, 200)
+  const nudge = await exercise({ parentEmail: user.email, childName: 'Synthetic child', type: 'nudge' })
+  assert.equal(nudge.status, 202)
+  assert.equal(nudge.body.ok, false)
+  assert.equal(nudge.calls.length, 1, 'older cached clients cannot send an unverified inactivity claim')
 })
 
 function clientHarness() {
@@ -78,7 +82,7 @@ function clientHarness() {
   const storage = new Map(), requests = []
   let response = { ok: false, skipped: true }, token = 'synthetic-token', hold
   const context = vm.createContext({
-    Date, JSON, Set, sessionAccuracy: () => 80,
+    Date, JSON, Set, sessionAccuracy: () => 80, normalizeStoryAdventure,
     localStorage: { getItem: key => storage.get(key) || null, setItem: (key, value) => storage.set(key, value) },
     supabase: { auth: { getSession: async () => ({ data: { session: token ? { access_token: token } : null } }) } },
     fetch: async (url, init) => { requests.push({ url, init }); if (hold) await hold; return { ok: true, json: async () => response } },
@@ -89,7 +93,7 @@ function clientHarness() {
 
 test('client rejects a skipped success response and records only a confirmed successful weekly send', async () => {
   const h = clientHarness()
-  const args = { profileId: 'synthetic', progress: { sessions: [] }, profileName: 'Synthetic child', parentEmail: user.email }
+  const args = { profileId: 'synthetic', progress: { sessions: [{ module: 'reading', date: Date.now() }] }, profileName: 'Synthetic child', parentEmail: user.email }
   h.storage.set('bj_digest_optin_synthetic', 'true')
   assert.equal(await h.context.sendAutoDigest(args), false)
   assert.equal(h.storage.has('bj_digest_sent_synthetic'), false)
@@ -120,4 +124,42 @@ test('concurrent profile mounts send one request and failed sends remain retryab
   h.setResponse({ ok: true })
   assert.equal(await h.context.sendAutoDigest(args), true)
   assert.equal(h.requests.length, 2)
+})
+
+test('no known activity never triggers an automatic inactivity message or advances the report date', async () => {
+  const h = clientHarness()
+  h.storage.set('bj_digest_optin_synthetic', 'true')
+  assert.equal(await h.context.sendAutoDigest({ profileId: 'synthetic', progress: {}, parentEmail: user.email }), false)
+  assert.equal(h.requests.length, 0)
+  assert.equal(h.storage.has('bj_digest_sent_synthetic'), false)
+})
+
+test('a recent story-only visit produces a story report with no invented sessions or accuracy', async () => {
+  const h = clientHarness()
+  h.storage.set('bj_digest_optin_synthetic', 'true')
+  h.setResponse({ ok: true })
+  let progress = applyStoryAdventure({}, { type: 'START', mode: 'watch' })
+  for (let i = 0; i < 8; i++) progress = applyStoryAdventure(progress, { type: 'NEXT' })
+  assert.equal(await h.context.sendAutoDigest({ profileId: 'synthetic', progress, profileName: 'Synthetic child', parentEmail: user.email }), true)
+  const report = JSON.parse(h.requests[0].init.body)
+  assert.deepEqual(report.story, { mode: 'watch', scene: 8, complete: true })
+  assert.equal(report.stats.sessions, 0)
+  assert.equal(report.modules.length, 0)
+  assert.equal(report.type, undefined)
+  const accepted = await exercise(report)
+  assert.equal(accepted.status, 200)
+  const html = JSON.parse(accepted.calls[1].init.body).html
+  assert.ok(html.includes('Saved story activity, not reading accuracy'))
+  assert.ok(html.includes('Reached the ending'))
+  assert.equal(html.includes('Module breakdown'), false)
+  assert.equal(html.includes('Stars earned'), false, 'story-only reports lead with the story instead of a misleading zero-score dashboard')
+})
+
+test('identical reports reuse a provider key, changed content uses a different key, and invalid story fields are rejected', async () => {
+  const a = await exercise(), b = await exercise(), changed = await exercise({ ...payload, childName: 'Another synthetic child' })
+  const key = result => result.calls[1].init.headers['Idempotency-Key']
+  assert.match(key(a), /^weekly-report-[a-f0-9]{64}$/)
+  assert.equal(key(a), key(b))
+  assert.notEqual(key(a), key(changed))
+  assert.equal((await exercise({ ...payload, story: { mode: 'watch', scene: '<img>', complete: true } })).status, 400)
 })

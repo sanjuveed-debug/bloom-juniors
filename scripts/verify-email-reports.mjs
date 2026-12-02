@@ -5,7 +5,7 @@ const browser = await chromium.launch({ headless: true })
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
   const errors = [], requests = []
-  let signedIn = false, accepted = false
+  let signedIn = false, accepted = false, waitForCloud = false
   page.on('pageerror', error => errors.push(error.message))
   await page.route('**/*', async route => {
     const url = new URL(route.request().url())
@@ -16,8 +16,14 @@ try {
     }
     if (url.pathname.startsWith('/api/')) return route.abort()
     if (url.pathname === '/src/lib/supabase.js') return route.fulfill({ contentType: 'application/javascript', body: `
-      export const isSupabaseConfigured=false;
+      export const isSupabaseConfigured=${waitForCloud};
       export const supabase={auth:{getSession:async()=>({data:{session:{access_token:'synthetic-parent-token'}}})}};
+    ` })
+    if (waitForCloud && url.pathname === '/src/services/cloudStore.js' && !url.searchParams.has('real-email')) return route.fulfill({ contentType: 'application/javascript', body: `
+      export * from '/src/services/cloudStore.js?real-email';
+      export const loadCloudProgress=()=>new Promise(resolve=>window.finishCloudRestore=resolve);
+      export const saveCloudProgress=async()=>{};
+      export const loadPremiumStatus=async()=>false;
     ` })
     if (signedIn && url.pathname === '/src/test-picnic-profile.jsx') {
       const response = await route.fetch()
@@ -49,7 +55,30 @@ try {
   await expect(page.getByText('✅ Report sent!', { exact: true })).toBeVisible()
   assert.equal(requests.length, 2)
   assert.ok(requests.every(r => r.headers.authorization === 'Bearer synthetic-parent-token' && r.body.parentEmail === 'parent@example.test'))
+  waitForCloud = true
+  await page.evaluate(() => {
+    localStorage.clear()
+    localStorage.setItem('bj_digest_optin_email-auto-review', 'true')
+  })
+  await page.goto(`${origin}/test-picnic-profile.html?profile=email-auto-review`)
+  await expect.poll(() => page.evaluate(() => typeof window.finishCloudRestore)).toBe('function')
+  await page.waitForTimeout(1100)
+  assert.equal(requests.length, 2, 'no automatic email before progress restoration finishes')
+  await page.getByRole('button', { name: 'Parents', exact: true }).click()
+  for (const digit of ['1', '2', '3', '4']) await page.getByRole('button', { name: digit, exact: true }).click()
+  await page.getByRole('button', { name: 'Stats', exact: true }).click()
+  await expect(send).toBeDisabled()
+  await expect(page.getByText('Checking saved progress before preparing your report…', { exact: true })).toBeVisible()
+  await page.evaluate(() => window.finishCloudRestore({ storyAdventure: {
+    beat: 7, mode: 'watch', complete: true, updatedAt: Date.now(),
+    report: { id: 'bumi-giant-shadow', mode: 'watch', at: Date.now() },
+  } }))
+  await expect.poll(() => requests.length).toBe(3)
+  assert.deepEqual(requests[2].body.story, { mode: 'watch', scene: 8, complete: true })
+  assert.equal(requests[2].body.stats.sessions, 0)
+  assert.equal(requests[2].body.type, undefined, 'a story-only visit is not inactivity')
+  await expect(send).toBeEnabled()
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
   assert.deepEqual(errors, [])
-  console.log('PASS: mobile parent report sign-in state, account recipient, bearer token, skipped/error/retry/success; mocked email boundary only')
+  console.log('PASS: mobile report sign-in/account/token, skipped/error/retry/success, waits for cloud restoration, story-only automatic report without scored sessions; mocked email boundary only')
 } finally { await browser.close() }

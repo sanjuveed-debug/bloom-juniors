@@ -1,5 +1,6 @@
 import { sessionAccuracy } from './sessionAccuracy.js'
 import { supabase } from '../lib/supabase.js'
+import { normalizeStoryAdventure } from './storyAdventure.js'
 
 const optInKey = (profileId) => `bj_digest_optin_${profileId}`
 const sentKey  = (profileId) => `bj_digest_sent_${profileId}`
@@ -43,6 +44,10 @@ const MODULE_INFO = {
 export function buildDigestPayload({ progress, profileName, parentEmail }) {
   const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000
   const weekSessions = (progress.sessions || []).filter(s => s.date >= sevenDaysAgo)
+  const savedStory = normalizeStoryAdventure(progress.storyAdventure)
+  const story = Math.max(savedStory.updatedAt, savedStory.report?.at || 0) >= sevenDaysAgo
+    ? { mode: savedStory.mode, scene: savedStory.beat + 1, complete: savedStory.complete && Boolean(savedStory.report) }
+    : null
 
   const moduleMap = {}
   weekSessions.forEach(s => {
@@ -79,6 +84,7 @@ export function buildDigestPayload({ progress, profileName, parentEmail }) {
     modules,
     topModule: modules[0] || null,
     streakDays: progress.loginStreak || 0,
+    story,
   }
 }
 
@@ -99,19 +105,14 @@ export function sendDigestEmail(payload) {
   return sendReport(payload)
 }
 
-export function sendNudgeEmail({ parentEmail, childName }) {
-  return sendReport({ type: 'nudge', parentEmail, childName })
-}
-
 const pendingDigests = new Set()
 export async function sendAutoDigest({ profileId, progress, profileName, parentEmail }) {
   if (!profileId || !parentEmail || pendingDigests.has(profileId) || !shouldSendAutoDigest(profileId)) return false
   pendingDigests.add(profileId)
   try {
-    const hasActivity = (progress.sessions || []).some(s => s.date >= Date.now() - 7 * 86400000)
-    const ok = await (hasActivity
-      ? sendDigestEmail(buildDigestPayload({ progress, profileName, parentEmail }))
-      : sendNudgeEmail({ parentEmail, childName: profileName || 'Your child' }))
+    const payload = buildDigestPayload({ progress, profileName, parentEmail })
+    if (!payload.stats.sessions && !payload.story) return false
+    const ok = await sendDigestEmail(payload)
     if (ok) markDigestSent(profileId)
     return ok
   } catch {

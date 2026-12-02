@@ -163,10 +163,11 @@ test('daily reminder endpoint emails due families and records delivery', async (
   globalThis.fetch = async (url, options = {}) => {
     calls.push({ url: String(url), options })
     const href = String(url)
-    if (href.includes('/child_progress?')) {
+    if (href.includes('/child_progress?') && options.method !== 'PATCH') {
       return Response.json([{
         user_id: 'guardian-1',
         profile_id: 'child-1',
+        updated_at: '2026-07-24T00:00:00Z',
         progress: {
           ...dueProgress,
           lastLoginDate: '2020-01-01',
@@ -194,7 +195,8 @@ test('daily reminder endpoint emails due families and records delivery', async (
       }])
     }
     if (href === 'https://api.resend.com/emails') return Response.json({ id: 'email-1' })
-    if (href.includes('/child_progress?user_id=')) return new Response(null, { status: 204 })
+    if (href.includes('/auth/v1/admin/users/guardian-1')) return Response.json({ id: 'guardian-1', email: 'parent@example.com', email_confirmed_at: '2026-07-24' })
+    if (href.includes('/child_progress?user_id=')) return Response.json([{ user_id: 'guardian-1', profile_id: 'child-1' }])
     throw new Error(`Unexpected request: ${href}`)
   }
 
@@ -237,6 +239,7 @@ test('daily reminder endpoint emails due families and records delivery', async (
     assert.match(email.html, /target=story/)
     assert.match(email.html, /profile=child-1/)
     assert.match(email.html, /utm_content=weekly_early_v\d_story/)
+    assert.match(emailCall.options.headers['Idempotency-Key'], /^daily-return-[a-f0-9]{64}$/)
     assert.ok(calls.some(call => call.options.method === 'PATCH'))
   } finally {
     globalThis.fetch = originalFetch

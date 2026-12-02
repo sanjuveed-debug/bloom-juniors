@@ -8,6 +8,7 @@ import {
   buildReminderDeepLink,
 } from '../../src/utils/personalizedReminder.js'
 import { sendWebPush } from './_web-push.js'
+import { emailRequestKey, sendEmailOnce, verifiedAccountEmail } from './_email-delivery.js'
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -62,34 +63,20 @@ async function readRows(url, serviceKey, table, select) {
 }
 
 async function saveProgress(url, serviceKey, row, progress) {
-  const query = `user_id=eq.${encodeURIComponent(row.user_id)}&profile_id=eq.${encodeURIComponent(row.profile_id)}`
+  const query = `user_id=eq.${encodeURIComponent(row.user_id)}&profile_id=eq.${encodeURIComponent(row.profile_id)}&updated_at=eq.${encodeURIComponent(row.updated_at)}`
   const response = await fetch(`${url}/rest/v1/child_progress?${query}`, {
     method: 'PATCH',
     headers: {
       apikey: serviceKey,
       Authorization: `Bearer ${serviceKey}`,
       'Content-Type': 'application/json',
-      Prefer: 'return=minimal',
+      Prefer: 'return=representation',
     },
     body: JSON.stringify({ progress, updated_at: new Date().toISOString() }),
   })
   if (!response.ok) throw new Error(`Could not update reminder state: ${response.status}`)
-}
-
-async function sendEmail(apiKey, from, recipient, child, recommendation) {
-  const response = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      from,
-      to: [recipient],
-      subject: recommendation.title,
-      html: reminderHtml({
-        recommendation,
-      }),
-    }),
-  })
-  if (!response.ok) throw new Error(`Resend rejected reminder: ${response.status}`)
+  const saved = await response.json()
+  if (!Array.isArray(saved) || saved.length !== 1) throw new Error('Progress changed while sending the reminder')
 }
 
 function authorized(request, secret) {
@@ -105,18 +92,19 @@ export async function onRequestPost({ request, env }) {
   const serviceKey = String(env.SUPABASE_SERVICE_ROLE_KEY || '')
   const resendKey = String(env.RESEND_API_KEY || '')
   const from = String(env.USAGE_NOTIFY_FROM || '')
-  if (!supabaseUrl || !serviceKey || !resendKey || !from) {
+  if (!supabaseUrl || !serviceKey) {
     return json({ error: 'Reminder service is not configured' }, 503)
   }
 
   const [progressRows, profiles, guardians] = await Promise.all([
-    readRows(supabaseUrl, serviceKey, 'child_progress', 'user_id,profile_id,progress'),
+    readRows(supabaseUrl, serviceKey, 'child_progress', 'user_id,profile_id,progress,updated_at'),
     readRows(supabaseUrl, serviceKey, 'child_profiles', 'id,user_id,name,age_group'),
     readRows(supabaseUrl, serviceKey, 'guardian_profiles', 'user_id,email,school_id'),
   ])
 
   const profileByKey = new Map(profiles.map(profile => [`${profile.user_id}:${profile.id}`, profile]))
   const guardianByUser = new Map(guardians.map(guardian => [guardian.user_id, guardian]))
+  const verifiedEmails = new Map()
   const now = new Date()
   let due = 0
   let sent = 0
@@ -151,16 +139,22 @@ export async function onRequestPost({ request, env }) {
 
     due += 1
     try {
+      if (!Number.isFinite(Date.parse(row.updated_at))) throw new Error('Progress version is missing')
       const recommendation = buildPersonalizedReminder({
         progress: row.progress,
         profile,
-        now,
+        now: new Date(`${status.local.date}T12:00:00Z`),
       })
       let delivered = false
       let pushExpired = false
-      if (reminder.enabled && guardian.email) {
+      if (reminder.enabled) {
         try {
-          await sendEmail(resendKey, from, guardian.email, profile, recommendation)
+          if (!resendKey || !from) throw new Error('Email delivery is not configured')
+          if (!verifiedEmails.has(row.user_id)) verifiedEmails.set(row.user_id, verifiedAccountEmail(supabaseUrl, serviceKey, row.user_id))
+          const recipient = await verifiedEmails.get(row.user_id)
+          if (!recipient) throw new Error('A verified email is required')
+          const key = await emailRequestKey('daily-return', [row.user_id, row.profile_id, status.local.date, recipient])
+          await sendEmailOnce(resendKey, { from, to: [recipient], subject: recommendation.title, html: reminderHtml({ recommendation }) }, key)
           emailSent += 1
           delivered = true
         } catch {}

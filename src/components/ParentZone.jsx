@@ -209,7 +209,7 @@ function PremiumCard({ theme, guardianEmail }) {
   )
 }
 
-export default function ParentZone({ avatar, progress, profileId, onBack, onSetChallenge, onAddSticker, onReset, onSwitchProfiles, profileName, profileAgeGroup, parentPin, verifyParentPin, onUpdateProgress, onUpdateProfile, onLogout, guardianEmail, onUpdateGuardian, classroomMode }) {
+export default function ParentZone({ avatar, progress, progressReady = true, profileId, onBack, onSetChallenge, onAddSticker, onReset, onSwitchProfiles, profileName, profileAgeGroup, parentPin, verifyParentPin, onUpdateProgress, onUpdateProfile, onLogout, guardianEmail, onUpdateGuardian, classroomMode }) {
   const theme = THEMES[avatar] || THEMES.rumi
   const [pin, setPin] = useState('')
   const [unlocked, setUnlocked] = useState(false)
@@ -351,7 +351,7 @@ export default function ParentZone({ avatar, progress, profileId, onBack, onSetC
   }, [selectedChallenge, onSetChallenge])
 
   const sendProgressReport = useCallback(async () => {
-    if (!guardianEmail || reportStatus === 'sending') return
+    if (!guardianEmail || !progressReady || reportStatus === 'sending') return
     setReportStatus('sending')
     try {
       const ok = await sendDigestEmail(buildDigestPayload({ progress, profileName, parentEmail: guardianEmail }))
@@ -360,7 +360,7 @@ export default function ParentZone({ avatar, progress, profileId, onBack, onSetC
     } catch {
       setReportStatus('error')
     }
-  }, [guardianEmail, reportStatus, progress, profileName, profileId])
+  }, [guardianEmail, progressReady, reportStatus, progress, profileName, profileId])
 
   const updateReturnReminder = useCallback((patch) => {
     const next = normalizeReturnReminder({
@@ -1187,11 +1187,12 @@ export default function ParentZone({ avatar, progress, profileId, onBack, onSetC
                   )}
                   <motion.button whileTap={{ scale: 0.95 }}
                     onClick={sendProgressReport}
-                    disabled={!guardianEmail || reportStatus === 'sending'}
+                    disabled={!guardianEmail || !progressReady || reportStatus === 'sending'}
                     className="w-full py-3 rounded-2xl font-bubble text-white disabled:opacity-50"
                     style={{ background: `linear-gradient(135deg, ${theme.primary}, ${theme.accent})` }}>
                     {reportStatus === 'sending' ? 'Sending…' : 'Send Progress Report 📧'}
                   </motion.button>
+                  {!progressReady && <p role="status" className="font-round text-xs mt-2" style={{ color: theme.text }}>Checking saved progress before preparing your report…</p>}
                   {reportStatus === 'error' && (
                     <p role="alert" className="font-round text-xs text-red-400 mt-2 text-center">Report not sent. Check your connection and verified account email, then try again.</p>
                   )}

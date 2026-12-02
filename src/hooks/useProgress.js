@@ -448,7 +448,7 @@ export function useProgress(profileId) {
   }, [profileId])
 
   return {
-    progress, update,
+    progress, update, ready: hydratedRef.current,
     addStars, logSession, tickChallenge, ensureDailyChallenges,
     setAvatar, addSticker, setDailyChallenge, completeChallenge, resetProgress,
   }

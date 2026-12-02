@@ -1342,7 +1342,7 @@ export function ToddlerChoiceModule({ moduleId, played = 0, onBack, onDone }) {
 }
 
 export default function ToddlerApp({ profileId, profileName, profileAgeGroup, onSwitchProfiles, parentPin, verifyParentPin, onUpdateProfile, onLogout, guardianEmail, onUpdateGuardian, classroomMode }) {
-  const { progress, update, logSession, resetProgress, addSticker } = useProgress(profileId)
+  const { progress, update, ready: progressReady, logSession, resetProgress, addSticker } = useProgress(profileId)
   const todayKey = todayStamp()
   const moodLog = progress.moodLog || []
   const moodLoggedToday = moodLog.some(entry => entry.date === todayKey)
@@ -1402,9 +1402,9 @@ export default function ToddlerApp({ profileId, profileName, profileAgeGroup, on
 
   // Weekly digest
   useEffect(() => {
-    void sendAutoDigest({ profileId, progress, profileName, parentEmail: guardianEmail })
+    if (progressReady) void sendAutoDigest({ profileId, progress, profileName, parentEmail: guardianEmail })
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [profileId, guardianEmail])
+  }, [profileId, guardianEmail, progressReady])
 
   const theme = TODDLER_THEMES[progress.toddlerAvatar] || TODDLER_THEMES.jj
 
@@ -1522,6 +1522,7 @@ export default function ToddlerApp({ profileId, profileName, profileAgeGroup, on
     return (
       <ScreenEnter key={screen}>
         <ParentZone
+          progressReady={progressReady}
           avatar={progress.toddlerAvatar || 'rumi'}
           progress={progress}
           profileId={profileId}

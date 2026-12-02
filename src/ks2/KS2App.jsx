@@ -605,7 +605,7 @@ export function KS2Dashboard({ profileName, progress, todayKey, gamesUnlocked, s
 }
 
 export default function KS2App({ profileId, profileName, profileAgeGroup, onSwitchProfiles, parentPin, verifyParentPin, onUpdateProfile, onLogout, guardianEmail, onUpdateGuardian, classroomMode, guardianId }) {
-  const { progress, update, logSession, resetProgress, addSticker } = useProgress(profileId)
+  const { progress, update, ready: progressReady, logSession, resetProgress, addSticker } = useProgress(profileId)
   const todayKey = useMemo(() => formatLocalDate(), [])
   const classroomLesson = useMemo(() =>
     classroomMode && guardianId ? getClassroomLesson(guardianId) : null
@@ -668,9 +668,9 @@ export default function KS2App({ profileId, profileName, profileAgeGroup, onSwit
 
   // Weekly digest
   useEffect(() => {
-    void sendAutoDigest({ profileId, progress, profileName, parentEmail: guardianEmail })
+    if (progressReady) void sendAutoDigest({ profileId, progress, profileName, parentEmail: guardianEmail })
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [profileId, guardianEmail])
+  }, [profileId, guardianEmail, progressReady])
 
   const theme = KS2_THEMES[progress.ks2Avatar] || KS2_THEMES.axel
 
@@ -838,6 +838,7 @@ export default function KS2App({ profileId, profileName, profileAgeGroup, onSwit
     return (
       <ScreenEnter key={screen}>
         <ParentZone
+          progressReady={progressReady}
           avatar={progress.ks2Avatar || 'rumi'}
           progress={progress}
           profileId={profileId}

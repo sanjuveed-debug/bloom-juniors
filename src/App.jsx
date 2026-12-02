@@ -314,7 +314,7 @@ function AdventureStepBridge({ starsEarned, emoji, label, onContinue, avatar }) 
 
 // ── Inner app — remounts fresh when profileId changes ─────────────────────────
 export function AppWithProfile({ profileId, profileName, profileAgeGroup, parentPin, verifyParentPin, onSwitchProfiles, onQuickSwitch, profiles, onLogout, guardianEmail, onUpdateGuardian, onUpdateProfile, classroomMode, ageGroup, guardianId, schoolId, classId, className }) {
-  const { progress, update, addStars, logSession, tickChallenge,
+  const { progress, update, ready: progressReady, addStars, logSession, tickChallenge,
           ensureDailyChallenges, setAvatar, addSticker, setDailyChallenge, resetProgress } = useProgress(profileId)
 
   const [returnTarget] = useState(() => getReturnDeepLinkTarget(profileAgeGroup || 'early', window.location.search, profileId))
@@ -466,10 +466,10 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
   }, [])
 
   useEffect(() => {
-    void sendAutoDigest({ profileId, progress, profileName, parentEmail: guardianEmail })
+    if (progressReady) void sendAutoDigest({ profileId, progress, profileName, parentEmail: guardianEmail })
   // run once per profile mount
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [profileId, guardianEmail])
+  }, [profileId, guardianEmail, progressReady])
 
   // Intercept browser back button — push once on mount, reads current screen via ref to avoid
   // re-registering on every navigation (which stacks phantom history entries)
@@ -1017,6 +1017,7 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
 
       <Screen id="parent" current={screen}>
         <ParentZone
+          progressReady={progressReady}
           avatar={progress.avatar} progress={progress}
           profileId={profileId}
           profileName={profileName}

@@ -1,5 +1,41 @@
 # Bloom Juniors: Current State and Next
 
+## Verified reminder recipients and truthful reports - 2026-12-02
+
+Daily email resolves the current confirmed account address through server-side
+Auth, with one lookup per account per invocation. Editable guardian email is no
+longer a delivery authority. Unconfirmed, deleted or mismatched users and lookup
+failures do not send. Push-only preferences work without email configuration.
+Reminder-state writes compare the original `updated_at` and require a returned
+row, preventing a stale reminder snapshot overwriting newer child progress.
+
+Resend requests now require a returned message ID and carry deterministic keys:
+daily per account/child/local date/recipient, reports per account/content. This
+deduplicates identical provider retries for 24 hours; it is not a durable sending
+quota. Daily recommendation time is anchored to the recipient's local date for
+stable retry content. Reference: https://resend.com/docs/dashboard/emails/idempotency-keys
+
+All three age apps wait for initial progress restoration before automatic email;
+manual reports are also disabled while loading. Story-only reports describe the
+saved mode and ending/scene without zero-score cards or fabricated sessions.
+Empty recent activity sends no automatic report. Cached clients requesting the
+old inactivity nudge get an explicit skipped response; that endpoint sends none.
+
+651 unit tests and the production build pass. Browser checks use synthetic auth,
+blocked external services and a delayed cloud restore, covering manual report
+retry, waiting controls and a truthful automatic story-only report. Mobile email
+rendering has no horizontal overflow. Provider acceptance, verified recipients,
+conflicting writes, identical retry keys and push-only delivery have mocked tests;
+no real email/push was sent. Production public configuration and a zero-row
+timestamp-filter read pass; no live family record was changed.
+
+Next: durable per-account sending quotas and a fair bounded reminder batch/queue.
+The current batch is unbounded and reads the Data API's default row window;
+external subrequests can exceed a free Worker's limit as the cohort grows. The
+actual hosting plan has not been established. Provider acceptance is not inbox
+receipt; physical-device delivery and fresh activation/return remain unproven.
+Goal remains active. Release details will be recorded after live verification.
+
 ## Recipient-bound return links - 2026-12-02
 
 Reproduced a target link for child A being accepted by active child B. New
