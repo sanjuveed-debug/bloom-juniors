@@ -63,6 +63,10 @@ const progressRows = profiles.map((profile, index) => ({
       : {},
     retentionTelemetry: {
       events: [
+        ...(index === 1 ? [-2, -1].flatMap(offset => ['shadow_story_started', 'shadow_story_completed'].map(type => ({
+          id: `${type}:${offset}`, type, module: 'bumi-giant-shadow', action: 'watch',
+          date: new Date(day(offset)).toISOString().slice(0, 10), at: day(offset), timezone: 'UTC',
+        }))) : index === 4 ? [{ id: 'shadow-start', type: 'shadow_story_started', module: 'bumi-giant-shadow', action: 'play', date: '2026-07-27', at: day(0), timezone: 'UTC' }] : []),
         ...(index < 2 ? [{ id: 'open:2026-07-17:founding_pilot', type: 'open', date: '2026-07-17', source: 'founding_pilot', at: day(-10) - 1000, timezone: 'UTC' }] : []),
         ...(index === 0 ? [{ id: 'open:2026-07-27:notification', type: 'open', date: '2026-07-27', source: 'notification', at: day(0) - 10000, timezone: 'UTC' }] : []),
         ...(index < 3 ? [{ id: 'avatar_workshop_opened:2026-07-27', type: 'avatar_workshop_opened', date: '2026-07-27', at: day(0) - 8000, timezone: 'UTC' }] : []),

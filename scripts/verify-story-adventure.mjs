@@ -8,19 +8,26 @@ try {
   const page = await context.newPage()
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
-  await page.context().route('**/*', route => {
+  await page.context().route('**/*', async route => {
     const url = new URL(route.request().url())
+    if (url.origin === origin && url.pathname === '/src/lib/speechController.js') {
+      const response = await route.fetch()
+      return route.fulfill({ response, body: `${await response.text()}\nwindow.storyController = speechController;` })
+    }
     return url.origin === origin && !url.pathname.startsWith('/api/') ? route.continue() : route.abort()
   })
   const button = name => page.getByRole('button', { name, exact: true })
   const next = () => button('Next scene →').click()
-  const installVoice = () => page.evaluate(async () => {
-    const { speechController } = await import('/src/lib/speechController.js')
-    window.storySpeech = []
-    window.storyVoiceEnd = null
-    speechController.speak = (_owner, text, options) => { window.storySpeech.push(text); window.storyVoiceEnd = options.onEnd }
-    speechController.prime = () => {}
-  })
+  const installVoice = async () => {
+    await page.waitForFunction(() => window.storyController)
+    return page.evaluate(() => {
+      const speechController = window.storyController
+      window.storySpeech = []
+      window.storyVoiceEnd = null
+      speechController.speak = (_owner, text, options) => { window.storySpeech.push(text); window.storyVoiceEnd = options.onEnd }
+      speechController.prime = () => {}
+    })
+  }
   const scene = title => page.getByRole('heading', { name: title, exact: true })
   const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('bloom_guest_story_adventure_v1')))
   const parentNext = page.getByRole('region', { name: 'Continue with a parent account' })
@@ -120,6 +127,7 @@ try {
   assert.deepEqual(imported.storyAdventure.report, report)
   assert.equal(imported.sessions.some(session => session.module === 'story'), false)
   assert.equal(imported.story.booksRead || 0, 0)
+  assert.equal((imported.retentionTelemetry?.events || []).filter(event => event.type.startsWith('shadow_story_')).length, 0, 'import is not a fresh story session')
   await importPage.reload()
   await expect(importPage.getByRole('region', { name: /already discovered/ })).toHaveCount(0)
   await importPage.getByRole('button', { name: 'My discoveries', exact: true }).click()
@@ -140,6 +148,10 @@ try {
   await button('Watch & listen The story plays itself').click()
   for (let i = 0; i < 7; i++) await next()
   await button('Our discovery →').click()
+  const storyEvents = await page.evaluate(() => JSON.parse(localStorage.getItem('yaagvi_progress_v1')).retentionTelemetry.events.filter(event => event.type.startsWith('shadow_story_')))
+  assert.equal(storyEvents.filter(event => event.type === 'shadow_story_started').length, 1)
+  assert.equal(storyEvents.filter(event => event.type === 'shadow_story_completed').length, 1)
+  assert.equal(storyEvents.every(event => event.module === 'bumi-giant-shadow' && event.action === 'watch'), true)
   await button('Finish for now').click()
   await button('My discoveries').click()
   await expect(page.getByRole('heading', { name: 'Story Room', exact: true })).toBeVisible()

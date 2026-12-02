@@ -1,3 +1,6 @@
+import { recordJourneyTelemetry } from './retentionTelemetry.js'
+import { formatLocalDate } from './date.js'
+
 export const STORY_ADVENTURE_ID = 'bumi-giant-shadow'
 export const STORY_ADVENTURE_TITLE = 'Bumi and the Giant Shadow'
 export const STORY_HOME_PROMPT = 'With a grown-up, shine a torch past a paper shape onto a wall. Keep the paper still. What happens to its shadow when the torch moves closer? Never shine the torch into anyone\'s eyes.'
@@ -60,7 +63,16 @@ export function applyStoryAdventure(progress = {}, action, now = Date.now()) {
     case 'REPLAY': next = { ...normalizeStoryAdventure(), report: state.report, mode: state.mode }; break
     default: return progress
   }
-  return { ...progress, storyAdventure: { ...next, updatedAt: now } }
+  const type = action.type === 'START' && !state.complete ? 'shadow_story_started'
+    : !state.complete && next.complete ? 'shadow_story_completed' : null
+  return {
+    ...progress,
+    storyAdventure: { ...next, updatedAt: now },
+    ...(type ? { retentionTelemetry: recordJourneyTelemetry(progress.retentionTelemetry, {
+      type, module: STORY_ADVENTURE_ID, action: next.mode, at: now,
+      date: formatLocalDate(now), timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
+    }) } : {}),
+  }
 }
 
 export function mergeStoryAdventure(local, cloud) {

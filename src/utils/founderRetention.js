@@ -2,7 +2,7 @@ import { normalizeRetentionFeedback, RETENTION_FEEDBACK_PROMPTS } from './retent
 import { normalizeRetentionTelemetry } from './retentionTelemetry.js'
 import { normalizeReturnReminder } from './returnReminder.js'
 import { normalizeAvatarWorkshop } from './avatarWorkshop.js'
-import { normalizeStoryAdventure } from './storyAdventure.js'
+import { normalizeStoryAdventure, STORY_ADVENTURE_ID } from './storyAdventure.js'
 import { countStarterPathCompletions, STARTER_PATH_LENGTH, STARTER_PATH_TRACKING_START } from './starterPath.js'
 import { attributionLabel, normalizeAttribution } from './acquisition.js'
 import {
@@ -200,6 +200,14 @@ export function buildFounderRetentionReport({
   ))
   const pilotActivated = pilotChildren.filter(child => child.sessions.length > 0)
   const recentDates = dateRange(today, Math.max(7, Math.min(90, Number(rangeDays) || 30)))
+  const storyActivityDays = (child, type) => new Set(child.telemetry.events
+    .filter(event => event.type === type && event.module === STORY_ADVENTURE_ID)
+    .map(event => dateKey(event.at, safeTimezone))
+    .filter(date => recentDates.includes(date)))
+  const observedStories = children.map(child => ({
+    startedDays: storyActivityDays(child, 'shadow_story_started').size,
+    completedDays: storyActivityDays(child, 'shadow_story_completed').size,
+  }))
   const hasRecentWorkshopEvent = (child, type) => child.telemetry.events.some(
     event => event.type === type && recentDates.includes(event.date)
   )
@@ -467,6 +475,10 @@ export function buildFounderRetentionReport({
       completionRate: percent(completedStories.length, startedStories.length),
       watchProfiles: completedStories.filter(story => story.report.mode === 'watch').length,
       playProfiles: completedStories.filter(story => story.report.mode === 'play').length,
+      observedStartedProfiles: observedStories.filter(story => story.startedDays > 0).length,
+      observedCompletedProfiles: observedStories.filter(story => story.completedDays > 0).length,
+      returningProfiles: observedStories.filter(story => story.startedDays > 1).length,
+      repeatCompletedProfiles: observedStories.filter(story => story.completedDays > 1).length,
     },
     notifications: {
       pushEnabled,

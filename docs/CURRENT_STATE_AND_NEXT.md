@@ -1,5 +1,42 @@
 # Bloom Juniors: Current State and Next
 
+## Observed repeat use of the animated story - 2026-12-02
+
+Audit confirmed that the founder screen deliberately separates lifetime story
+completion from legacy session activation. That definition remains unchanged.
+The missing evidence was actual later story starts/endings: the story's first
+report is intentionally preserved on replay and cannot describe repeat use.
+
+The shared story reducer now records shadow_story_started on an explicit
+play/resume gesture and shadow_story_completed when a run first reaches its
+ending. Replay alone, invalid/stale moves, repeated Next after completion and
+copying guest progress do not manufacture these observations. Events contain
+episode ID, mode and timestamps through the existing bounded telemetry helper,
+with no child name or prediction. They merge through existing cloud telemetry.
+Rewards, scored sessions, first completion and books-read counts are unchanged.
+
+The founder story section adds profiles playing/resuming, finishing, playing on
+two or more days and finishing on two or more days within the selected chart
+range. Repeated same-day gestures are deduplicated in these day counts; grouping
+uses the report timezone and event timestamps. Existing lifetime/imported counts
+remain separate. These are observed participation counts, not D1/D7 rates,
+learning accuracy or reconstructed historical retention. Only the latest 120
+shared events per profile are retained, so old observations can expire.
+Device-only guest telemetry is not persisted/imported as account observations.
+
+700 unit tests and production build pass. Tests cover two-day replay, unchanged
+first report/rewards, merge, same-day deduplication, incomplete/stale actions,
+legacy/import exclusions, timezone boundaries, range and episode identity. The
+synthetic founder browser check passes count labels and mobile/desktop layout.
+The broader actual-story browser check passes, including saved account events
+and confirming import creates none. Its voice mock now hooks
+the loaded controller instead of importing a potentially different Vite module
+version, and waits for lazy loading after reload. The blocked real-voice failure
+path, narration-ended progression, manual play, replay/reload, explicit import,
+parent recap, reduced motion and narrow layout pass. Release/live checks follow.
+Fresh authenticated family outcomes and physical-device audio remain unverified.
+Goal remains active.
+
 ## Shape World retry evidence and clear tower task - 2026-12-02
 
 The tower task asked only for a flat bottom while rejecting cones/pyramids with

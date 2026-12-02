@@ -91,7 +91,7 @@ test('story completion is measured separately by first mode without creating sco
   const states = [story('watch', { beat: 0, complete: false }), story('play'), { beat: 2, updatedAt: noon(27) }, { report: { id: 'invalid', at: noon(27) } }]
   const rows = states.map((state, index) => progress(String(index), [], `user-${index}`, { storyAdventure: state }))
   const report = buildFounderRetentionReport({ profiles: states.map((_, i) => profile(String(i), 26)), progressRows: rows }, { now: new Date(noon(27)) })
-  assert.deepEqual(report.storyAdventure, { startedProfiles: 3, completedProfiles: 2, completionRate: 67, watchProfiles: 1, playProfiles: 1 })
+  assert.deepEqual(report.storyAdventure, { startedProfiles: 3, completedProfiles: 2, completionRate: 67, watchProfiles: 1, playProfiles: 1, observedStartedProfiles: 0, observedCompletedProfiles: 0, returningProfiles: 0, repeatCompletedProfiles: 0 })
   assert.equal(report.summary.firstMission, 0, 'legacy scored/session activation stays separate')
   assert.equal(rows.every(row => row.progress.sessions.length === 0), true, 'report never mutates stored progress')
   assert.match(report.definitions.cohortStart, /earliest recorded open/)

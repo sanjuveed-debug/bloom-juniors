@@ -535,6 +535,14 @@ export default function FounderDashboard({ onBack, onLogout, initialData = null,
             <Metric label="Watch & listen" value={data.storyAdventure.watchProfiles} note="Mode at first completion"/>
             <Metric label="Played along" value={data.storyAdventure.playProfiles} note="Mode at first completion; no mastery claim"/>
           </div>
+          <p className="mt-5 font-round text-sm font-bold text-slate-700">Observed story use · selected chart range</p>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <Metric label="Played or resumed" value={data.storyAdventure.observedStartedProfiles ?? 0} note="Profiles with a saved play/resume event"/>
+            <Metric label="Finished" value={data.storyAdventure.observedCompletedProfiles ?? 0} note="Profiles with a saved ending event"/>
+            <Metric label="Played on 2+ days" value={data.storyAdventure.returningProfiles ?? 0} note="Distinct story-use days per profile"/>
+            <Metric label="Finished on 2+ days" value={data.storyAdventure.repeatCompletedProfiles ?? 0} note="Distinct ending days per profile"/>
+          </div>
+          <p className="mt-3 font-round text-xs text-slate-500">Uses new saved account events, not reconstructed history. Imports and older completions do not backfill these counts. Saved events carry device-local dates; this view groups their timestamps in the report timezone. The latest 120 shared activity events per profile are retained, so older events can expire. These are participation counts, not learning accuracy or exact-day retention rates.</p>
         </Section>}
 
         <div className="grid gap-4 lg:grid-cols-2">
