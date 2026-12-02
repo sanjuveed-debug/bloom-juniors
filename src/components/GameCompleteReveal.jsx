@@ -19,7 +19,7 @@ const SPARKLES = [
   [69, 66, .42], [82, 13, .16], [91, 55, .32], [14, 42, .5], [76, 39, .56],
 ]
 
-export default function GameCompleteReveal({ ageGroup = 'early', place, icon, result = {}, treasureMessage = '', onReplay, onContinue, onHome }) {
+export default function GameCompleteReveal({ ageGroup = 'early', place, icon, result = {}, treasureMessage = '', nextActivity = null, onReplay, onContinue, onHome }) {
   const copy = COPY[ageGroup] || COPY.early
   const reducedMotion = useReducedMotion()
   const [phase, setPhase] = useState(reducedMotion ? 2 : 0)
@@ -31,7 +31,7 @@ export default function GameCompleteReveal({ ageGroup = 'early', place, icon, re
     : 'Your journey has been saved'
   const nextTitle = result.starterPath?.complete
     ? 'Your full Bloom journey is ready.'
-    : result.starterPath?.nextTitle || copy.next
+    : result.starterPath?.nextTitle || (nextActivity ? `${nextActivity.icon} ${nextActivity.label}` : copy.next)
 
   useEffect(() => {
     window.dispatchEvent(new CustomEvent('bloom:fullscreen-overlay', { detail: { hidden: true } }))
@@ -214,7 +214,7 @@ export default function GameCompleteReveal({ ageGroup = 'early', place, icon, re
               initial={{ opacity: 0, y: 12 }} animate={{ opacity: phase >= 2 ? 1 : 0, y: phase >= 2 ? 0 : 12 }}
               style={{ pointerEvents: phase >= 2 ? 'auto' : 'none' }}
             >
-              <motion.button whileTap={{ scale: .96 }} onClick={onContinue} className="min-h-14 rounded-2xl bg-gradient-to-r from-[#f06a35] to-[#e83f83] px-5 font-bubble text-lg text-white shadow-lg">{copy.continue} →</motion.button>
+              <motion.button data-testid="completion-continue" whileTap={{ scale: .96 }} onClick={onContinue} className="min-h-14 rounded-2xl bg-gradient-to-r from-[#f06a35] to-[#e83f83] px-5 font-bubble text-lg text-white shadow-lg">{nextActivity ? `Next: ${nextActivity.icon} ${nextActivity.label}` : copy.continue} →</motion.button>
               <motion.button whileTap={{ scale: .96 }} onClick={onReplay} className="min-h-14 rounded-2xl border-2 border-[#6d315d]/20 bg-white/85 px-5 font-bubble text-lg text-[#542045]">↻ {copy.replay}</motion.button>
             </motion.div>
             <button onClick={onHome} className="mt-3 min-h-11 w-full font-round text-sm font-black text-[#7b543d] underline decoration-2 underline-offset-4">Return to Bloom Home</button>

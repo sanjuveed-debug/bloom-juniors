@@ -3,7 +3,7 @@ import TinyPicnic, { TinyHome } from './TinyPicnic.jsx'
 import YaagviCharacter from '../components/YaagviCharacter'
 import React, { useState, useCallback, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import confetti from 'canvas-confetti'
+import confetti from '../lib/celebrate.js'
 import { useProgress } from '../hooks/useProgress'
 import JarvisOrb from '../components/JarvisOrb'
 import ScreenEnter from '../components/ScreenEnter'
@@ -26,6 +26,7 @@ import { trackActivityComplete, trackEvent, trackRetentionOpen } from '../utils/
 import { recordActivationTelemetry, recordRetentionOpen } from '../utils/retentionTelemetry.js'
 import { dailySeedFor, seededShuffle, getToddlerLevel, getToddlerSessionSize } from '../utils/seededRandom'
 import { speakThenAdvance } from '../utils/speechAdvance'
+import { buildTinySession, pickNextTinyGame, TINY_COLOURS, TINY_GAME_IDS, TINY_PICTURES } from './tinyGameContent.js'
 import { recordAdaptiveSession } from '../utils/adaptiveLearning.js'
 import { claimTreasureReward, equipTreasureReward } from '../utils/treasureRewards.js'
 import { stopAllSpeech } from '../lib/speechController.js'
@@ -131,10 +132,10 @@ const BODY_QUESTIONS = [
   { emoji: '👃', part: 'Nose',   options: ['Mouth', 'Nose', 'Ears'] },
   { emoji: '👂', part: 'Ears',   options: ['Eyes', 'Ears', 'Mouth'] },
   { emoji: '👄', part: 'Mouth',  options: ['Nose', 'Mouth', 'Hands'] },
-  { emoji: '🖐️', part: 'Hands',  options: ['Hands', 'Feet', 'Tummy'] },
-  { emoji: '🦶', part: 'Feet',   options: ['Hands', 'Feet', 'Head'] },
+  { emoji: '🖐️', part: 'Hands',  options: ['Hands', 'Feet', 'Ears'] },
+  { emoji: '🦶', part: 'Feet',   options: ['Hands', 'Feet', 'Nose'] },
   { emoji: '🦷', part: 'Teeth',  options: ['Teeth', 'Mouth', 'Nose'] },
-  { emoji: '🦵', part: 'Legs',   options: ['Legs', 'Hands', 'Feet'] },
+  { emoji: '🦵', part: 'Legs',   options: ['Legs', 'Hands', 'Eyes'] },
 ]
 
 // ── Avatar selector ───────────────────────────────────────────────────────────
@@ -1216,10 +1217,11 @@ function CountingObjectScene({ question }) {
 
   return (
     <div className="w-full" data-testid="toddler-counting-scene">
-      <p className="mb-3 font-round text-xs font-black text-[#17637a]">Tap each picture as you count it.</p>
+      <p className="mb-3 font-round text-xs font-black text-[#17637a]">{question.extra ? 'Count them all. The new one has a gold edge.' : 'Tap each picture as you count it.'}</p>
       <div className="mx-auto flex max-w-sm flex-wrap justify-center gap-2.5 [perspective:700px]">
-        {Array.from({ length: question.count }, (_, index) => {
+        {Array.from({ length: question.count + (question.extra || 0) }, (_, index) => {
           const moved = counted.includes(index)
+          const isNew = index >= question.count
           const countOrder = counted.indexOf(index) + 1
           return (
             <motion.button
@@ -1230,7 +1232,8 @@ function CountingObjectScene({ question }) {
               onClick={() => toggleObject(index)}
               whileTap={{ y: 5, rotateX: 10, scale: .94 }}
               animate={{ y: moved ? -7 : 0, rotateY: moved ? 8 : 0, scale: moved ? 1.04 : 1 }}
-              className="relative grid h-16 w-16 place-items-center rounded-2xl border-2 border-[#76c9d8] bg-white text-4xl"
+              data-new={isNew ? 'true' : undefined}
+              className={`relative grid h-16 w-16 place-items-center rounded-2xl bg-white text-4xl ${isNew ? 'border-4 border-dashed border-[#f59e0b]' : 'border-2 border-[#76c9d8]'}`}
               style={{ boxShadow: moved ? '0 10px 0 #1686a0, 0 16px 24px rgba(20,91,110,.2)' : '0 7px 0 #83cbd8, 0 12px 20px rgba(20,91,110,.15)', transformStyle: 'preserve-3d' }}
             >
               {question.emoji}
@@ -1243,94 +1246,99 @@ function CountingObjectScene({ question }) {
   )
 }
 
+const SHAPE_SVG = Object.fromEntries(SHAPE_QUESTIONS.map(question => [question.shape, question.svg]))
+
+function PictureOption({ picture, word }) {
+  return (
+    <span className="flex flex-col items-center gap-1">
+      <span className="text-5xl leading-none sm:text-6xl" aria-hidden="true">{picture}</span>
+      <span className="text-sm sm:text-base">{word}</span>
+    </span>
+  )
+}
+
+// The question picture for a listening question: it shows what was said, not
+// the answer, so the child has to listen and then find the matching picture.
+function ListenCard({ icon, word }) {
+  return (
+    <motion.div className="flex flex-col items-center gap-2" animate={{ scale: [1, 1.05, 1] }} transition={{ duration: 2, repeat: Infinity }}>
+      <span className="text-7xl leading-none" aria-hidden="true">{icon}</span>
+      <span className="rounded-2xl bg-[#3b1607] px-5 py-2 font-bubble text-2xl text-white">{word}</span>
+    </motion.div>
+  )
+}
+
+// Draws the picture above a question from its plain description in tinyGameContent.js.
+function TinyVisual({ visual }) {
+  if (visual.type === 'listen') return <ListenCard icon={visual.icon} word={visual.word} />
+  if (visual.type === 'picture') return (
+    <motion.div className="flex flex-col items-center gap-2" animate={{ scale: [1, 1.08, 1] }} transition={{ duration: 2, repeat: Infinity }}>
+      <span className="text-9xl leading-none" aria-hidden="true">{visual.picture}</span>
+      {visual.caption && <span className="font-bubble text-xl text-[#85512f]">{visual.caption}</span>}
+    </motion.div>
+  )
+  if (visual.type === 'colour') return (
+    <motion.div className="flex flex-col items-center" animate={{ scale: [1, 1.06, 1] }} transition={{ duration: 1.8, repeat: Infinity }}>
+      <span className="text-6xl" aria-hidden="true">{visual.picture}</span>
+      <span className="mt-3 h-24 w-24 rounded-full border-4 border-white shadow-xl" style={{ background: visual.hex }} />
+    </motion.div>
+  )
+  if (visual.type === 'shape') return (
+    <div style={{ transform: `rotate(${visual.turn || 0}deg)` }} data-turn={visual.turn || 0}>
+      <motion.svg viewBox="0 0 100 100" className="h-36 w-36" fill={visual.fill} animate={{ rotate: [0, 4, -4, 0] }} transition={{ duration: 2.4, repeat: Infinity }}>{SHAPE_SVG[visual.shape]}</motion.svg>
+    </div>
+  )
+  if (visual.type === 'count') return <CountingObjectScene key={`${visual.emoji}-${visual.count}-${visual.extra || 0}`} question={visual} />
+  if (visual.type === 'letter') return (
+    <div className="flex flex-col items-center">
+      <motion.span className="font-bubble text-8xl text-[#7c3aed]" initial={{ scale: .5 }} animate={{ scale: 1 }} transition={{ type: 'spring' }}>{visual.letter}{visual.letter.toLowerCase()}</motion.span>
+      {visual.picture && <span className="mt-2 text-4xl" aria-hidden="true">{visual.picture}</span>}
+      {visual.caption && <span className="font-round text-sm font-black text-[#85512f]">{visual.caption}</span>}
+    </div>
+  )
+  return null
+}
+
+function TinyOption({ optionStyle, option }) {
+  if (optionStyle === 'picture') return <PictureOption picture={TINY_PICTURES[option]} word={option} />
+  if (optionStyle === 'swatch') return <span className="flex flex-col items-center gap-1"><span className="h-10 w-10 rounded-full border-2 border-[#cbb894] shadow" style={{ background: TINY_COLOURS[option] }} /><span>{option}</span></span>
+  if (optionStyle === 'shape') return <span className="flex flex-col items-center"><span className="text-4xl text-[#7c3aed]">{SHAPE_GLYPHS[option]}</span><span className="text-xs sm:text-base">{option}</span></span>
+  if (optionStyle === 'letter') return <span className="text-3xl">{option}{String(option).toLowerCase()}</span>
+  return <span className="text-3xl">{option}</span>
+}
+
 const TODDLER_CHOICE_GAMES = {
-  colours: {
-    title: 'Rainbow Garden', place: 'Rainbow Garden', instruction: 'Match the glowing colour.',
-    questions: played => makeSession(COLOUR_QUESTIONS, 'colours', played),
-    answerOf: question => question.colour, optionsOf: question => question.options,
-    promptOf: () => 'Which colour matches?',
-    speechOf: question => `Look at the glowing colour. Which colour matches? Your choices are ${question.options.join(', ')}.`,
-    hintOf: () => 'Look at the big colour circle, then find the little circle that looks exactly the same.',
-    correctSpeechOf: question => `You matched ${question.colour}! The rainbow garden is glowing.`,
-    renderVisual: question => <motion.div className="flex flex-col items-center" animate={{ scale: [1, 1.06, 1] }} transition={{ duration: 1.8, repeat: Infinity }}><span className="text-6xl">{question.emoji}</span><span className="mt-3 h-24 w-24 rounded-full border-4 border-white shadow-xl" style={{ background: question.hex }} /></motion.div>,
-    renderOption: option => <span className="flex flex-col items-center gap-1"><span className="h-9 w-9 rounded-full border-2 border-white shadow" style={{ background: COLOUR_SWATCHES[option] }} /><span>{option}</span></span>,
-    background: 'linear-gradient(145deg,#ff7a35,#f43f86 52%,#8b5cf6)',
-  },
-  shapes: {
-    title: 'Shape Pond', place: 'Shape Pond', instruction: 'Find the shape twin.',
-    questions: played => makeSession(SHAPE_QUESTIONS, 'shapes', played),
-    answerOf: question => question.shape, optionsOf: question => question.options,
-    promptOf: () => 'Which shape is its twin?',
-    speechOf: question => `Find the shape twin. Your choices are ${question.options.join(', ')}.`,
-    hintOf: () => 'Trace around the big shape with your finger. Look for the choice with the same edges.',
-    correctSpeechOf: question => `You found the ${question.shape} twin! The shape pond sparkles.`,
-    renderVisual: question => <motion.svg viewBox="0 0 100 100" className="h-36 w-36" fill="#7c3aed" animate={{ rotate: [0, 4, -4, 0] }} transition={{ duration: 2.4, repeat: Infinity }}>{question.svg}</motion.svg>,
-    renderOption: option => <span className="flex flex-col items-center"><span className="text-4xl text-[#7c3aed]">{SHAPE_GLYPHS[option]}</span><span className="text-xs sm:text-base">{option}</span></span>,
-    background: 'linear-gradient(145deg,#0284c7,#22c55e 58%,#facc15)',
-  },
-  numbers: {
-    title: 'Counting Falls', place: 'Counting Falls', instruction: 'Count the pictures, then choose.',
-    questions: played => makeSession(NUMBER_QUESTIONS, 'numbers', played),
-    answerOf: question => question.count, optionsOf: question => question.options,
-    promptOf: question => `How many ${question.emoji} can you count?`,
-    speechOf: question => `Count the pictures. How many are there? Your choices are ${question.options.join(', ')}.`,
-    hintOf: () => 'Point to every picture once and say the numbers slowly.',
-    correctSpeechOf: question => `You counted ${question.count}! The number waterfall is moving.`,
-    renderVisual: question => <CountingObjectScene key={`${question.emoji}-${question.count}`} question={question} />,
-    renderOption: option => <span className="text-3xl">{option}</span>,
-    background: 'linear-gradient(145deg,#2563eb,#06b6d4 55%,#34d399)',
-  },
-  animals: {
-    title: 'Animal Jungle', place: 'Animal Jungle', instruction: 'Listen, look, and meet an animal friend.',
-    questions: played => makeSession(ANIMAL_QUESTIONS, 'animals', played),
-    answerOf: question => question.animal, optionsOf: question => question.options,
-    promptOf: question => `Who says “${question.sound}”?`,
-    speechOf: question => `Listen. ${question.sound}. Which animal says that? Your choices are ${question.options.join(', ')}.`,
-    hintOf: question => `Listen to the sound again. ${question.sound}. Think about an animal you have seen make it.`,
-    correctSpeechOf: question => `It is the ${question.animal}! You made a new jungle friend.`,
-    renderVisual: question => <motion.span className="text-9xl" animate={{ rotate: [0, 8, -8, 0], y: [0, -5, 0] }} transition={{ duration: 2, repeat: Infinity }}>{question.emoji}</motion.span>,
-    background: 'linear-gradient(145deg,#166534,#22c55e 55%,#ca8a04)',
-  },
-  fruits: {
-    title: 'Fruit Orchard', place: 'Fruit Orchard', instruction: 'Pack the right fruit for Yaagvi’s picnic.',
-    questions: played => makeSession(FRUIT_QUESTIONS, 'fruits', played),
-    answerOf: question => question.fruit, optionsOf: question => question.options,
-    promptOf: () => 'Which fruit is ready for the picnic?',
-    speechOf: question => `What fruit is this? Your choices are ${question.options.join(', ')}.`,
-    hintOf: () => 'Look carefully at its colour and shape. Think about fruits you have eaten.',
-    correctSpeechOf: question => `Yes, it is ${question.fruit}! It is packed in Yaagvi's picnic basket.`,
-    renderVisual: question => <motion.span className="text-9xl" animate={{ scale: [1, 1.1, 1], rotate: [-3, 3, -3] }} transition={{ duration: 2, repeat: Infinity }}>{question.emoji}</motion.span>,
-    background: 'linear-gradient(145deg,#ea580c,#f59e0b 52%,#84cc16)',
-  },
-  bodyparts: {
-    title: 'Wiggle Meadow', place: 'Wiggle Meadow', instruction: 'Find it, then point to it on your body.',
-    questions: played => makeSession(BODY_QUESTIONS, 'bodyparts', played),
-    answerOf: question => question.part, optionsOf: question => question.options,
-    promptOf: () => 'Which body part is this?',
-    speechOf: question => `Look at the picture. Which body part is this? Your choices are ${question.options.join(', ')}.`,
-    hintOf: () => 'Can you find the same part on your own body? Point to it.',
-    correctSpeechOf: question => `You found ${question.part}! Point to yours and give it a wiggle.`,
-    renderVisual: question => <motion.span className="text-9xl" animate={{ rotate: [0, 10, -10, 0], scale: [1, 1.08, 1] }} transition={{ duration: 1.8, repeat: Infinity }}>{question.emoji}</motion.span>,
-    background: 'linear-gradient(145deg,#db2777,#c026d3 55%,#7c3aed)',
-  },
-  alphabet: {
-    title: 'Letter Tree', place: 'Letter Tree', instruction: 'Spot the big letter and choose its match.',
-    questions: played => makeLetterSession(played),
-    answerOf: question => question.letter, optionsOf: question => question.options,
-    promptOf: () => 'Which letter matches?',
-    speechOf: question => `This letter says ${question.sound}, as in ${question.word}. Which letter is it? Your choices are ${question.options.join(', ')}.`,
-    hintOf: question => `Say ${question.sound}. Look at the tall and curved lines in the big letter.`,
-    correctSpeechOf: question => `${question.letter} says ${question.sound}, as in ${question.word}. The letter tree grew a new leaf!`,
-    renderVisual: question => <div className="flex flex-col items-center"><motion.span className="font-bubble text-8xl text-[#7c3aed]" initial={{ scale: .5 }} animate={{ scale: 1 }} transition={{ type: 'spring' }}>{question.letter}{question.letter.toLowerCase()}</motion.span><span className="mt-2 text-4xl">{question.emoji}</span><span className="font-round text-sm font-black text-[#85512f]">{question.sound} as in {question.word}</span></div>,
-    renderOption: option => <span className="text-3xl">{option}{option.toLowerCase()}</span>,
-    background: 'linear-gradient(145deg,#7c3aed,#2563eb 58%,#14b8a6)',
-  },
+  colours: { title: 'Rainbow Garden', place: 'Rainbow Garden', instruction: 'Look at the colours, then choose.', background: 'linear-gradient(145deg,#ff7a35,#f43f86 52%,#8b5cf6)' },
+  shapes: { title: 'Shape Pond', place: 'Shape Pond', instruction: 'Look at the shapes, then choose.', background: 'linear-gradient(145deg,#0284c7,#22c55e 58%,#facc15)' },
+  numbers: { title: 'Counting Falls', place: 'Counting Falls', instruction: 'Count or listen, then choose.', background: 'linear-gradient(145deg,#2563eb,#06b6d4 55%,#34d399)' },
+  animals: { title: 'Animal Jungle', place: 'Animal Jungle', instruction: 'Listen and think, then find the animal.', background: 'linear-gradient(145deg,#166534,#22c55e 55%,#ca8a04)' },
+  fruits: { title: 'Fruit Orchard', place: 'Fruit Orchard', instruction: 'Listen and think, then pack the picnic.', background: 'linear-gradient(145deg,#ea580c,#f59e0b 52%,#84cc16)' },
+  bodyparts: { title: 'Wiggle Meadow', place: 'Wiggle Meadow', instruction: 'Listen, find it, then point to it on your body.', background: 'linear-gradient(145deg,#db2777,#c026d3 55%,#7c3aed)' },
+  alphabet: { title: 'Letter Tree', place: 'Letter Tree', instruction: 'Listen to the sound, then choose.', background: 'linear-gradient(145deg,#7c3aed,#2563eb 58%,#14b8a6)' },
 }
 
 export function ToddlerChoiceModule({ moduleId, played = 0, onBack, onDone }) {
   const config = TODDLER_CHOICE_GAMES[moduleId]
-  const [questions] = useState(() => config.questions(played))
-  return <ToddlerChoiceAdventure {...config} moduleId={moduleId} questions={questions} onBack={onBack} onDone={onDone} />
+  // A new session each play: different items, and from the fourth play new kinds of question.
+  const [questions] = useState(() => buildTinySession(moduleId, played, dailySeedFor(`toddler-${moduleId}`)))
+  return (
+    <ToddlerChoiceAdventure
+      {...config}
+      moduleId={moduleId}
+      questions={questions}
+      level={questions[0]?.level || 1}
+      answerOf={question => question.answer}
+      optionsOf={question => question.options}
+      promptOf={question => question.prompt}
+      speechOf={question => question.speech}
+      hintOf={question => question.hint}
+      correctSpeechOf={question => question.correctSpeech}
+      renderVisual={question => <TinyVisual visual={question.visual} />}
+      renderOption={(option, question) => <TinyOption optionStyle={question.optionStyle} option={option} />}
+      onBack={onBack}
+      onDone={onDone}
+    />
+  )
 }
 
 export default function ToddlerApp({ profileId, profileName, profileAgeGroup, onSwitchProfiles, parentPin, verifyParentPin, onUpdateProfile, onLogout, guardianEmail, onUpdateGuardian, classroomMode }) {
@@ -1583,10 +1591,13 @@ export default function ToddlerApp({ profileId, profileName, profileAgeGroup, on
   }
 
   if (moduleMap[screen]) {
+    // Offer a different game next, so finishing does not lead straight back into the same one.
+    const nextId = !classroomMode && TINY_GAME_IDS.includes(screen) ? pickNextTinyGame(progress, screen, todayStamp()) : null
+    const nextGame = nextId ? { label: TODDLER_CHOICE_GAMES[nextId].title, icon: TODDLER_MODULES.find(module => module.id === nextId)?.emoji || '⭐', onGo: () => openModule(nextId, 'next-game') } : null
     return (
       <ScreenEnter key={screen}>
         <VoiceContext.Provider value="en-US-AnaNeural">
-          <AdventureModuleFrame moduleId={screen} ageGroup="toddler" progress={progress} onUpdateProgress={update} onMap={() => { setModuleArrival(null); goHome() }}>{moduleMap[screen]}</AdventureModuleFrame>
+          <AdventureModuleFrame moduleId={screen} ageGroup="toddler" progress={progress} onUpdateProgress={update} next={nextGame} onMap={() => { setModuleArrival(null); goHome() }}>{moduleMap[screen]}</AdventureModuleFrame>
           <AnimatePresence>
             {moduleArrival === screen && <ModuleArrival ageGroup="toddler" moduleId={screen} profileName={profileName} onStart={() => setModuleArrival(null)} onBack={() => { setModuleArrival(null); goHome() }} />}
           </AnimatePresence>

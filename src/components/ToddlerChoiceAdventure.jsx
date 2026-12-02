@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import confetti from 'canvas-confetti'
+import confetti from '../lib/celebrate.js'
 import { useSpeech } from '../hooks/useSpeech.js'
 import { speakThenAdvance } from '../utils/speechAdvance.js'
 import YaagviCharacter from './YaagviCharacter.jsx'
@@ -20,6 +20,7 @@ export default function ToddlerChoiceAdventure({
   renderVisual,
   renderOption,
   background = 'linear-gradient(145deg,#6d28d9,#db2777 58%,#f97316)',
+  level = 1,
   onBack,
   onDone,
 }) {
@@ -47,7 +48,8 @@ export default function ToddlerChoiceAdventure({
   useEffect(() => {
     const start = event => {
       if (event.detail?.moduleId !== moduleId) return
-      window.setTimeout(() => hearQuestion(questions[0]), 180)
+      const id = window.setTimeout(() => hearQuestion(questions[0]), 180)
+      timersRef.current.push(id)
     }
     window.addEventListener('bloom:module-started', start)
     return () => {
@@ -117,6 +119,7 @@ export default function ToddlerChoiceAdventure({
           <YaagviCharacter state={mascotState} autoIdle={2200} size={72} imageClassName="drop-shadow-md" />
           <div className="min-w-0 flex-1">
             <p className="font-round text-xs font-black uppercase tracking-[.14em] text-[#a33b19]">Today’s little adventure</p>
+            {level > 1 && <p data-testid="tiny-level" className="mb-0.5 inline-block whitespace-nowrap rounded-full bg-[#ffe08a] px-2 py-0.5 font-round text-[11px] font-black text-[#6b3a08]">{'⭐'.repeat(level)} New challenge</p>}
             <p className="font-bubble text-base leading-tight sm:text-xl">{instruction}</p>
           </div>
           <span className="rounded-xl bg-[#3b1607] px-3 py-2 font-bubble text-sm text-white">{questionIndex + 1}/{questions.length}</span>
@@ -145,9 +148,10 @@ export default function ToddlerChoiceAdventure({
                 data-companion-answer={isAnswer ? 'correct' : 'wrong'}
                 whileTap={{ scale: .93 }}
                 onClick={() => choose(option)}
+                disabled={selected !== null}
                 className={`relative min-h-20 rounded-2xl border-[3px] px-2 py-3 font-bubble text-base shadow-md transition sm:text-xl ${
                   isSelected && isAnswer ? 'border-emerald-600 bg-emerald-500 text-white' :
-                  isSelected ? 'border-rose-600 bg-rose-500 text-white' :
+                  isSelected ? 'border-amber-600 bg-amber-100 text-[#6b4519]' :
                   guided ? 'border-amber-500 bg-amber-100 text-[#5b2b0c] ring-4 ring-amber-300' :
                   'border-[#e8c996] bg-white text-[#4a1c0b]'
                 }`}

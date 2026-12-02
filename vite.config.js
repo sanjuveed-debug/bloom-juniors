@@ -2,6 +2,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { resolveDevApiTarget } from './scripts/dev-api-target.mjs'
+import { landingPagesPlugin } from './scripts/landing-pages.mjs'
 
 const devApiTarget = resolveDevApiTarget(process.env.BLOOM_DEV_API_TARGET || '')
 
@@ -36,6 +37,8 @@ export default defineConfig({
       },
     },
     react(),
+    // Gives each free sample its own title, description and canonical link for search engines.
+    landingPagesPlugin(),
     VitePWA({
       registerType: 'prompt',
       includeAssets: ['favicon-bloom-v3.svg', 'bloom-v3-touch.png', 'offline.html'],
@@ -43,6 +46,8 @@ export default defineConfig({
         importScripts: ['/push-handler.js'],
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//, /^\/blog\//],
+        // The 3D Bumi viewer is fetched only when a child opens the preview, never precached.
+        globIgnores: ['**/node_modules/**/*', '**/Bumi3DViewer-*.js'],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\/.*/i,
@@ -70,8 +75,8 @@ export default defineConfig({
         name: 'Bloom Juniors',
         short_name: 'Bloom Juniors',
         description: 'British curriculum learning app for ages 3-9. Phonics, maths, stories, science and more.',
-        theme_color: '#C2410C',
-        background_color: '#FFF7ED',
+        theme_color: '#D8EAF6',
+        background_color: '#D8EAF6',
         display: 'standalone',
         display_override: ['window-controls-overlay', 'standalone', 'browser'],
         orientation: 'portrait',

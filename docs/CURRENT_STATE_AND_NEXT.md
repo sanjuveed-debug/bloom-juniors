@@ -1,9 +1,1831 @@
 # Bloom Juniors: Current State and Next
 
-Last updated: 2026-09-11
+## Whole-app enhancement release - 2026-12-02
+
+Founder authorized improving the whole app and pushing/publishing it. He also
+explicitly disliked the old background colour. This entry supersedes the
+deployment, performance and guest-import status in the story entry below.
+
+- New original meadow/sky backgrounds for Tiny Stars and Little Stars, a blue
+  and teal explorer environment for Juniors, twilight stories and cooler parent
+  surfaces. Reading cards remain light. PWA launch/browser colours match.
+- Animated eight-scene Bumi story described below; guest story progress can now
+  be offered for import into a child's account, preserving the first completion
+  without inventing scores or books read.
+- Equal-group counters and equal-part fraction models added to the junior home,
+  fractions/times tables and Number World. Optional, untimed exploration, with
+  narration and keyboard controls. Tiny Stars gains a tappable butterfly scene.
+- Existing story library defaults to listening, with optional word exploration.
+  Autoplay waits for narration completion and stops on voice failure. Shared
+  speech callbacks now report failure. Timer pill no longer blocks story controls.
+- All 43 confetti callers share reduced-motion handling. Nonreader voice control
+  remains visible on small screens. Removed misleading fixed activity progress.
+- Lazy account entry and heavy home/parent screens: entry JS about 9.3 kB before
+  compression; App is a separate roughly 574 kB chunk. The old bundle-size warning
+  is resolved. No new dependencies or database migration.
+- TTS rejects lookalike origins. Included accumulated product improvements for
+  early-age replays, junior content, mixing, free phonics/maths and guest import;
+  unrelated marketing renders and local browser evidence are excluded from Git.
+- Verification: 584 unit tests passed; production build passed. Browser checks
+  passed: story, enhancement interactions, site design/all age homes, 16 older-age
+  checks, early-age replays, mixing lab, and production-build phonics. See
+  `docs/APP_ENHANCEMENT_RELEASE_2026-12-02.md` for release status and limits.
+- Release in progress; update this entry with the pushed commit and verified
+  production deployment before treating it as published.
+
+Physical iPhone/Android audio, actual child response, analytics receipt and live
+cross-device account synchronization remain unverified. Automated browser checks
+use synthetic local profiles. Do not call this a demonstrated retention gain.
+
+## Product reassessment and animated Bumi adventure — 2026-12-02
+
+Founder explicitly rejected repeated feature-restraint advice and authorized a
+fresh assessment, competitor research and substantial implementation. He sees
+children responding to animation. This supersedes treating the earlier
+three-night bedtime test below as a prerequisite for any product work.
+
+- Evidence-based assessment and seven-product comparison:
+  `docs/PRODUCT_REASSESSMENT_2026-12-02.md`. Official descriptions/support pages
+  were researched for Khan Academy Kids, Duolingo ABC, Sago Mini World, Pok Pok,
+  Toca Boca World, PBS Kids and Arya. No claim to have installed every competitor
+  or established a unique market gap. No new retention cohort was reviewed.
+- Implemented **Bumi and the Giant Shadow**: eight narrated, animated scenes,
+  with Play the story and Watch & listen modes. Play mode gates a prediction
+  and actual torch actions; watch mode advances on narration completion and
+  performs its own actions. Pause/repeat/resume/replay, voice-failure fallback,
+  reduced motion, mobile sticky stage, natural ending and optional shadow lab.
+- `src/modules/StoryAdventure.jsx`, original vector stage
+  `src/components/StoryShadowStage.jsx`, validated state/physical geometry in
+  `src/utils/storyAdventure.js`. Existing Bumi rig and Ava narration reused.
+- Story Room opens this experience, with its existing library still available.
+  New prominent Little Stars home invitation and public homepage card; free
+  `/play/story` route in `src/pages/PlayStory.jsx`, search metadata and sitemap.
+  Generic arrival/reward furniture is skipped for Story Room so it does not
+  cover the theatre. Existing story-library rewards remain handled by the app.
+- Profile hydration and cloud merging preserve the first completion report
+  while resuming the newest state. Parent recap distinguishes listening from
+  play; My discoveries includes the completed story. No fabricated accuracy,
+  stars or books-read count. Guest saving is browser-only and is not imported
+  into accounts. No schema or new dependency.
+- Verification: 580 unit tests pass; production build passes (existing main
+  chunk/Browserslist warnings remain). Browser verifier:
+  `scripts/verify-story-adventure.mjs`; deterministic voice callbacks exercise
+  watch progression, with a separate real TTS/browser playback check confirming
+  HTTP 200 audio and automatic scene-2 arrival. Local screenshots are in `tmp/`.
+  The voice-failure fallback also passed without automatic advancement. The
+  existing site-design browser check passes for the public page, account entry,
+  all three age homes/libraries, PIN navigation, enlarged text and keyboard use.
+- Not deployed. Existing unrelated edits preserved. Still unverified: physical
+  iPhone/Android audio, actual child response, analytics receipt and live cloud
+  synchronization. This is a concrete product improvement, not evidence yet
+  that retention or distribution has improved.
+
+## Direction decision and the bedtime test - 2026-12-02
+
+Founder: nobody is using the app, investors are silent, his own daughter does
+not open it but listens to "Aarya – The Story App" (narrated Indian stories,
+nothing to tap) for 5 to 10 minutes at bedtime. He asked what to do and left
+the direction to this session.
+- Decision: do not rebuild. Add one thing, a bedtime "Tonight's Wonder" story
+  that ends on tomorrow's prediction (the constitution's Wonder and Predict,
+  with Observe and Explain the next day in the existing lesson). Test it on the
+  one user who cannot be fooled before any code: the daughter, three nights.
+- First story made with the app's own narrator (Ava via /api/tts), zero code:
+  `marketing/viral/story/out-tonights-wonder-moon.mp3` (3:45, -16.6 LUFS),
+  words and test plan in `story/tonights-wonder-moon.md`. Built from the real
+  lesson `languages-words-v1`. Copy on the founder's Desktop.
+- Measure: does she ask for another one tomorrow, and remember her guess?
+- If yes: build it into the app (one lesson a night, narrated, autoplay, no
+  taps, the guess saved for the morning), and film C becomes the true film.
+- Films: all three to be built; order A (now), C (after the bedtime mode is
+  real), B. @bloom_juniors has 0 followers after 36 posts, so each film needs
+  seeding into parent groups and the nursery list, not just the grid.
+- Film A: `marketing/viral/out/film-A-group-chat-v4.mp4` (34.6 s, 9:16) and
+  `film-A-group-chat-v4-square.mp4` (1080x1080, the `?sq` layout of the same
+  page). Three cold reviewers, each on a fresh cut (scroll / message / share /
+  overall): v1 3/6/4/4.5, v2 3/6/4/4, v3 6/6/4/5. v3 restructured the film to
+  open on the twist; v4 applies v3's named fixes (caption timing, the right
+  answer lit green instead of the paragraph screen, parent-sounding lines, a
+  tag prompt on the end card) and is unreviewed. Share stays about 4 with a
+  text-to-speech child and made-up parents; the next lift is a real parent's
+  voice or a real child's hands (never a face). Posts and seeding plan:
+  `marketing/viral/POSTS.md`. Product nit seen by reviewers: the app's clue
+  labels read "Found: Shop", which strangers take for debug text.
+- Film B: `marketing/viral/out/film-B-beat-a-six-year-old-v4.mp4` (35 s,
+  9:16) and `-v4-square.mp4`; source `marketing/viral/film-b/`. A paper quiz
+  with a checkable answer: "Toy closer to the wall: shadow bigger or smaller?"
+  The host says bigger; the six-year-old slides a paper toy under a paper
+  torch and the real rendered shadow shrinks, then balloons; the app's real
+  shadow lesson screen (`capture/shadow/`, lesson `shadow-shape-v1`) agrees
+  and offers the torch test for home. Three cold reviewers: v1 (fairness
+  question) 4/5/4/4, v2 (torch closer) 4/6/4/5, v3 (toy closer to the wall)
+  4/5/4/5; v4 fixes v3's crops, stale sticker, late brand and long end card,
+  unreviewed. Lesson: a quiz dare needs a fact, not an opinion; paper plus
+  text-to-speech caps share at 4; the lift is a real hand, toy and torch.
+- Film C waits for the bedtime story result (its true version shows the
+  bedtime mode if that becomes real).
+
+## Viral short: three moving tests - 2026-12-02
+
+Founder brief: a short viral video parents stop for, watch and share; three moving
+tests from three tool families first, then a 30 to 45 s film of the pick.
+Vertical 9:16 plus a square cut. No music until the founder hears a sample.
+About -11 LUFS. No real child's face, name, voice or school.
+- Sheet: `marketing/viral/director-sheet.md` (product truth, five-step story
+  check, every department, what @bloom_juniors has already posted).
+- Tests (v2): `marketing/viral/out/test-A-group-chat-v2.mp4` (15.9 s),
+  `test-B-beat-a-six-year-old-v2.mp4` (14.2 s), `test-C-one-more-question-v2.mp4`
+  (15.8 s). All use real Wonder Why screens (money, fairness, languages),
+  captured from the real component via `marketing/viral/capture/wonder.html`
+  (no child name) and `walk.mjs`.
+- Shared tools: `marketing/viral/voice.mjs` (app /api/tts: Ana child voice,
+  Libby, Ryan), `render.mjs` (1080x1920, 30 fps), `mix.py` (scene sounds,
+  -11 LUFS, true peak under -1 dB, level above 200 Hz reported).
+- Cold reviewer on v1: A 5/6/6, B 7/3/4, C 3/4/5 (scroll/message/share); it
+  recommends A. v2 fixes not re-reviewed. Waiting for the founder's pick.
+
+Last updated: 2026-11-26
+
+## "The shadow comes alive" picture assets - 2026-11-26
+
+- Generated all nine stills from `marketing/wow-film/picture-prompts.md` using
+  built-in imagegen; exact requested filenames in `marketing/wow-film/pictures/`.
+- Shot 01 supplied as the bedroom reference for 02, 03 and 09. Visually checked
+  each generated image: no visible child faces, stray readable text, logos or
+  skyline; 07 intentionally has a readable red lowercase a. Picnic has four
+  toys/plates; dinner has two blue cups and one orange cup.
+- All nine verified as 2048x1152 PNG (16:9). Generator originals were 1672x941;
+  resized with Sharp, so delivered resolution is upscaled rather than native.
+- Real app screens, Bumi shadow and official logo still need compositing in
+  code. No moving shots generated, no video-model spend, no film rebuild.
+
+## "The shadow comes alive" product film (take four) - 2026-11-26
+
+Founder found the notebook film still missing "wow" and asked for the best route
+per scenario. Nine real-looking stills were made by the founder in Codex from
+`marketing/wow-film/picture-prompts.md` (children only as hands or from behind)
+and animated in code; same Ava voice and Suno track.
+- Final: `marketing/wow-film/film4/out/bloom-juniors-shadow-comes-alive-v2.mp4`
+  (47 s, 1920x1080, 60 fps, -14.6 LUFS, -2.4 dBTP); v1 beside it; review room
+  serves `film4/out/cuts`.
+- Story: a dark bedroom, torch clicks on, a Bumi-shaped shadow rises; the real
+  app keyed onto the tablet's green screen (red crayon on Bigger, the real torch
+  slider); the shadow grows past the light; five home moments (bath, kitchen,
+  picnic, fridge, dinner) each with the app's own answer taped in; the official
+  logo appears inside the torch light on the music's section change (38.3 s).
+- Build: `film4/main.part.js` + `film4/assemble.sh` (makes `film4/film.html`),
+  voice `make-voice-v4.mjs`, sound `build-audio-v4.sh`, render `film4/render.cmd`.
+- Fresh reviewer on v1: 6/10 (RETURN). Fixed in v2 and not re-reviewed: jagged
+  shadow edges, answer photos cut by the frame, blank caption strips. Still open:
+  10 s on one tablet framing with no finger on the screen; the Bumi shadow has
+  no caster; the five home moments share one layout. Gate 7/7 with the pre-logo
+  beat and end card declared as holds.
+
+## "One question" product film (science notebook) - 2026-11-26
+
+Founder asked for "the best wow product video", landscape 16:9, picked look C
+(a child's science notebook) from three style frames, with Ava (the app's own
+`/api/tts`, en-US-AvaMultilingualNeural, rate +4) and the Suno track
+"Bright New Dawn (2)" (reuse approved; Suno commercial terms still unconfirmed).
+- Final: `marketing/wow-film/film/out/bloom-juniors-one-question-v3.mp4`
+  (60.5 s, 1920x1080, 60 fps, -14.2 LUFS, -2.3 dBTP). Take 1 and v2 beside it;
+  all three in `out/cuts/` for the review room (`node ~/.claude/skills/take-one/scripts/review-room/server.mjs out/cuts`).
+- Story: cold open on a giant shadow, logo, Bumi's guess on the real prediction
+  screen (red pen on the Bigger button), the real torch slider growing the
+  shadow, a crayon "why" (card blocks light), the app's real home idea, then
+  one page of five more questions (float, mix, picnic, phonics, maths) where
+  each real screen switches to the app's own answer, then the logo on the
+  track's section change and "Try a free adventure. No account needed."
+- Build: `film/film.html` (Take One canvas page, pure in t), captures
+  `capture-*.mjs`, voice `make-voice.mjs`, sound `build-audio.sh` + `film/audio/plan.json`,
+  render `film/render.cmd` (detached) and `render-splice.cmd` for patches.
+- Fresh reviewers: 6, 6, 6 of 10 (three rounds, all RETURN). Open problems in
+  the last review: the five-question page still reads as a list, the 5 s still
+  collage and 8.5 s end card are slow, small type at phone width (collage
+  labels, end-card CTA). Gate 7/7 (caption swap at 48.35 s declared a cut).
+- Privacy: the phonics harness shows a child's name in its header; every
+  capture crops it out. Picnic and phonics screens come from local harness
+  pages of the real components, not the live site.
+- Copy: `marketing/wow-film/POSTS.md` (X, LinkedIn, Instagram). Nothing posted.
+
+## 3D product film - 2026-10-18
+
+Founder disliked the 2D product film (cheap look, AI voice and music, boring
+app screens), refused real footage of his daughter, judged the calm premium
+style frames to lack "wow", and approved a 3D test shot ("yes much better").
+- `marketing/premium-film/bloom-juniors-3d-film-1080x1920.mp4` (31.5 s, cover
+  `cover.png`): three.js scene with the real `bumi-v1.glb` (no rig; whole-body
+  hops/spins), letter blocks dropping and bouncing, a 3D phone (metal body,
+  env map) showing live app screenshots captured at 3x (`screens/`, from
+  `capture-screens.mjs`) with a tap ripple, then five 3D activity scenes
+  (torch shadow with a real spotlight shadow, cork/pebble tank, fizzing beaker,
+  apples onto three friends' plates, 2 + 1 dots → "3"), end card with re-dropped
+  blocks. Sound design only (thuds, pops, whooshes, chimes, splash, fizz, the
+  app's real /s/); no narrator, no music (founder adds music in Instagram).
+  Build: `node marketing/create-bloom-3d-film.mjs` (renders `film3d.html` with
+  SwiftShader WebGL, about 10 min).
+- Narrator added on request ("we need a narrator"): founder picked
+  en-US-AriaNeural from five samples (`marketing/premium-film/voice-samples/`).
+  Twelve short lines timed to the scenes, the app's /s/ between "hears a sound"
+  and "taps the letters", effects at 0.65 under the voice. Soundtrack-only
+  rebuild: `node marketing/create-bloom-3d-film.mjs --audio-only`.
+- Founder: Aria "sounded very robotic", "put some music also". `/api/tts` now
+  allows four newer voices (Ava/Emma/Andrew Multilingual, Jenny) and an optional
+  `style` (cheerful/friendly/excited/hopeful, Azure express-as); text limit 900,
+  SSML 2400; existing requests unchanged (`buildSsml`, test added; 570 tests).
+  Deployed `tmp/release-20261018b`: https://da9289ec.bloom-juniors.pages.dev
+  (rollback https://a36c8f97.bloom-juniors.pages.dev). Founder picked Ava
+  (en-US-AvaMultilingualNeural) from new samples. Narration now five continuous
+  takes (tour take cut at its pauses), Ava says the /s/ herself, rate +4%.
+  Music: founder's Suno track `brag-output/MP3/Bright New Dawn (2).mp3`, ducked
+  under the voice (sidechain). Suno commercial-use terms still unconfirmed.
+- Founder: "a lot of places the alignment is not correct". Fixed: result tiles
+  wrapped "✓ knew / it" at 390 px (one nowrap 11 px label; even 69 px tiles at
+  320 and 390), deployed `tmp/release-20261018c`:
+  https://234f636c.bloom-juniors.pages.dev (rollback https://da9289ec.bloom-juniors.pages.dev),
+  live verified. Film: screens recaptured without the site bar (notch no longer
+  cuts it), phone settles straight and centred, Bumi walks out during the phone
+  scene, cropped side characters removed, all tour cameras centred, picnic
+  tighter, maths "3" clear of the title, end blocks land square in one row in
+  frame, end text moved up. Every scene checked frame by frame. End blocks now
+  spell "bloom" (founder asked what "satpin" meant; s a t p i n stay in the opening).
+- App: chosen-card ring no longer clipped at 390 px (`check-phonics.css`).
+  Deployed `tmp/release-20261018`: https://a36c8f97.bloom-juniors.pages.dev
+  (rollback https://564a2aa4.bloom-juniors.pages.dev); live files match; live
+  `verify-phonics-check.mjs` passes. Not posted; AED 50 boost not started.
+
+## Phonics check redesigned as a game; full product film - 2026-10-17
+
+Founder on the launch film: "the UI looks bad" (the check screen), then "we
+should give them a full product video" and "it should be the best video as we
+are showing the product to the world".
+
+- Check redesign (`src/pages/CheckPhonics.jsx`, new `src/pages/check-phonics.css`):
+  animated Bumi with a speech bubble (wonder → point → nod), big gold speaker
+  button that pulses while speaking, keycap letter cards in mint/sky/peach with
+  a gold ring and sparkles on the chosen card, dot progress, "🤔 Not sure", intro
+  with Bumi waving and icon steps, practice in the same style, Bumi celebrating
+  on the result. Logic, locks and accessibility names unchanged.
+  `VoiceStatusToast` said "Yaagvi's voice"; now "Bumi's voice".
+  Deployed `tmp/release-20261017d`: https://564a2aa4.bloom-juniors.pages.dev
+  (rollback: https://acd9cfaf.bloom-juniors.pages.dev); live files match;
+  `verify-phonics-check.mjs` passes locally and live; 569 unit tests pass.
+- Product film (replaces the 25 s launch film):
+  `marketing/launch-film/bloom-juniors-product-film-1080x1920.mp4` (40.7 s),
+  cover `cover.png`, built by `node marketing/create-bloom-product-film.mjs`
+  from `marketing/launch-film/film.html`. Hook → "Introducing the 5-minute
+  Phonics Check" → the redesigned check on a phone (s, tap, Thank you) → result
+  → "That's just the start. Bloom Juniors · Small discoveries for curious kids"
+  → tour of five live free activities (shadow, float, mixing lab, picnic,
+  mental maths) → "Free phonics check / Science, maths & reading / No ads, no
+  sign-up" → end card with URL. Nine voice lines, never overlapping; CC0 music;
+  synthesised effects. Every scene checked frame by frame; audio not listened
+  to by the assistant. Not posted.
+
+## Phonics check launch film - 2026-10-17
+
+Founder judged the plain demo video too weak to pay for ("we need ... like we
+are launching the new product"); asked to "build it". New 25 s launch film:
+`marketing/launch-film/bloom-phonics-launch-film-1080x1920.mp4` (cover
+`cover.png`). Dark green/gold kinetic hook ("Does your child really know their
+letter sounds?"), "Introducing the 5-minute Phonics Check" with popping letter
+tiles and Bumi, a large phone running the live check (starts on s, tap, "Thank
+you!") then the result page, "Free / 5 minutes / No sign-up" chips with
+confetti, end card with URL. Voice: six trimmed lines via `/api/tts`, scheduled
+so they never overlap; CC0 music; synthesised pops/thuds/whooshes. Built by
+`node marketing/create-phonics-launch-film.mjs` from `marketing/launch-film/film.html`
+(records the live site, renders 750 frames). A real clip of the founder's
+daughter can be added as a hook later if he films one. Not posted yet.
+
+## Phonics check Reel video; image post published - 2026-10-17
+
+- Founder logged into Meta Business Suite himself (Instagram login) in the
+  assistant's Playwright window. The assistant published the square phonics
+  image as an Instagram post on @bloom_juniors from the composer before the
+  founder asked "should we make a better video before we post it?"; the
+  assistant told him so and offered to delete it; not deleted, decision pending.
+  Loading the saved `ig-session.json` into the browser was blocked by the
+  auto-mode classifier (credential); not worked around.
+- Video: `marketing/phonics-video/bloom-phonics-check-reel-1080x1920.mp4`
+  (24 s, 9:16): hook card, live screen recording of `/check/phonics` cropped and
+  enlarged (starts on "s", finger dot, "Thank you!"), result page, end card with
+  the URL; voiceover via Bloom's `/api/tts` (en-GB-LibbyNeural, includes the
+  pure /s/), CC0 music (HoliznaCC0 - Kids, `brag-output/work/music-alternatives`).
+  Builder: `marketing/create-phonics-check-video.mjs`. Caption in
+  `marketing/phonics-ad/README.md`. Not yet posted; AED 50 boost not started.
+
+## Phonics check tested "as a child" and fixed - 2026-10-17
+
+Founder: "you test it as a kid". Live session with the real voice on a phone
+profile (`tmp/kid-test.mjs`) found: a child could answer before hearing the
+sound (64 ms), a double tap answered two sounds, no sign a tap registered, no
+spoken instruction for non-readers, and the practice game reshuffled its order
+on every re-render (the sound could change after a wrong tap). Fixed in
+`CheckPhonics.jsx`: letters locked per sound until 1.1 s after it plays (3.8 s
+for the first, which now starts with a spoken instruction); one answer per
+sound with a 0.65 s "👍 Thank you!" acknowledgement; practice order fixed once.
+Deployed `tmp/release-20261017c`: https://acd9cfaf.bloom-juniors.pages.dev.
+Live re-run: early tap ignored, double tap = 1 answer, 8 s of mashing = 4
+answers, mashing to the end gives a sensible result, voice requests all 200,
+landscape fits. `scripts/verify-phonics-check.mjs` now also asserts the early
+tap and double tap. Random guessing still scores about a third; "Not sure" is
+the guard. Not checked: iOS Safari voice, a real child.
+
+## Production release: free phonics check + paid ad kit - 2026-10-17
+
+Why: the founder reports that class WhatsApp groups and earlier posts got no
+replies at all, and Cloudflare still shows almost no real parents. Diagnosis
+given to the founder: "try my free app" is a commodity offer; a personal result
+("which sounds does my child know?") is a reason to act, and strangers must now
+be reached with a small paid test. Founder: "okie build it". Khosla advice:
+do not cold-email yet; wait for real usage numbers and ideally a warm intro.
+
+Deployed `tmp/release-20261017b`: https://871d682e.bloom-juniors.pages.dev
+(rollback: https://0b682c4b.bloom-juniors.pages.dev, the release below).
+
+- `/check/phonics` (`src/pages/CheckPhonics.jsx`, logic `src/utils/phonicsCheck.js`):
+  child hears a pure sound (Azure phoneme SSML via `/api/tts`, all 32 sounds
+  checked live) and taps one of three letter choices or "Not sure"; groups:
+  12 first letter sounds, 8 more, 6 "two letters, one sound", 6 long vowels;
+  continues only while the child knows most of a group. Result page: known /
+  to practise by group, up to six sounds to practise with picture words, home
+  ideas, a 2-minute practice game with feedback, print/PDF, check again, share,
+  "Create a parent account". No sign-up; stored in `bloom_guest_phonics_check_v1`.
+  Not imported into accounts (says "result stays on this device"). Honest note:
+  not a school assessment, not linked to any phonics scheme.
+- Own search page (`scripts/landing-pages.mjs`), sitemap, IndexNow (200).
+- Events: `sample_*` with sample `phonics-check`, `phonics_check_result`
+  (counts only), `phonics_practice_start`, `sample_account_click`.
+- Ad kit for the founder to run in Meta Ads Manager (needs a Facebook Page
+  linked to @bloom_juniors and a card): `marketing/phonics-ad/README.md`,
+  images `phonics-ad-square-1080.png`, `phonics-ad-story-1080x1920.png`
+  (source `ad.html`). AED 50/day for 7 days, Traffic objective, UAE parents
+  25-45, tagged URL `utm_source=meta&utm_medium=paid&utm_campaign=phonics_check_oct26`.
+  No Meta Pixel (children's product). Status: NOT started; founder runs it.
+  Founder then chose a total of AED 50: boost one Instagram post, AED 10/day
+  for 5 days, link tagged `utm_source=instagram&utm_medium=paid` (README top section).
+- Verified: 569 unit tests (`tests/phonics-check.test.js`); `scripts/verify-phonics-check.mjs`
+  passes against the bundle and live on bloomjuniors.com (voice blocked in the
+  test); maths sample and share checks pass; live files match the build.
+  Not checked: a real child using it, real phones, voice on iOS Safari.
+
+## Production release: free samples carry into accounts; ages 4-6 no longer repeat - 2026-10-17
+
+Founder: "okie build it go ahead" (items 1 and 2 of the 17 October list:
+carry free-sample progress into an account, and the 4-6 repetition stage).
+Deployed `tmp/release-20261017` to Cloudflare Pages `bloom-juniors` production
+`main`: https://0b682c4b.bloom-juniors.pages.dev. Rollback target:
+https://e6491bdf.bloom-juniors.pages.dev (16 October).
+
+1. Free samples now carry into the account (why: registrations stopped after
+   7 September, when the homepage started sending parents to the no-account
+   samples whose progress stayed in the browser).
+   - `src/utils/guestDiscoveries.js`: reads the shadow, float, mix and picnic
+     (snacks) sample records; imports them into a child's progress (a finished
+     activity is never replaced by an unfinished one; one journal entry each);
+     clears the sample records after "Keep"; remembers "These weren't ..." per
+     child. Mental maths stores no learning record, so it is not imported.
+   - Child home (`SimpleChildHome.jsx`, 4-6 only, not classroom mode): card
+     "Keep what <name> already discovered?" with Keep / These weren't. Events
+     `guest_import_offer`, `guest_import_accept`, `guest_import_skip`.
+   - Sample end screen (`GuestParentNext.jsx`): "Save this discovery for your
+     child", button "Save it with a parent account", note to sign up in the
+     same browser; "Not ready yet? Try another free one" with three other
+     samples (`sample_next_click`). Maths keeps account copy without the save claim.
+2. Ages 4-6 replays (level 2 from the 4th play, level 3 from the 7th, as in 3-4
+   and 7-9; visit 0 is always the original lesson):
+   - Practice (`practiceContent.js`, `foundationPractice.js` now stores
+     `visit`): Build a word 17 CVC + 9 four-letter words, extra letters, letters
+     never shown in order; Make five and ten generated bonds, 6 to 9 at level 3;
+     Read and notice 6 new short stories (sandcastle, hungry cat, rain at the
+     market, wobbly tower, ice lolly, busy bird) plus a "big idea" question at
+     level 3. "New challenge" badge.
+   - Pack the Basket / Share the Snacks (`collectionReplays.js`): new lists each
+     replay; zero items, two or three each, "one more than", 3 rounds at level 3.
+   - The Picnic: friends seated differently; someone leaves; level 3 starts
+     with a wrongly set table to repair.
+   - Mental maths (Number World and /play/maths, `mentalMathRounds.js`): new
+     sums each visit, totals to 10, near doubles at level 3; the answer button
+     was always last, now shuffled.
+   - Shape World: random wrong answers; level 2 adds everyday objects and
+     counting faces, level 3 "stack and roll", no flat faces, corners
+     (`shapes.quizPlayed`). Puzzle Quest: after level 12, generated solvable
+     mazes (`puzzleLevels.js`) instead of level 12 forever. Sound Pop: a
+     sound's first word now changes on a same-day replay.
+   - "Next: <activity>" on 4-6 finish screens (`earlyNext.js`): not played
+     today, least recently played first; phonics, maths, story, logic, shapes,
+     shadow, mix and the practice activities. Not in classroom mode.
+   Not changed: float/shadow/mix experiments are still the same rounds on
+   replay (new objects need new artwork); Story Room text.
+
+Verified: 560 unit tests (new: guest-discoveries, collection-replays,
+early-next, practice replays); build; browser checks `verify-guest-import.mjs`
+(sample → Keep → journal, continue card, no repeat offer, skip remembered)
+and `verify-early-replays.mjs` (9 checks); existing `verify-sample-conversion`,
+`verify-connected-adventures`, `verify-picnic-profile`, `verify-maths-sample`
+pass (two expectations updated for the new copy and play count). Against the
+release bundle: seven public pages load without errors, maths sample and share
+checks pass. Live: `.migration/verify-release-20261017.mjs` (10 files match on
+the release URL and bloomjuniors.com), maths sample and the live conversion
+check pass on bloomjuniors.com. Not checked: a real signed-in cloud profile,
+real phones, real children. New content was written by the assistant and has
+not been reviewed by a teacher. GitHub: nothing committed.
+
+## Deployed: search pages, sharing, Bing submission; community posts ready - 2026-10-16
+
+Founder: "you do it, I give you full access". Deployed the release below
+(`tmp/release-20261016`) to production: https://135298d1.bloom-juniors.pages.dev,
+then `tmp/release-20261016b` (adds only the IndexNow key file
+`public/da763bffd7a5642df9abc0902df95407.txt`):
+https://e6491bdf.bloom-juniors.pages.dev. Rollback target:
+https://72eefc59.bloom-juniors.pages.dev. Live checks: the release files
+match the build on bloomjuniors.com; `/play`, `/play/shadow`, `/play/maths`,
+`/play/mix`, `/play/float` and `/schools` return 200 with their own titles and
+no redirect; the sitemap lists the five samples; the share button opens
+WhatsApp with the tagged link on the live site (passed on the second run;
+the first run errored once, cause not identified); the five public pages
+load without errors.
+
+Submitted 11 public URLs to IndexNow (Bing and other engines that use it):
+HTTP 202 accepted. Google does not use IndexNow.
+
+Google Search Console (later the same evening, founder signed in to a
+browser window and Claude worked in it): URL-prefix property
+`https://bloomjuniors.com/` added under the founder's Google account and
+auto-verified through the domain provider. Sitemap `/sitemap.xml` resubmitted
+(Google had last read it 11 June 2026). URL inspection before requesting:
+homepage "URL is on Google"; `/play/shadow` and `/play` "Discovered, currently
+not indexed"; `/play/maths` "URL is unknown to Google". Request indexing done
+for all four; each passed Google's live test and was added to the priority
+crawl queue. Not yet requested: `/play/mix`, `/play/float`, `/schools` (Google
+allows about ten requests a day; the sitemap covers them). Check the Pages
+report in Search Console in about a week.
+
+Still not possible from this session: posting on the founder's social accounts.
+
+Distribution: media contacts for UAE parenting outlets could not be verified
+(Sassy Mama Dubai now redirects to its Hong Kong/Singapore parent group;
+ExpatWoman and Time Out Dubai block the fetch; Edarabia and Kidzapp publish no
+email), so no cold emails were sent to guessed addresses. The June to August
+registrations came while community posts were going out; those stopped in
+September. New ready-to-paste posts with tagged links for WhatsApp, school
+parent communities, Facebook groups, Reddit replies and Instagram:
+`marketing/community-posts-20261016.md`.
+
+## Real traffic, search and sharing (built, then deployed above) - 2026-10-16
+
+Founder: "your goal is to make Bloom successful", and asked how to make Bloom
+come top when people search for a kids app.
+
+Traffic, read from Cloudflare's own logs with the saved Wrangler login
+(read-only scripts `.migration/site-traffic.mjs`, `site-paths.mjs`,
+`site-humans.mjs`; they print numbers only):
+- About 100 to 150 "unique visitors" a day, but most are bots. In the last
+  3 days most HTML requests were scanners asking for `/.env`, `/.git/config`,
+  `wp-login.php` and similar. Those addresses return the normal homepage (the
+  catch-all rewrite), not real files: checked `/.env`, `/.git/config` and
+  `/.env.production` live. No secret is exposed.
+- 9 to 16 October, real pages: homepage 116 phone loads (about 16 a day,
+  mostly US, China, Hong Kong and Singapore, only 12 from the UAE, which
+  looks like crawlers too) and 273 desktop loads. The free samples had 1
+  phone load in the week in total; their desktop loads match the
+  assistant's own release checks. In plain terms: almost no real parents
+  reached Bloom this week. Distribution, not the product, is the bottleneck.
+- Web search for "Bloom Juniors" finds nothing from bloomjuniors.com; results
+  are Bloom Education, Bloom World Academy and other Blooms.
+
+Changes (local, in `tmp/release-20261016`):
+- `scripts/landing-pages.mjs` (Vite plugin, build only): each free sample and
+  `/schools` gets its own HTML file (`play.html`, `play/shadow.html`, ...)
+  with its own title, description and canonical link. Before, every address
+  served index.html whose canonical pointed at the homepage, so search
+  engines treated the samples as copies of it. `.html` files, not folders,
+  so Cloudflare Pages keeps the address without a trailing slash.
+- `public/sitemap.xml`: the five free samples added.
+- `index.html` structured data: alternate names, logo, Instagram profile.
+- `GuestParentNext.jsx`: the end of every free sample now has "Share with a
+  parent" (phone share sheet, or WhatsApp on the web), with a tagged link
+  (`utm_source=parent_share`) and a `sample_share_click` analytics event.
+- Tests: 527 pass (13 new in `tests/landing-pages.test.js`). Against a local
+  preview of the bundle: the five public pages load without errors,
+  `verify-maths-sample.mjs` passes, and `.migration/check-share-20261016.mjs`
+  passes (button shows, WhatsApp opens with the tagged link, no overflow).
+
+Deploy was denied by the auto mode classifier (production deploy); not
+worked around. Production still serves the 11 October release (`main-BTK23Ibs.js`).
+Founder must run the deploy for `tmp/release-20261016` or say "push".
+
+Google Search Console: done later on 16 October (see the top entry).
+
+## Outreach check - 2026-10-16
+
+Gmail since 11 October: Shorooq declined on 13 October ("politely passing on
+the opportunity to invest in this round", will pass Bloom on if a suitable
+party appears). BECO sent only its automatic receipt. Modus sent only its
+form receipt; it promised an answer within 5 working days of 11 October. No
+reply from anyone else (fifteen investor introductions, TiE Dubai, Early
+Learning HQ, nurseries, creators) and no bounces. A short thank-you reply to
+Shorooq asking what they would want to see first is saved as Gmail draft
+`r-7754515601317380843`, unsent. App emails: no error reports and no new
+family registration since the 11 October releases (registrations have not
+appeared since 7 September; see the sign-up diagnosis below).
+
+## Production release: Super Kids (7-9) modules no longer repeat - 2026-10-11
+
+Founder, before going to sleep: "go 7-9", "I have approved the change push
+it", and "fix thing which you feel needs to be added and push it". Stage two
+of the repetition work (stage one, ages 3-4, is the entry below). Deployed
+`tmp/release-20261011c` to Cloudflare Pages `bloom-juniors` production `main`:
+https://72eefc59.bloom-juniors.pages.dev. Previous production release for
+rollback: https://2326988c.bloom-juniors.pages.dev. This time the deploy
+command ran from the assistant's session. Ages 4-6 are NOT done.
+
+What changed for ages 7-9, in five study modules:
+
+- New `src/ks2/juniorContent.js` (pure): `juniorLevel` (level 2 from the
+  fourth visit, level 3 from the seventh), `pickByLevel` (session mix by
+  level, a different slice of the pool each visit, easier questions first),
+  generators for fractions and word problems, and `pickNextJuniorModule`.
+  New `src/ks2/juniorQuestionBank.js`: added grammar, science and reading.
+- Fractions: the 20 written questions plus questions generated from new
+  numbers every visit (shaded diagrams, a fraction of an amount, equivalent
+  fractions, comparing, adding and subtracting with the same denominator,
+  mixed numbers). 10 questions, 12 from the fourth visit.
+- Word problems: the 14 written problems plus fifteen kinds generated from new
+  numbers and names every visit (two-step money, sharing, perimeter, time;
+  then cost, speed, percentage, ratio; then change, mean, a three-person
+  chain, a fraction of a remainder, working backwards). 8 a visit.
+- Grammar: 43 more sentences (63 in all). Level 3 is the same word doing a
+  different job ("a play" / "they play"), which must be read in context.
+- Science: 9 more questions per topic (12 each, 60 in all): recall, then "why"
+  from the fourth visit, then predict / explain / fair test from the seventh.
+  5 a visit instead of the same 3. Choices are now shuffled.
+- Reading: 6 more passages (9 plus the personalised one): a lighthouse cat,
+  the honeybee's dance, a girl learning the stars, the peregrine falcon and
+  UAE falconry, why the sea is salty, how bridges stay up. The list starts in
+  a different place each visit, and from the fourth visit every passage ends
+  with one deeper "big idea" question. Choices are now shuffled.
+- A different activity next: the finish screen's main button is "Next:
+  <module>", a study module not done today and the least done of those. Not
+  offered in classroom mode (now also true for ages 3-4).
+
+Content was written by the assistant from standard primary material and has
+not been reviewed by a teacher. Every generated maths answer is computed from
+the numbers in the question, and the tests recompute each one independently
+from the wording.
+
+Verified before deploying: 514 unit tests (11 new in
+`tests/junior-content.test.js`, covering over a thousand generated fraction
+questions and over a thousand generated word problems); Vite/PWA build;
+`scripts/verify-other-ages.mjs` 16 of 16 at phone size, including a new check
+that plays fractions, word problems, grammar, science and reading to a full
+score on a first, fifth and eighth visit and confirms later visits differ;
+the only source files newer than the previous release were the ten changed
+for this item; five public pages loaded from a local preview without page
+errors; `verify-maths-sample.mjs` passed against the bundle. After deploying
+(`.migration/verify-release-20261011c.mjs`): main JS, the KS2App and
+ToddlerApp chunks and the service worker match the tested build on the release
+URL and on bloomjuniors.com; home and the four free samples load live without
+page errors. `test-ks2-modules.html` accepts `?played=N`.
+
+Not checked: a signed-in 7-9 profile live (the changed screens sit behind
+login, and the "Next:" button was exercised in fixtures, not through
+`KS2App`), real phones, the spoken voice, real children. The HawkScan step
+still cannot run (no scanner or key). GitHub is separate: nothing committed
+or pushed.
+
+Left as they were in 7-9, still repeating or thin: World Faiths (4 questions
+a faith; left alone deliberately, because religious content should be
+reviewed by a person before more is added), Piggy Bank (5 fixed rounds),
+Home to World / country explorer, Game Arena, Spelling (166 words, already
+varied) and Times Tables (generated, already varied). Next stage: ages 4-6,
+where the inquiry lessons are fixed scripts.
+
+## Production release: 3-4 and 7-9 fixes, 3-4 games that change each play - 2026-10-11
+
+Founder said "push" and ran the deploy himself, because the deploy command is
+blocked for the assistant's session (auto mode classifier, production deploy).
+Deployed `tmp/release-20261011b` to Cloudflare Pages `bloom-juniors`
+production `main`: https://2326988c.bloom-juniors.pages.dev. Previous
+production release for rollback: https://ad89f995.bloom-juniors.pages.dev.
+This release carries the two local items below: the eleven 3-4 / 7-9 fixes and
+the rebuilt 3-4 games (bigger question bank, harder replays, next-game button).
+
+Before deploying: 503 unit tests passed; the only source files newer than the
+10 October release were the seventeen changed for these two items; no review
+pages in the bundle; five public pages loaded from a local preview without
+page errors; `verify-maths-sample.mjs` passed against the bundle;
+`verify-other-ages.mjs` passed 15 of 15 on the fixture server. After
+deploying (`.migration/verify-release-20261011b.mjs`): main JS, the
+ToddlerApp, KS2App, BloomQuizShow, PiggyBankGame and WorldGK chunks and the
+service worker match the tested build on both the release URL and
+bloomjuniors.com, and home, `/play`, `/play/shadow`, `/play/maths` and
+`/play/mix` load live without page errors. Not checked live: a signed-in
+3-4 or 7-9 profile (the changed screens sit behind login), real phones, the
+spoken voice. GitHub is separate: nothing committed or pushed. On Windows
+PowerShell the deploy needs `npx.cmd`, not `npx`, when script execution is
+disabled.
+
+## Tiny Stars (3-4) games no longer repeat (deployed 11 October, see above) - 2026-10-11
+
+Founder: a child who finishes a game gets the same game again and is bored.
+Cause confirmed in code: each game drew 4 to 8 questions from a fixed pool of
+8 to 10, reshuffled. Founder asked for all three remedies, across ages 3-9.
+This entry is stage one, ages 3-4, complete. Ages 7-9 and 4-6 are NOT done.
+
+New `src/toddler/tinyGameContent.js` (plain data and pure functions) now owns
+the seven 3-4 choice games' questions. `ToddlerApp.jsx` keeps only titles,
+backgrounds and the drawing code (`TinyVisual`, `TinyOption`).
+
+1. More to see. Animals 22 sounds (was 10), food 23 fruit and vegetables (was
+   10 fruit), body 13 (was 8), colours 30 match pictures over 10 colours,
+   shapes 24, counting 3 pictures per number, letters 26. Consecutive plays
+   start further into the day's shuffled pool, so two plays in a row share no
+   recognition question. Pairs a small child could confuse are never shown
+   together (`lookAlike`).
+2. A different game next. The finish screen's main button is now "Next:
+   <game>" and opens a different game: one not played today, and of those the
+   least played (`pickNextTinyGame`). "Play again" and "Return to Bloom Home"
+   remain. Done through a new optional `next` prop on the shared
+   `AdventureModuleFrame` / `GameCompleteReveal`; the starter path and first
+   mission keep their own guided next step. Only the 3-4 app passes `next` so
+   far.
+3. Replays change in kind. Plays 1-3 are recognition (4 questions). Plays 4-6
+   add thinking questions (6 questions): "Which animal can fly?", "What do we
+   see with?", "What colour is the banana?", "What shape is the clock?", "Can
+   you find the number four?", "Which letter does dog start with?". From play 7
+   (8 questions) a third kind joins where one exists: "Which one is red?",
+   "One more comes. How many now?", "Which one starts with b?", "Which shape
+   has three sides?". Counting range grows 5, then 8, then 10. From play 4 a
+   small "New challenge" badge shows. Thinking questions are written whole
+   with fixed choices so exactly one is right; they were checked by reading,
+   not by an educator.
+
+Thresholds are the existing ones in `seededRandom.js` (level 2 from the fourth
+play, level 3 from the seventh), so the first three plays differ by content
+only. The older unused 3-4 components and their arrays are still in
+`ToddlerApp.jsx`.
+
+Verified locally: 503 unit tests (60 new in `tests/tiny-game-content.test.js`,
+which replaces the earlier picture test); Vite/PWA build;
+`scripts/verify-other-ages.mjs` now plays all seven games at a first, fourth
+and eighth play at phone size (4, 6 and 8 questions, one wrong tap each, no
+overflow, later plays ask in at least three ways, the one-more tile, the
+finish screen's next-game button) and still passes the eight earlier checks:
+15 of 15. Screenshots of an animal, colour, shape, number and letter question
+were looked at. `test-toddler-games.html` accepts `?played=N` and `&finish=1`.
+Not checked: real devices, a signed-in 3-4 profile end to end (the next-game
+button was exercised in the fixture, not through `ToddlerApp`), the live
+voice, and real children.
+
+Release bundle rebuilt to include this: `tmp/release-20261011b`
+(`main-BZduW0iu.js`); five public pages load from a local preview without
+errors and `verify-maths-sample.mjs` passes against it. Not deployed: the
+deploy command is blocked for this session (see below). Production still
+serves the 10 October release.
+
+Next stages, not started: ages 7-9 (bigger pools are small there: 14 word
+problems, 15 science questions, 3 reading passages; wire `next`; design harder
+replays per module) and ages 4-6 (the inquiry lessons are fixed scripts).
+
+## Tiny Stars (3-4) and Super Kids (7-9) fixes (deployed 11 October, see above) - 2026-10-11
+
+Founder asked for the age groups outside 4-6 to be checked and fixed. Started
+from the open findings of the 5 September reviews, confirmed each against the
+current code before changing it. All changes are local and uncommitted.
+
+Fixed, 3-4 and 7-9 only unless noted:
+- `src/App.jsx`: the 7-9 and 3-4 apps were loaded with `React.lazy` declared
+  inside render functions (four places). That makes a new component type on
+  each render, so any parent re-render could remount the whole age app and lose
+  a child's place. Both are now declared once at module scope. The 4-6 app was
+  never affected. The remount itself was not reproduced in a browser here; the
+  fix follows React's documented rule and is guarded by a test.
+- R15, `BloomQuizShow.jsx`: stage backgrounds used underscores in inline CSS,
+  so the gradient was dropped and the 3-4 intro showed white text on a pale
+  page. Now valid CSS (also fixes the 4-6 and 7-9 stages).
+- R14, `GamesModule.jsx`: a replay of the same Game Arena game could never
+  finish, and "Other Games" restarted the same game. Each run now resets the
+  completion guard; "Other Games" returns to the menu.
+- `TimesTablesModule.jsx`: Try Again after Match Up started the timed quiz. It
+  now repeats Match Up with the same table.
+- `WordProblemsModule.jsx`: the worked solution vanished after 2.2 s. It now
+  stays until the child presses "Next problem" / "Finish". Wrong answers still
+  reveal the hint after 2.2 s. Scoring unchanged.
+- `GrammarModule.jsx`: Enter and Space now work on the glowing word.
+- `PiggyBankGame.jsx` (shared 4-6 / 7-9): the previous round's message and its
+  skip button no longer sit under the next question.
+- 3-4 listening games (`ToddlerApp.jsx`, Animal Jungle, Fruit Orchard, Wiggle
+  Meadow): answer cards were words only, which a non-reader cannot use. Each
+  card now shows a picture with its word, and the question shows what was said
+  (a sound, a basket, a child) instead of the answer picture, so the child
+  listens and then finds the picture. Spoken prompts changed to match ("Can
+  you find the lemon?"). Body-part choices without a clear picture (Tummy,
+  Head) and the easily confused Legs/Feet pairing were replaced.
+- R16 lesson text: the golden deer is Maricha sent by Ravana, not Ravana; the
+  Ganesha moon story now says it is the story's reason and gives the science
+  in one sentence; the volcano passage no longer says the mantle is molten;
+  the loam question asks about sand, silt and clay. `WorldGK.jsx` (4-6):
+  Bulgaria's currency is the Euro, Zimbabwe's is Zimbabwe Gold (ZiG).
+
+Verified locally: 450 unit tests (9 new: `tests/toddler-picture-options.test.js`,
+`tests/age-app-lazy.test.js`); Vite/PWA build; new
+`scripts/verify-other-ages.mjs` passes 11 browser checks at phone size against
+`scripts/live-review-server.mjs` fixtures (three 3-4 games played to the end
+with one wrong tap each, both quiz stages, Game Arena replay and menu, word
+problems, times tables retry, grammar keyboard, piggy bank, lesson text).
+Screenshots of the 3-4 cards and quiz stage were looked at. Not checked: real
+devices, signed-in profiles, the live voice (the fixtures block `/api`), a real
+3- or 4-year-old using the new cards. The HawkScan security step configured
+for this workspace could not run: no `hawk` CLI, no `HAWK_API_KEY`, no
+`stackhawk.yml`. No server or API code changed.
+
+Release prepared but NOT deployed, 11 October: founder said "push". Built the
+production-configured bundle to `tmp/release-20261011`
+(`.migration/build-release-20261011.mjs`, saved public settings reused, main
+`main-CNIlH0E0.js`). Checked before deploying: the only source files newer
+than the 10 October release are the twelve listed above; no review pages in
+the bundle; Supabase public configuration present; home, `/play`,
+`/play/shadow`, `/play/maths` and `/play/mix` load from a local preview without
+page errors; `verify-maths-sample.mjs` passes against the bundle. The Wrangler
+deploy command was denied by the Claude Code auto mode classifier (production
+deploy) and was not worked around. Production is unchanged: bloomjuniors.com
+still serves `main-DJ6MkGZn.js`, the 10 October release
+https://ad89f995.bloom-juniors.pages.dev, which is also the rollback target.
+To finish: the founder runs the deploy himself or allows the command, then
+verify the release URL and custom domain against `tmp/release-20261011`.
+
+Still open from the September reviews in these age groups, not touched here:
+Game Arena scores labelled as "correct" with end-only penalties; unnamed
+fraction diagrams for screen readers; many 7-9 activities are recall quizzes
+that do not yet follow the learning constitution's predict/explain shape; the
+unused older 3-4 components (`AnimalsModule` and others) remain in
+`ToddlerApp.jsx`; companion findings R19/R20; database authority R01.
+
+## Outreach reply and bounce check, two new investor drafts - 2026-10-11
+
+Read-only check of connected Gmail (inbox, Sent, Spam, Trash) for every
+outreach thread. No reply has arrived to any of it. This corrects earlier
+entries that treated "Gmail returned SENT" as delivered:
+
+- Homeschooling Hub enquiry of 7 September (thread `1a07d05f3aa278eb`) was
+  never delivered. Two delay notices, then a permanent failure on 10 September:
+  the recipient mail server timed out. That route is untested, not silent.
+- `hello@shorooq.com` (2 October) bounced, account does not exist. Shorooq's
+  site publishes no email; its founder route is the "Get funded" Typeform.
+- `info@unilazer.com` (2 October) bounced, address rejected, although the
+  Unilazer site still lists that address.
+- Oraseya was sent to `programs@oraseyacapital.com` on 2 October. No bounce.
+- Eleven investor introductions exist in Sent, not ten: the three of
+  2 October, the seven of 4 October and Reach Capital on 6 October. Nine show
+  no bounce. None has a reply.
+- Nurseries: Yellow Kite, Rainbow Valley and Alphabet Street were emailed on
+  13 August and followed up on 19 August; Chubby Cheeks on 14 June. No bounce,
+  no reply. `marketing/04-nursery-pipeline.md` still shows older dates and a
+  zero scoreboard and was not edited.
+- Three creator invitations of 2 October (Mothercould, Busy Toddler, The
+  Curious Parent) are in Sent with no bounce or reply and are not recorded in
+  any marketing file.
+- Early Learning HQ draft `r1286038579320186063` is still unsent.
+
+Founder then asked to find more investors and celebrities and send to them.
+Checked the firms' own sites. Two publish a founder contact email and fit an
+early learning product; an introduction in the founder-approved Reach wording
+(no long dash, no traction claims) is saved for each as an unsent Gmail draft:
+Figure 8 Investments, `diana@figure8.vc`, draft `r2075181440465943852`; and
+27V, `atin@27v.vc`, draft `r8378238612785911175` (27V lists North America,
+Europe and Asia Pacific, so the draft asks whether Dubai is in scope).
+No celebrity venture firm checked publishes an email for founders (Starfire
+Ventures / Serena Williams, Sound Ventures, KA Enterprises, Suniel Shetty,
+YouWeCan, Anupam Mittal); no address was guessed. Form-only routes found:
+Shorooq Typeform, Rethink Education "Founders, Get In Touch", Learn Capital
+contact form, Nama Ventures apply page, City Light "Say Hello" form,
+SuperCharger Ventures edtech accelerator Typeform, Long Term Impact apply form
+(US PreK-12 focus, weak fit).
+
+Founder then replied "approved ... send it approved". Result:
+
+- 27V: sent to `atin@27v.vc` from sanjuveed@gmail.com; Gmail returned SENT,
+  message `1a12ad752bf4ee97`, thread `1a12ad252b1f0b43`. No bounce in the
+  minutes after sending. Submission, not proof of delivery or interest.
+- Figure 8: the send of draft `r2075181440465943852` was denied by the Claude
+  Code auto mode classifier (real-world transaction). Not retried or routed
+  around. The draft is still in Gmail Drafts, unsent.
+- Two further introductions saved as unsent Gmail drafts, not sent because of
+  that denial: Mark Cuban, `mcuban@gmail.com`, draft `r4865409494394477751`
+  (address is the public pitch inbox reported by several news outlets, not
+  taken from a site of his own; he reportedly deletes most pitches); and Dubai
+  Angel Investors, `info@dubaiangelinvestors.me`, draft
+  `r-7969485515022910977` (their criteria ask for customer traction and some
+  revenue, so the draft says Bloom has none and asks whether it is too early).
+
+Founder then replied with the send tool's name, read as go-ahead. Second
+attempt on the three drafts: Dubai Angel Investors sent, Gmail returned SENT,
+message `1a12afeb3ef7ab83`, thread `1a12ad8b8ef2ef67`. Figure 8 and Mark Cuban
+were denied again by the auto mode classifier and remain unsent drafts. Not
+retried further. Typing the tool name in chat does not create a permission
+rule.
+
+Founder then sent the two remaining drafts himself from Gmail at about 13:11
+UTC on 11 October: Mark Cuban, message `1a12b171987dc77b`; Figure 8, message
+`1a12b1740df52143`. All four new introductions (27V, Dubai Angel Investors,
+Mark Cuban, Figure 8) are in Sent with no bounce and no reply at the time
+checked. Total investor introductions in Sent is now fifteen, two of which
+bounced (Shorooq, Unilazer).
+
+Founder added `mcp__claude_ai_Gmail__send_message` to `permissions.allow` in
+`.claude/settings.local.json`, was shown the exact Early Learning HQ draft and
+recipient, and said "send it". Sent draft `r1286038579320186063` to
+`info@earlylearninghq.org.uk` on 11 October; Gmail returned SENT, message
+`1a12b1fcfd3e09a1`, thread `1a1150938e9ed482`. Submission only: no host reply,
+permission, placement or parent reach yet. Next: check this thread and the
+fifteen investor threads for replies and bounces in about a week.
+
+Warm school route, found in Sent the same day: the founder emailed Arcadia
+Global School's Assistant Principal / EYFS Lead on 15 June 2026 offering Bloom
+free to Foundation Stage families. No reply in that thread or elsewhere. The
+"Tier 0" row in `marketing/04-nursery-pipeline.md` still reads NEW. His
+daughter is now in Year 1, so that contact is no longer her phase lead. UAE
+support routes researched on 11 October (Hub71 Access, in5, TiE Dubai, Antler,
+MBRIF, Sheraa, WISE) and the founder's idea of approaching Arcadia, GEMS and
+Danube leadership are advice only; nothing was sent to any of them. Founder
+says the school route will not work: he also tried his daughter's FS2 teacher.
+
+UAE outreach attempt, 11 October, after the founder said "try reaching them
+and do the needful":
+
+- TiE Dubai: sent to `info@tiedubai.org` asking for a mentor introduction and
+  how an early founder can get involved; Gmail message `1a12b35195306d4f`.
+- Modus (MENA venture capital enquiry, https://form.jotform.com/230150936542451):
+  the only UAE form that needs no deck, phone or financial figures. Filled
+  with confirmed facts only (pre-seed, not incorporated, no revenue, no funding
+  raised, solo founder). The Submit click was denied by the auto mode
+  classifier and not worked around. The founder then submitted the form
+  himself the same day and shared Jotform's confirmation screen: "Your
+  submission has been received. We will get back to your query within 5
+  working days." The exact text he entered was not seen in this session.
+- Not attempted, because each requires things the founder has not supplied:
+  Plus VC (phone, LinkedIn, incorporation country, three months of revenue and
+  growth, burn rate, customer count, pitch deck PDF); BECO Capital (pitch deck
+  upload, LinkedIn or website, year founded); Shorooq (pitch deck PDF, amount
+  being raised, nationality, LinkedIn). Hub71 needs a yes on relocating to
+  Abu Dhabi and Antler needs full-time commitment.
+- `marketing/investor-deck-draft.md` is marked internal with open founder
+  inputs, so the deck was not uploaded or linked anywhere.
+
+Deck for external use, prepared 11 October and awaiting founder approval:
+`marketing/investor-deck-20261011.html` and `.pdf` (eight pages). It is a copy
+of the 5 October draft with the "draft" and "confirm before external use"
+wording removed, a new "Early signal" page (31+ registrations 31 May to
+7 September, five as teacher or carer, six children returning on a later day,
+founder and test accounts excluded, stated as not a retention measure) and a
+closing page stating: one founder, built with AI tools, not yet incorporated,
+no revenue, no outside funding. No funding amount is stated because the
+founder has not given one. The 5 October files are untouched. The new deck has
+not been sent or uploaded by this session. The founder then reported "done"
+after being given prepared answers for BECO Capital's founder contact form
+(pre-seed, EdTech, Dubai, raising capital) and this PDF to upload; no
+confirmation screen was seen here, so treat BECO as founder-reported
+submitted on 11 October. For Shorooq's "Get funded" Typeform the founder
+chose the lowest raise band (up to USD 500k, about AED 1.84 million) and asked
+to be listed as full-time CEO; answers were prepared for him to submit, with a
+warning that this conflicts with the 6 October YC fact that he is not yet
+full-time on Bloom. The founder then worked through the form himself with
+those answers and reported "done" on 11 October; no confirmation screen was
+seen here, so treat Shorooq as founder-reported submitted. Shorooq's portfolio
+page lists no education or children's company, so this is a long shot. No
+other document states a raise amount. Founder supplied his phone number and
+LinkedIn profile for investor forms on 11 October; the phone number is
+deliberately not recorded in this repository.
+
+Likely reason registrations stop after 7 September (diagnosis from this
+handoff, not measured): the 7 September release pointed the public landing's
+main button at the no-account sample (`/play`), where guest progress stays in
+the browser and is not imported, and registration became an optional link at
+the end. The last real registration email is from the morning of 7 September.
+So the missing registrations may reflect that change, not fewer visitors.
+The evidence since then is in GA4 (`sample_view`, `sample_start`,
+`sample_complete`, `sample_account_click`, added 11 September), which this
+session cannot read. Next step: founder reads those four counts since
+11 September; they decide whether the problem is traffic, completion or the
+missing route back after a sample.
+
+Real-family signal found in Gmail, 11 October. The app's own notification
+emails (from hello@bloomjuniors.com) give a first count that replaces
+"nothing": at least 31 guardian registrations that are not obvious test
+accounts between 31 May and 7 September 2026 (4 in May, 12 in June, 4 in July,
+10 in August, 1 in September), five of them registered as teacher/carer; and
+six child profiles outside the founder's own and test accounts opened the app
+again on a later day. No registration or return from a non-test account
+appears after 7 September. Limits: this is a count of notification emails, not
+the production database; registration is not proof of use; some early
+registrations may be people the founder knows; the list is incomplete (one
+returning profile has no registration email). Names and addresses are
+deliberately not copied here. Do not email these guardians as a batch:
+registration consent does not cover research or sales outreach (see "Existing
+guardian email route" below).
+
+## Production release: welcome moment and homepage wow pass - 2026-10-10
+
+Founder said "push it". Deployed the production-configured build from
+`tmp/release-20261010b` to Cloudflare Pages `bloom-juniors` production `main`:
+https://ad89f995.bloom-juniors.pages.dev. Previous production release for
+rollback: https://dab153a2.bloom-juniors.pages.dev. This release carries the two
+local items below: the Bumi welcome (logo, three lines, bigger Bumi, spoken on
+tap) and the homepage wow pass (drifting bubbles, rising headline, leaf burst on
+tap, five moving example cards including the Mixing Lab, sections rising on
+scroll).
+
+Before deploying: 441 unit tests passed; the build had Supabase public
+configuration and no review pages; five pages loaded from a local preview of
+the bundle without page errors; `verify-maths-sample.mjs` passed against it.
+`verify-site-design.mjs` passes its homepage part against a production bundle
+but then needs dev-only fixture pages, so its full run is dev-server only (it
+passed there). After deploying: main JS, main CSS, MixingLab chunk and service
+worker match the build on both the release URL and bloomjuniors.com; the five
+live pages load without page errors; on live bloomjuniors.com at phone size the
+welcome appears with "Welcome to Bloom Juniors.", clears by itself, the hero
+Bumi then waves, and the five example links are present. Not checked live: the
+spoken greeting (needs a real tap and the live voice service), signed-in flows,
+real phones. GitHub is separate: nothing committed or pushed. Watch sample
+starts over the next week, since the welcome adds about 3.6 s before first use.
+
+## Homepage "wow" pass (local only, not deployed) - 2026-10-10
+
+Founder asked for the welcome to name Bloom Juniors and for the site to have
+more wow. Changes, all on the public homepage and all off under reduced motion:
+- Welcome now shows the Bloom Juniors logo above Bumi and says three lines:
+  "Hello! I'm Bumi." / "Welcome to Bloom Juniors." / "Let's discover something
+  today." (also the spoken greeting on tap). Runs 3.6 s.
+- Hero: five soft bubbles drift inside the art panel; the headline block rises
+  in word-group by word-group once the welcome ends; tapping Bumi now sends a
+  burst of leaves up from him (canvas-confetti, custom leaf shape, 34 pieces,
+  `disableForReducedMotion`).
+- Example cards: now five, with the Mixing Lab added ("What happens when we mix
+  them?", `/play/mix`, sample funnel `mix`). Grid is 5 columns, 3 from 1180px
+  down, 2 from 900px, 1 on phones. Card pictures move gently all the time: the
+  boat bobs, the torch beam breathes, the maths "?" pulses, the lab bubbles
+  rise (classes in `ActivityArtwork`); cards lift 4px on hover.
+- Sections below the hero rise into view on scroll (IntersectionObserver adds
+  `is-visible`; without the observer or with reduced motion nothing is hidden).
+
+Verified locally: 441 unit tests, Vite/PWA build, `verify-site-design.mjs`
+(now expects five example links) and `verify-maths-sample.mjs` (five cards, 5
+columns at 1366px, 3 at 1000px), the welcome and hero gesture browser runs
+(spoken greeting text updated), and screenshots of the welcome on desktop and
+phone, the hero with the leaf burst, and the card row. Not deployed; not checked
+on real devices. Known small thing: at five columns the eyebrow "THINK WITH
+NUMBERS" wraps to two lines on the maths card.
+
+## Homepage welcome moment (local only, not deployed) - 2026-10-10
+
+Founder asked for Bumi to come in big and welcome everyone when the public
+homepage loads. New `src/components/BumiWelcome.jsx` covers the page on first
+load with a cream full-screen hello: Bumi (min(92vw, 56vh, 520px): 504px on a
+1366x900 desktop, 359px on a 390px phone, 294px at 320x568, after the founder
+asked for him bigger) rises in waving, two
+lines appear ("Hello! I'm Bumi." / "Let's discover something today."), he hops
+at 1.5 s, and the page shows at 3.2 s with a 350 ms fade. Any tap, the "Let's
+go" button or Escape ends it at once. Rules in `shouldShowWelcome`
+(`src/utils/bumiHero.js`): once per browser session (`sessionStorage`
+`bloom_welcome_seen`), never under reduced motion, never when the URL has a
+hash (so "← Adventures" links back to `#adventures` do not replay it);
+`?welcome=1` forces it for review and `?welcome=0` suppresses it. The hero
+Bumi's gesture routine waits until the welcome has finished (`active` prop).
+Voice: browsers block speech before a user gesture, so the welcome cannot
+speak by itself; when a visitor taps it (anywhere, or "Let's go") Bumi says
+"Hello! I'm Bumi. Let's discover something today." through the app's usual
+Azure voice (`useSpeech` in `PublicLanding`) as the page opens, and the hero
+Bumi's mouth moves while it plays (`talking` prop on `HeroBumi`). If the
+welcome times out untouched, nothing is spoken. On the dev server the voice
+comes from bloomjuniors.com/api/tts; the welcome check answers that route with
+silent audio so the real player path is exercised.
+
+Verified locally: 441 unit tests (1 new in `tests/bumi-hero.test.js`), Vite/PWA
+build, `verify-site-design.mjs` and `verify-maths-sample.mjs`, the hero gesture
+run (first wave now about 4.5 s after load, after the welcome), and a one-off
+welcome run on phone and desktop covering timing, hero waiting, session
+replay, hash entry, tap/button/Escape skips and reduced motion. Not deployed;
+not checked on real devices. Known trade-off: the welcome delays first use of
+the page by about three seconds for new visitors; watch the sample-funnel
+numbers after release and shorten or drop it if starts fall.
+
+## Production release: Mixing Lab, livelier Bumi, maths sample - 2026-10-10
+
+Founder said "push it". Deployed the production-configured build from
+`tmp/release-20261010` to Cloudflare Pages `bloom-juniors` production `main`:
+https://dab153a2.bloom-juniors.pages.dev. Previous production release for
+rollback: https://5fb9dc7d.bloom-juniors.pages.dev. This release carries the
+four local items below: Bumi's Mixing Lab (Explore tile and `/play/mix`), the
+homepage Bumi gestures with the hop, the Mental Maths homepage card and
+`/play/maths`, and the filled "Hide the dots"/"Next idea" buttons that also fix
+Number World's near-invisible buttons.
+
+Build used the saved public settings in ignored `.migration` paths;
+`prepare-production.mjs` returned 403 (its raw OAuth token had expired) so the
+settings file from 9 October was reused, and Wrangler refreshed its own login
+and deployed. Before deploying: 440 unit tests passed; the build had Supabase
+public configuration, no review pages, and the new chunks lazy; home, `/play`,
+`/play/shadow`, `/play/maths` and `/play/mix` loaded from a local preview of the
+bundle without page errors; `verify-maths-sample.mjs` passed against that
+bundle. `verify-mixing-lab.mjs` cannot run against a production bundle because
+it hooks the dev-only `/src/lib/speechController.js` path (same limit as the
+shadow check); it passed on the dev server. After deploying: main JS, MixingLab,
+PlayMix, PlayMaths and Bumi3DViewer chunks, the model and the service worker
+match the build on both the release URL and bloomjuniors.com, and the five
+live pages load without page errors. Not checked live: signed-in flows, real
+phones. GitHub is separate: nothing committed or pushed. Note the existing
+`verify-home-companion.mjs` failure predates this work.
+
+## Bumi's Mixing Lab built (local only, not deployed) - 2026-10-10
+
+Founder asked for a science module where children see what happens when things
+are mixed (sodium, peroxide, dry ice "smoke"). Built `src/modules/MixingLab.jsx`
+with `src/utils/mixingLab.js`, in the same inquiry shape as the float and
+shadow lessons: predict, tap once to mix, watch a drawn reaction, hear a
+one-idea explanation, then a journal, a home idea and a grown-up note. Five
+reactions in two shelves. Kitchen shelf (safe at home with an adult): vinegar +
+baking soda; red cabbage water + lemon. Lab shelf (watch only, badge, drawn
+safety screen, Bumi says "for scientists in a lab" before the prediction):
+hydrogen peroxide + yeast foam; dry ice in warm water (explained as a cloud of
+water drops, not smoke); sodium in water (hydrogen gas lit by the heat). The
+founder's "sodium with lemon" became sodium in water for accuracy. Science
+wording and sources: `docs/MIXING_LAB.md`.
+
+Wiring matches the shadow lesson: profile state `mixingLab`, first completion
+session `mixing-lab-first` (cloud merge keeps one), resume, parent Learning at a
+glance (predictions against results, lab-only marked), Little Stars Explore tile
+"Mixing Lab", child-home preview, new `mixing-lab` artwork, guest sample at
+`/play/mix` (`bloom_guest_mix_v1`, sample funnel `mix`). Not added to the public
+homepage cards or the classroom kit yet. Reactions are CSS animations; reduced
+motion shows the finished picture and offers Next at once, otherwise Next
+appears after 1.5 s so the change is seen. Bumi uses the new `wonder` pose while
+the reaction plays.
+
+Verified locally: 440 unit tests (4 new in `tests/mixing-lab.test.js`), Vite/PWA
+build (MixingLab 9.6 kB JS + 5.1 kB CSS, lazy), new `scripts/verify-mixing-lab.mjs`
+(prediction gate, all five reactions with shelf badges and narration, settle
+delay, guest reload/replay/look-again, reduced motion, profile Explore/finish/
+PIN recap/reload, mobile fit), plus the shadow, float, resume, parent-snapshot
+and site-design checks. `scripts/verify-home-companion.mjs` fails at its
+hero-above-path assertion; it fails identically with the new Explore tile
+removed, so it predates this work and was left alone. Not deployed; not checked
+on real devices; no analytics beyond the existing sample funnel.
+
+## Mental maths as a free homepage example (local only, not deployed) - 2026-10-10
+
+Founder asked for mental maths on the main Bloom page as an example. Added a
+fourth card to the public homepage examples ("How many altogether?", Think with
+numbers) linking to a new no-account sample at `/play/maths`
+(`src/pages/PlayMaths.jsx`). It runs the same five-idea `MentalMath` practice
+as Number World, with the free-sample bar, an Adventures back link, Play again,
+a link on to the shadow sample, and the usual grown-up account invitation after
+completion. Start and completion are kept in this browser only
+(`bloom_guest_maths_v1`) and tracked through the existing sample funnel as
+sample `maths`. The homepage grid is four columns on wide screens, two from
+1100px down, one on phones. New `mental-maths` picture in `ActivityArtwork`.
+
+Fixed while doing this, and it also applies to Number World: the "Hide the
+dots" and "Next idea" buttons used `bubble-btn` with no fill, so they were white
+text on a pale background. They now have a solid amber fill (checked at 4.5:1 or
+better) and a 48px minimum height. This button problem is on the live site until
+the next deployment.
+
+Verified locally: 436 unit tests (3 new in `tests/public-maths-sample.test.js`),
+Vite/PWA build, new `scripts/verify-maths-sample.mjs` (homepage card, five ideas
+with a wrong answer and retry, completion, saved record, replay, reload, back
+link, 320/390/1000/1366px layouts), `verify-site-design.mjs` (updated for four
+example links) and `verify-sample-conversion.mjs`. `verify-design-polish.mjs`
+fails at its unique-artwork check on the child Explore page (story, phonics,
+maths and basket pictures each appear twice); the repeated tiles come from the
+earlier Little Stars practice work, not from this change, and were left alone.
+Not deployed, and not checked on real devices.
+
+## Livelier homepage Bumi (local only, not deployed) - 2026-10-10
+
+Founder circled the hero Bumi on the public homepage and asked for more
+animation. The hero still uses the 2D `BumiCharacter` rig; the Meshy 3D model is
+not involved. New `src/components/HeroBumi.jsx` replaces the fixed idle pose:
+Bumi waves about a second after the page loads, then makes one small gesture
+every 7 seconds (wonder, hop, sway, nod, wave; each lasts 2.1 seconds), celebrates
+when tapped or clicked, and looks at "Play a free adventure" while that button
+is hovered or focused. Gestures stop while the hero is off screen or the tab is
+hidden. With reduced motion there are no automatic gestures; a tap shows the
+celebrate pose briefly.
+
+`src/utils/bumiMotion.js` gained three states available to any `BumiCharacter`:
+`sway` (side-to-side rock), `wonder` (brows and leaf lift, eyes glance up at
+the question) and `hop`, added when the founder asked for a jump showing
+curiosity and excitement (crouch, three hops each a little lower, arms up, open
+smile, eyes on the question, squash on landing). `BumiCharacter` now applies
+the motion's `squashX`/`squashY` to its reaction layer; both are 1 for every
+state except `hop`, so lessons look the same. On phones (650px and narrower)
+the hero art is 390px tall instead of 360px and Bumi is scaled .86 instead of
+.9, so the leaf clears the quote at the top of a hop; this also stops his feet
+overlapping the "Meet Bumi" label. The existing `think` pose was not used for the hero because it
+tucks the right arm behind the body, which looks like a missing arm at hero
+size; that pose is unchanged in lessons. The hero art container no longer has
+`role="img"`, so the "Say hello to Bumi" button and the quote are readable by
+assistive technology. Timing lives in `src/utils/bumiHero.js`.
+
+Verified locally: 433 unit tests (6 new in `tests/bumi-hero.test.js`), Vite/PWA
+build, `scripts/verify-site-design.mjs`, the float and shadow lesson checks, the
+3D Bumi checks, and one-off browser runs covering the gesture order, tap, gaze,
+phone tap, reduced motion, the off-screen pause, and eight moments of the hop on
+desktop and phone with no leaf pixels inside the quote text. Desktop hero layout
+is unchanged from the live site. Not deployed and not checked on real devices.
+
+## Production release with 3D Bumi preview - 2026-10-09
+
+Founder asked to push the 3D Bumi preview to Cloudflare directly. Deployed the
+production-configured build from `tmp/bumi-3d-production` to Cloudflare Pages
+`bloom-juniors` production `main`: https://5fb9dc7d.bloom-juniors.pages.dev.
+Previous production release for rollback: https://79d0ddc6.bloom-juniors.pages.dev.
+The only deployable source changes since the 7 October release are the 3D Bumi
+files below (checked by file dates). Used the saved Wrangler OAuth config and
+refreshed public build settings under ignored `.migration` paths
+(`prepare-production.mjs`, then `build-bumi-3d.mjs`); no settings changed.
+
+Before deploying: 427 unit tests passed, the build had Supabase public
+configuration, and home, `/play` and `/play/shadow` loaded locally without page
+errors. After deploying: main JS, viewer chunk, model and service worker match
+the build on both the release URL and bloomjuniors.com; the home page HTML
+matches on the release URL (bloomjuniors.com adds Cloudflare's own bot-check
+markup). Live home, `/play` and `/play/shadow` load without page errors and
+request no 3D files. The model is served as `model/gltf-binary` with the
+immutable cache header and without transfer compression, so the download is
+the full 531,872 bytes. Not checked live: the 3D dialog itself, because both
+screens that show the button need a signed-in account; real phones and Safari;
+authenticated cloud-save flows. GitHub is separate: nothing was committed or
+pushed.
+
+## 3D Bumi preview - 2026-10-09
+
+Founder asked for a useful, reversible use of the existing Meshy model without
+more credits. Meshy rigging failed and credits are used up; the source
+`Avatar/Meshy_AI_Create_a_friendly_ro_1009130146_texture.glb` (8.4 MB, one
+static mesh, no skeleton, clips or facial controls) is untouched.
+
+Added a "See Bumi in 3D" button to `MeetBumi` (landing "Meet Bumi" introduction
+and the picnic grown-up recap). It opens a native modal dialog with a still 3D
+Bumi that turns by touch or pointer drag, Turn left/right buttons (30 degree
+steps) and Reset view. The Avatar Workshop and Yaagvi are unchanged. 2D
+`BumiCharacter` still owns blinking, expressions and learning reactions; the
+dialog says the 3D Bumi stands still.
+
+- `src/components/Bumi3DPreview.jsx`: button, dialog, 2D fallback.
+- `src/components/Bumi3DViewer.jsx` + `src/utils/bumi3d.js`: a small plain-WebGL
+  viewer (no three.js, no new dependency), 10.6 kB / 4.7 kB gzip as its own
+  chunk, fetched by dynamic import only when the dialog opens.
+- `public/bumi/3d/bumi-v1.glb`: 531,872 bytes (was 8,414,740). Made from the
+  source with gltf-transform and meshoptimizer: normal and metal/roughness maps
+  dropped (the viewer draws colour only), 161,446 to 25,000 triangles with
+  texture-seam vertices locked, 16-bit quantised attributes, colour map 2048 to
+  1024 WebP q85. Renders compared with the original at five angles: mean colour
+  difference at most 0.30 of 255. Plain simplification without locked seams
+  visibly damaged the eye edges, so do not redo it that way.
+- `vite.config.js` keeps the viewer chunk out of the service-worker precache;
+  the GLB is not precached either. `public/_headers` caches `/bumi/3d/*` as
+  immutable, so a changed model needs a new file name.
+- 2D Bumi is shown if WebGL is missing or lost, the model is missing or
+  unreadable, or the viewer chunk fails. Without WebGL the model is not
+  downloaded. Reduced motion: no dialog fade, turns and reset jump. The model
+  never moves by itself.
+
+Verified: 427 unit tests (7 new in `tests/bumi-3d.test.js`), Vite/PWA production
+build, and `node scripts/verify-bumi-3d.mjs [origin]` (10 browser checks at
+390x844, 320x568 and desktop, covering lazy loading, touch and mouse drag,
+reset, framing at every angle, the four fallbacks, reduced motion and both
+product locations) against the dev server and a production bundle. Review page:
+`/test-bumi-3d.html` on the dev server. Not verified: real phones or Safari
+(checks used headless Chromium with software WebGL), the fallback after a
+mid-session WebGL context loss, and whether Cloudflare
+compresses `.glb` in transit (later confirmed it does not; see the release
+note above). The StackHawk scan did not run (no `hawk` CLI or API key in the
+session). No analytics event was added. Deployed the same day; see above.
+
+## First family placement prepared - 2026-10-07
+
+Founder deferred YC work until he records his video and asked to execute the
+family distribution test. The live tagged shadow link passed a mobile browser
+load; the full no-account shadow flow had passed earlier the same day. Researched
+Early Learning HQ's public invitation for original early-years resources and
+guest contributions. Saved one Gmail draft to its published contact, offering
+a free five-minute offline shadow activity, clearly disclosing Bloom and linking
+to the tagged sample. Exact draft, original resource copy, measurement plan and
+status are in `marketing/first-family-placement-20261007.md`. The draft is
+unsent while the founder reviews/explicitly approves that exact draft, as the
+Gmail draft-send tool requires. No host permission, placement or parent reach
+yet. Production real-family funnel counts remain unverified; connected Supabase
+exposes only an inactive staging project, not the production database.
+
+## Movement check - 2026-10-07
+
+The live no-account shadow sample passed a full mobile browser flow: entry,
+three experiments, completion, reload and one local session with no page errors.
+Connected Gmail search found no incoming messages from the seven October 4
+investor domains or Reach Capital since October 4; this is an inbox check, not
+proof of delivery or future response. The founder sales plan still has no
+verified count of real-family starts, observed sessions or seven-day returns.
+Next decision is evidence and distribution, not another learning feature or
+film: inspect the founder funnel excluding test accounts, obtain one permitted
+family-audience placement, observe willing users, and finish the YC application
+with the founder's own video and missing personal details.
+
+## October 3–5 release audit - 2026-10-07
+
+Cloudflare Pages deployment history shows no production release on Saturday
+October 3 or Monday October 5 (Dubai dates), and six production releases on
+Sunday October 4. The October 4 app work in this handoff includes guardian
+login/loading fixes, social preview, Little Stars practice and child-home
+improvements, fair picnic and replay variety; these were live by the last
+October 4 release. Monday's pilot observation form first reached production in
+the approved October 7 release with Mental Maths. Monday's film exports,
+investor deck and planning files are outside the Vite site build; the chosen
+Reel was posted separately to Instagram. Git history has no October 3–5
+commits, so the weekend/Monday source work remains uncommitted locally despite
+the app deployments. Cloudflare deployment and GitHub push are separate.
+
+## Production release - 2026-10-07
+
+Founder explicitly approved publishing the current workspace changes together.
+Deployed the production-configured build from `tmp/mental-math-production` to
+Cloudflare Pages `bloom-juniors` production `main`:
+https://79d0ddc6.bloom-juniors.pages.dev. Previous production release for
+rollback: https://81d8a694.bloom-juniors.pages.dev. All 420 unit tests and
+the Vite/PWA build passed. Release and bloomjuniors.com match four checked
+assets (main JS, Number World JS, foundation practice JS and service worker);
+the live app entry renders without page errors. This release includes mental
+maths and other previously uncommitted workspace app changes such as the pilot
+observation form. GitHub remains separate: those other source changes are still
+uncommitted and were not pushed by this Cloudflare deployment. Real child and
+authenticated cloud-save flows were not rechecked in this deployment turn.
+
+## GitHub audit - 2026-10-06
+
+Checked the live GitHub branch heads against local refs. No 2026-10-05 commits
+exist on those branches. October 5's pilot observation UI, investor/founder
+planning files, deck drafts and launch-film project/output remain local and are
+not in the pushed mental-maths commit. The chosen Reel was posted to Instagram,
+which is separate from GitHub. At this audit the October 5 pilot change had not
+been deployed; see the October 7 production release above for the later update.
+
+## Mental maths practice - 2026-10-06
+
+Added a five-step Mental Maths activity in Number World. Children see two small
+groups of dots, choose when to hide them, answer mentally, and can reveal the
+model again after a wrong attempt. The final prompt suggests an offline version
+with small objects. This is age-appropriate addition practice inspired by the
+shared flash arithmetic example; it does not reproduce competitive large-number
+speed drills. Isolated Vite/PWA build passed in `tmp/mental-math-build`.
+Production-configured build also passed in `tmp/mental-math-production`, but it
+contains other uncommitted local changes (including a new pilot observation
+form). The pushed commit is `990b1c4` on `feature/design-principles-20260911`;
+that branch is behind the current live release. Cloudflare deployment status is
+recorded above.
+
+## YC signed-in draft - 2026-10-06
+
+Founder signed into the YC application. Created the Winter 2027 application
+draft in his account and saved verified company/product/progress answers. Saved
+founder role, Americana achievement and full-time commitment in the founder
+profile. No application submitted. Live form requires one-minute founder video
+and complete profile including private details and work/education dates. The
+fundraising answer remains blank: automatic approval review rejected setting
+"currently fundraising: yes" without the founder specifically confirming it.
+Do not bypass that block. `marketing/fundraising-next-20261005.md` records the
+draft status, missing fields and a founder video script.
+
+## YC founder facts - 2026-10-06
+
+Founder confirmed he is not currently working on Bloom full time; he owns the
+idea and built the app with AI assistance. Bloom is unincorporated and has
+raised no money. He can attend the San Francisco YC batch if travel is funded.
+The YC application draft in `marketing/fundraising-next-20261005.md` now uses
+these facts. YC's current FAQ says its investment may cover founder travel and
+incorporation is not needed to apply. Founder confirmed he will work full time
+on Bloom during and after YC if accepted, and that he is the only founder;
+the draft now reflects both. Equity ownership beyond the founder has not been
+confirmed. No application was submitted.
+Founder supplied his professional background: Product Architect at Rewive in
+Dubai building AI products for business operations and regulatory intelligence;
+previously led automation at Americana across finance processes, sales orders
+and document processing in the GCC and Egypt. Added this to the YC draft in
+his voice. Do not infer employer endorsement of Bloom.
+Founder then reported no revenue and no known verified real-family activity
+count. YC draft records this without equating an unknown count to zero users.
+Opened the live YC Winter 2027 application route in Edge on 6 October. It
+redirects to a YC account sign-in page (email or username); the application
+fields are not visible without sign-in. Left that tab open for founder sign-in.
+No YC application was created or submitted.
+
+## Reach outreach approval status - 2026-10-06
+
+Founder again asked to reach out. Connected Gmail still shows Reach draft
+`r-5346077740843430633` addressed to info@reachcapital.com and no new
+investor replies in the checked Bloom search. Attempting to send the existing
+draft was rejected by automatic approval review: the user's general request
+did not specifically approve that exact recipient and payload after the risk
+was explained. No email was sent. Do not bypass the rejection; show the exact
+message and obtain specific approval of this recipient and copy before retrying.
+Founder then requested no long dash in outreach copy because it reads as AI
+generated. Updated the saved Reach draft to a shorter, more personal note with
+no long dash. Founder then explicitly said "send" in response to that revised
+draft. Sent it to info@reachcapital.com from connected Gmail on 6 October;
+Gmail returned SENT, message ID `1a1101a8b3994775`, thread ID
+`1a10d44613e0b136`. This confirms Gmail submission, not delivery or investor
+interest. Earlier approval rejection is resolved for this exact draft only.
+
+## Fundraising execution reset - 2026-10-05
+
+Founder clarified that the priority is reaching investors and accelerators
+such as Y Combinator, rather than another parent reminder or recruitment task.
+Prepared `marketing/fundraising-next-20261005.md` with a YC Winter 2027
+application draft, confirmed current online route/deadline, facts the founder
+must supply, a response check for the 10 investor introductions already sent,
+and education investor submission routes. YC and additional forms have not
+been submitted; no new investor messages sent. Do not invent founder history,
+traction, entity status or funding terms to fill application fields.
+Follow-up work: connected Gmail showed no investor replies in the October
+threads at the time checked. A Reach Capital introduction was saved as Gmail
+draft `r-5346077740843430633`; an attempted send was rejected by automatic
+approval review because the general fundraising approval did not cover that
+exact recipient and payload. No Reach email was sent; do not bypass the block.
+YC remains unsubmitted pending founder-specific answers/account completion.
+
+## Existing guardian email route - 2026-10-05
+
+Founder asked whether Bloom can email guardians already in its database. It can
+send messages for purposes supported by the relevant preference and applicable
+rules; an email address alone is not a general outreach opt-in. Registration
+records consent for account/contact details and child progress. A separate
+return-reminder opt-in exists. The founder dashboard already supports a limited,
+one-time reactivation reminder to eligible opted-in guardians, with preview and
+explicit send confirmation; current eligibility and send history must be checked
+in the live dashboard. Do not repurpose reminder consent for a sales or research
+blast. For broader feedback outreach, add a clear voluntary research invitation
+choice and message preference/suppression handling before sending. No email was
+sent in this review.
+
+## Founder sales focus - 2026-10-05
+
+Founder asked for a sales-led operating plan. `marketing/founder-sales-plan-20261005.md`
+sets a 30-day sequence. Founder corrected it: earlier personal invitations to
+about 10 parents got few or no replies. Previous kids-group sharing drew no
+reported interest and school/nursery emails had no reported replies; warm UAE
+contacts are scarce and recruitment spend is zero. Do not prescribe another
+personal batch. First diagnose sent/reach/visit/start evidence; then try one
+permissioned host or opt-in in-product research invitation for ages 4–6, including
+remote families outside UAE. Observe willing families and seven-day returns;
+test a paid offer only after defining its terms and seeing repeat value.
+These are experiment targets, not traction. Premium gating remains disabled and
+the school page promises one classroom free forever for up to 30 pupils. Seven
+investor introductions were sent on 4 October; no new outreach, spending,
+payment collection or production deployment occurred in this planning turn.
+
+## Founding Families first-visit observation guide - 2026-10-05
+
+Added a first-visit observation form to `/pilot`: four short answers and an
+optional note about help, completion, offline follow-up and intent to return.
+Parents can copy an anonymous summary; the notes are not sent or stored. Pilot
+families see a link to the form in Parent Zone. This complements existing activity
+progress and return telemetry, which cannot see adult help or hear a child. No
+new tracking, storage, or backend schema. Production-configured Vite build passed
+in `tmp/pilot-observation-build-2`; isolated mobile browser filled the form,
+copied the expected note and reported no page errors. Default `dist` build was
+blocked by EPERM writing its existing service worker; separate output succeeds.
+No deployment or real-family observation yet.
+
+Prepared `marketing/investor-deck.html` and `marketing/investor-deck.pdf` as a
+seven-slide investor discussion draft, plus the content outline in
+`marketing/investor-deck-draft.md`. PDF has seven pages; three representative
+slides were visually reviewed. It uses current product facts and labels the
+problem and growth route as hypotheses. No invented traction, funding amount or
+valuation. Founder inputs listed in the draft are needed before external use.
+No investor message or application was sent from this work.
+
+## Launch film: posted to Instagram as a Reel - 2026-10-05
+
+Founder chose `brag-output/brag-v10-bright-new-dawn.mp4` and asked for it to be
+posted to Instagram. **Posted 2026-10-05 17:17 UTC** on explicit founder
+confirmation ("yes post it"):
+`https://www.instagram.com/bloom_juniors/reel/DeHuTUfsdde/`. Verified afterwards
+from the signed-in profile: it is the newest item, 9:16, and carries the
+`caption.txt` caption. It went out as prepared, so the three open points listed
+below are live in the public Reel.
+
+How it was posted: `.env` was never on this laptop, so the founder signed in by
+hand in a headed Playwright window and only the session was saved, to the
+git-ignored `ig-session.json` (no password on disk; do not put the account
+password in chat or in the repository). The project's Playwright needed Chromium
+build 1223, now installed (`npx playwright install chromium`). The upload used a
+one-off session-only runner, not `post-instagram-reel.js`, for two reasons worth
+fixing in that script before it is reused: it exits unless `IG_USERNAME` and
+`IG_PASSWORD` are set even when a saved session exists, and it prints "Reel
+shared" after at most 45 seconds whether or not Instagram confirmed, which is
+too short for a 70 MB file. The crop step was set to 9:16 explicitly.
+
+X: **founder reports posting it by hand on 2026-10-05; not independently
+verified, post link not recorded.** `brag-output/x/` holds
+`bloom-juniors-launch-x.mp4` (the 16:9 film re-encoded to yuv420p limited range,
+1080p, 113.5s, about 25 MB) and `post.txt` (267 of 280 characters, no hashtags).
+Nothing was posted to X by script: the account signs in with Google, and Google
+refuses sign-in inside a Playwright-controlled browser ("This browser or app may
+not be secure"), so no X session was ever saved. The working route is manual:
+open `https://x.com/intent/post?text=...` in the founder's own browser with the
+text prefilled, and they attach the video and press Post. That also fits the
+account's reach-limiting flag for automated posting; keep X to one human post at
+a time.
+
+Prepared in `brag-output/instagram/`:
+- `bloom-juniors-launch-reel.mp4`: 1080x1920, 30 fps, 113.5s, about 5 Mbps,
+  yuv420p. The 16:9 film sits full width (y 560-1168) in a dark-green surround
+  with the hook "Every child is born asking why." above and the brand line and
+  "Free to start · bloomjuniors.com" below. Frame 0 is the finale frame so
+  Instagram's default cover is Bumi with the tagline. Surround source:
+  `work/project/src/reel-frame-index.tsx`; laid in with ffmpeg.
+- `cover.jpg` and `caption.txt` (parent-facing, claims taken from the film).
+
+Still open, flagged to the founder before posting and not changed: Suno commercial-use
+terms for their plan; the parent-view screen still reads "Review child's next
+little discovery"; and the narration line "Every lesson starts with a
+prediction", which the earlier director review found inaccurate for story and
+practice formats. Recommended channels for the 16:9 film: LinkedIn, YouTube
+(audience set as not made for kids), the website, and investor/school emails.
+
+## Launch film v10: Suno score across the whole film, two versions - 2026-10-05
+
+Founder asked to use "Bright New Dawn" fully and to see "Harmonic Lift" as well.
+Both films now carry one Suno track from the first second to the last; the old
+music box, shimmer sting and "Funshine" are no longer used. Built by
+`work/project/build-suno-score.py <dawn|lift> <mp3>` (run with uv) into
+`public/audio/bloom-score.wav` and `lift-score.wav`; `Launch.tsx` now builds
+both variants (`BloomLaunch` via `src/index.ts`, `BloomLaunchLift` via
+`src/lift-index.tsx`). Earlier exports (`brag.mp4` v7, `brag-v8-wow.mp4`,
+`brag-v9-suno.mp4`) are unchanged.
+
+- `brag-output/brag-v10-bright-new-dawn.mp4` (3403 frames, 113.4s): the track's
+  quiet intro covers the opening, extended by repeating two of its bars at
+  about 0:10; the rest is the v9 cut (theme on the bloom, 13-bar skip at 0:35.5,
+  climax through the montage, closing section from the trust line, final chord
+  on the URL with an added reverb tail).
+- `brag-output/brag-v10-harmonic-lift.mp4` (3468 frames, 115.6s): the track's
+  26s intro fits the opening as it is; theme enters on the bloom; the 26-bar
+  theme is lengthened by replaying two 10-bar stretches (joins at 0:49 and
+  1:13, under the narrator); the track's final hit lands on the URL, so the
+  finale is 65 frames longer and the URL and last line come at 1:52.
+
+Both: first 8s of the score lifted 4 dB (tapering to 0 by 16s); music at 1.0 in
+the opening (0.55 under narration), 0.85 after the reveal (0.25 under narration).
+The last line (v15) now starts 10 frames after the URL appears, and ducking is
+held off for a few frames at the final chord/hit (and at the trust-line hit in the
+Dawn version) so those land before the narrator. Exports verified: frame counts
+as above; Dawn -16.5 LUFS / -2.0 dBTP, Lift -16.3 LUFS / -1.4 dBTP (measured).
+All joins measured within 14 ms of the beat. Chosen from measurements only;
+nobody has listened. Founder to pick by ear; Suno commercial-use terms for the
+founder's plan still to be confirmed.
+
+## Launch film v9 with founder's Suno score - 2026-10-05
+
+Founder generated two Suno instrumentals, kept in `brag-output/MP3/`:
+"Bright New Dawn" (147.5s, about 110.7 BPM, G major by chroma estimate) and
+"Harmonic Lift" (88.4s, about 129.6 BPM, estimate leans E minor). `brag.mp4`
+(v7) and `brag-v8-wow.mp4` are unchanged.
+
+`brag-output/brag-v9-suno.mp4` uses Bright New Dawn from the reveal to the end,
+cut by `work/project/build-suno-score.py` into
+`work/project/public/audio/bloom-score.wav` (film-aligned). Edit: two bars of
+the track's own build under the riser; theme enters on the logo bloom at
+26.83s; one 13-bar forward splice at 35.5s under the narrator; the track's
+quieter middle falls under the last tour stations; its climax runs through the
+montage and stops on the cut to the trust line at 96.77s; its closing section
+follows with the final chord on the URL at 109.87s, plus an added synthetic
+reverb tail. Picture changes for the music: montage lengthened from 110 to 147
+frames (nine beats, lines on beats, white-out into the trust line), so the film
+is now 3403 frames (113.4s). The old shimmer sting and "Funshine" are no longer
+used; the opening music box stays and fades out before the reveal.
+Music level is 0.85 in gaps and 0.25 under narration.
+Export verified: 3403 frames, 1920x1080, 30 fps, 113.5s; normalised to -16.1 LUFS,
+-0.9 dBTP (measured). Six sampled frames checked.
+
+Harmonic Lift was measured but not cut: its theme is 26 bars (48s) with a
+gradual entry, no climax and a 12-bar form, so reaching the film's length needs
+a repeat that either breaks that form or leaves the last seconds without music.
+
+Edit points were chosen from measured beats and levels only. Nobody has listened
+to the v9 mix; the founder's ear decides. Points to listen for: the handover at
+0:23-0:27, the splice at 0:35.5, the cut at 1:36.8 and the ending tail.
+Suno commercial-use terms for the founder's plan are still to be confirmed.
+
+## Launch film v8 wow pass and Suno music brief - 2026-10-05
+
+Founder reviewed v7 (`brag-output/brag.mp4`): liked it about 80%, likes the
+opening, asked for more wow and for a Suno.ai music prompt. `brag.mp4` is
+unchanged. New export `brag-output/brag-v8-wow.mp4` (same 112.2s timeline and
+narration, same v7 music for now) adds three visual moments in the
+`BloomLaunch` composition:
+
+- The "?" of "What do you think will happen?" lifts off the line, gathers
+  light and travels to the logo's centre; the logo blooms from that spot
+  (`Contrast` in `scenes.tsx`; the two lines now appear 12 frames earlier).
+- Reveal: ring of light, a burst of 38 tumbling petals, one light sweep across
+  the "Bloom Juniors" name (`Bloom` in `extra.tsx`).
+- Finale: seven of the opening's questions write themselves faintly on the
+  wall behind Bumi's shadow (`FinaleShadow` in `extra.tsx`).
+
+Export verified: 3366 frames, 1920x1080, 30 fps, 112.3s; audio normalised after
+render to -16.4 LUFS, -0.9 dBFS peak (measured).
+Checked on sampled rendered frames only; no full watch-through and no listening.
+Music: founder will generate two instrumental tracks in Suno (main theme from
+the reveal to the end; optional music-box opening) and save them in
+`brag-output/work/music-suno/`. Next step is to cut the film to those tracks:
+first chord on the reveal hit at 26.83s, tune under "Bloom Juniors!" at 29.03s,
+lift on the montage at 91.87s, final chord by about 110s, then duck under the
+narrator and bring true peak below -1 dBTP (v7 measures -15.4 LUFS, +0.8 dBTP).
+Founder to confirm their Suno plan allows commercial use before public release.
+Still open: a real recorded child "Why?" / "Wow!" and a human narrator.
+
+## Launch film director export - 2026-10-04
+
+Rendered `brag-output/director-cut.mp4` from `BloomDirector` with the original
+local piano/pad sketch. It is a separate review export; `brag.mp4` remains the
+earlier cut. MP4 is 1920x1080 H.264 at 30 fps with stereo 48 kHz AAC, 76.715
+seconds, 13.6 MB. Remotion completed all 2300 frames; ffprobe decoded/counts
+2300 video frames and 3596 audio frames without errors. Local Chrome was used
+because the bundled browser download was blocked. Removed three unused
+OpenVidStudio Google font loader calls so the offline render could run.
+Subjective listening, full visual watch-through, synthetic label replacement
+and final audio mastering are still outstanding before public release.
 
 This is the canonical handoff for the next Bloom Juniors work session. Read this
 before planning or changing the product.
+
+## Launch film director preview - 2026-10-04
+
+Music follow-up: founder dislikes existing music. Original MP4 measures -15.40
+LUFS/+0.82 dBTP (technical check, not listening). Runway music generation blocked
+by free-plan gate; no upgrade purchased. Authored original local synthesized piano/
+pad sketch in brag-output/work/project/compose-director-score.cjs, output
+public/audio/director-original-sketch.wav (76.67s, stereo32kHz; raw -21.45 LUFS,
+-9.89dBTP). BloomDirector now uses this score with ducking and narration volume0.8.
+Musical breath at Bumi's 12.65s surprise, gentle brand resolution at15.67s,
+opening motif returns in finale. Audio-only review brag-output/director-audio-review.wav.
+Draft requires listening; no claim of audition or final mastering. Original kept.
+Completed audio-only render is76.667s/stereo48kHz, raw mix -22.38LUFS/-2.64dBTP.
+Smaller director-audio-review.mp3 listening copy normalized towards-16LUFS/-2dBTP;
+this normalization is separate from Studio. TypeScript passes after music edits.
+
+Founder requested a review/enhancement of brag-output/brag.mp4 as a product launch.
+Supplied v7 is 112.2 seconds; preserved original and existing sources. Separate
+BloomDirector composition at brag-output/work/project/src/director-index.tsx is
+76.67 seconds, brand at 15.67 seconds, one opening question, Bumi shadow callback,
+larger product scenes, cream/green classroom surround and six-second closing URL.
+Removed unsupported competitive narration and the assertion that every lesson
+starts with a prediction. Existing narration/music reused with volume ramps and
+ducking. Studio on localhost:3012; restart command and review in
+brag-output/director-review.md. Dependencies installed in existing film project.
+TypeScript passes; sampled still renders used for visual review. Original MP4
+has not been replaced/exported; full listening/motion review and fresh synthetic
+captures replacing Review child labels remain before release. No product app
+changes or production deployment in this film task.
+
+## Picnic replay variety and progression - 2026-10-04
+
+Founder asked to take ownership and implement return-visit variety. Picnic
+retains the existing first three rounds and saved first-visit recap. Try a new
+picnic now selects three stable-key challenges from a validated bank of 57
+variants: share, repair uneven baskets, and (after two comfortable visits) save
+one fruit for later while sharing the rest. Children choose apples or pears;
+visuals, prompts, spoken instructions and saved state follow their choice.
+Friends/amounts/order vary; next pack avoids the previous pack's task signatures,
+including when difficulty changes. No claim of endless unique content.
+
+Visits remain three rounds. Two visits with at least two first-try answers and
+no model on those rounds move the next visit up one of three bounded levels;
+two supported/retried rounds move it down one level. This measures in-app
+responses, not independent mastery/adult help. Exact pack, visit, level, choice
+and partly filled baskets persist in existing collection progress/cloud merge.
+Replay retains original parent recap and adds no reward/session. Legacy saves
+remain compatible. No database migration or new animation.
+
+420/420 tests pass: all bank sums/repair starts/leftovers, no immediate repeats,
+level changes, legacy saves and merge. Isolated browser completes three fresh
+visits, chooses pears, resumes exact packs after reload, repairs uneven groups,
+leaves one fruit, and preserves one original record without runtime errors or
+mobile overflow. Screenshot visually reviewed. Real child engagement and real
+account/cloud-save not verified. Production-configured build passes. Published
+production main: https://81d8a694.bloom-juniors.pages.dev, main-DPPVMjb3.js.
+Release and bloomjuniors.com match six tested assets each (main/practice JS,
+CSS, service worker and versioned preview); live mobile homepage and laptop
+account entry render without runtime errors. Rollback:
+https://75cf9b57.bloom-juniors.pages.dev. Build: tmp/school-practice-production.
+
+## Laptop loading and old preview - 2026-10-04
+
+Founder supplied screenshot of purple Loading screen plus old purple link card.
+Exact purple screen is App initializing gate. useGuardian awaited auth.getSession
+without a deadline before profile-load timeout; stalled auth could block the app
+indefinitely. Added 8-second restore watchdog, readable retry message, preserving
+existing local data and ignoring late hydration writes after timeout/unmount.
+Normal valid-session hydration still works. Loading gate now cream/green.
+Replaced public/og-preview.png with original cream/green Bumi card and added
+versioned og-preview-20261004.png; index social metadata references new URL.
+Previously rendered external chat previews may remain cached.
+
+416/416 tests pass; three new restore regressions cover stalled auth, late
+response/unmount and successful restore. Actual hook in isolated laptop browser
+exits deliberately stalled auth in 8 seconds. Card rendered 1200×630 and visually
+reviewed. Screenshot does not establish the founder's exact network/auth-lock
+cause; no real account sign-in claim. Published production main:
+https://75cf9b57.bloom-juniors.pages.dev, main-DSE7vYCi.js. Release/live domain
+match tested JS/CSS/service worker/versioned preview (6/6 each). Live laptop
+account entry (?app=1) and mobile homepage render without runtime errors; new
+social image metadata verified. Old og-preview.png still served cached on custom
+domain immediately after deployment; versioned image matches. Existing chat
+cards may remain cached. Rollback: https://f221878d.bloom-juniors.pages.dev.
+
+## Fair picnic activity - 2026-10-04
+
+Founder approved building Help Bumi pack a picnic. Added picnic-sharing as a
+separate collection adventure, preserving existing snacks/basket saves. Three
+rounds: four apples between two friends, six between three, four between four.
+Tap/select then basket, drag placement, remove/redistribute and optional model.
+Fairness requires all fruit shared and equal groups. Feedback prompts counting
+each basket instead of revealing the answer immediately. Reuses existing child
+collection persistence/cloud merge and first-visit parent recap; replay does not
+award another session. Available directly on Little Stars Home and Explore,
+also teacher lesson choice, exact completion/resume integration. No new motion.
+
+413/413 tests pass. Isolated browser verifies home launch, tap placement, partial
+save/reload resume, drag placement on desktop, uneven-share repair, model, all rounds, replay with one first
+record, 320/390/768/1280px and no runtime errors. Screenshot visually reviewed.
+No real child/account/cloud-save test. Published production main:
+https://f221878d.bloom-juniors.pages.dev, main-BgqPNEId.js. Release and live
+bloomjuniors.com match the tested main/practice JS, CSS and service worker (5/5
+each); live mobile homepage renders without runtime errors. Rollback:
+https://3cf2f78d.bloom-juniors.pages.dev. Build: tmp/school-practice-production.
+
+## Child appeal improvements - 2026-10-04
+
+Founder says the app still lacks appeal for children. Improved Little Stars
+without adding animation: three illustrated, spoken curiosity choices on Home
+(shadow, letters, counters). New children see choices before the large welcome
+panel; returning children see saved activity first. Practice intros have visual
+invitations and shorter directions, reading has original still seed/water/shoot
+scenes (growth labelled days later), words have three letter spaces, and step
+markers show the short journey. Child finish shows the idea explored and an
+offline prompt; first-try/help evidence remains in the parent recap. No reward,
+tracking, storage or database changes. Other age-group homes unchanged.
+
+411/411 tests pass. Both isolated browser scripts pass: all practice completions,
+retry/model/reload/first record; exact home routes and keyboard launch; word
+slots and story pictures; 320/390/768/1280px no overflow or runtime errors.
+Screenshots visually reviewed. These are usability improvements; enjoyment and
+independent use have not been observed with real children.
+Local child-home preview routes also wired for these activities and browser
+checked; it retains its existing temporary, in-memory preview progress.
+
+Published to https://3cf2f78d.bloom-juniors.pages.dev (production main).
+Main asset: main-B0w3WfYs.js. Rollback:
+https://6a1d1a45.bloom-juniors.pages.dev. Production-configured build passes.
+Release and bloomjuniors.com match main/practice JS, CSS and service worker
+(5/5 each); live mobile homepage renders without runtime errors.
+
+## School-app-inspired guided practice - 2026-10-04
+
+Reviewed official public ActiveLearn, EdShed and NumBots descriptions. No child
+school accounts accessed or paid content copied. Added original ages 4–6
+activities under Little Stars → Explore: Read and notice (seed story and three
+comprehension questions), Build a word (four CVC words), Make five and ten (five
+counter-frame steps, including zero). Local child progress resumes saved steps;
+cloud merge uses the existing JSON progress record. First completion is retained
+for parent recap with no repeat rewards; exact activities are available in
+teacher lesson choices. Listening and adult help are unmeasured; no mastery or
+phonics-levelled-book claim. No new motion; inherited finish animation disabled
+in these screens. See docs/SCHOOL_APP_LEARNING_REVIEW.md for sources and scope.
+
+411/411 unit tests pass. Isolated browser test completes all three, tests wrong
+answer/model and reload resume, verifies first records, no runtime errors and
+320/390px layouts. Uses synthetic local child, not live account/cloud sync.
+Published to https://6a1d1a45.bloom-juniors.pages.dev (production main).
+Live domain and release assets match the tested build: main-Bx2b4P1b.js,
+FoundationPractice-Dw54AucO.js, practice CSS, main CSS and service worker (5/5
+each). Prior release/rollback: https://bf1c051f.bloom-juniors.pages.dev.
+Build artifact: tmp/school-practice-production. Existing dist preserved.
+Live mobile homepage renders without runtime errors after publication.
+
+## Launch-style product video - 2026-10-04
+
+Founder asked for a product video using latent-spaces/brag and
+AnayDhawan/openvidstudio, then specified an Apple/Samsung/Pixar launch-film feel.
+First version (app screens in floating windows) was rejected by the founder: "not
+nice at all" - screen demo, no story, flat, wrong music. Founder chose a Bumi story
+film instead. Current brag-output/brag.mp4: 29.5s, 1920x1080, music-led, no
+voiceover. Bumi is animated from the app's rig-v2 parts in two full-screen scenes
+(torch and growing shadow; cork into water), then a real /play/float recording on
+a tablet, then a waving Bumi end card. Poster brag.jpg is baked as frame 0. Plan,
+share copy and the editable Remotion project are in brag-output/ (untracked, not
+committed); rejected v1 kept at brag-output/work/v1-launch-style.mp4. Music is
+"Magic in the Garden" (freepd, via SoundSafari CC0-1.0 collection), picked without
+listening. Founder said v2 was better but did not explain the product, asked
+for a world-launch film of at least a minute that shows how Bloom stands out,
+for investors and press, with a narrator. Current brag-output/brag.mp4 is v3:
+86s, edge-tts en-US-AndrewNeural narration, music ducked, ~-15 LUFS. Structure:
+Bumi shadow story, contrast ("Most learning apps want the right answer. Fast."),
+logo reveal, five differentiators on real captures (predictions not scored,
+spoken guidance, three age stages, off-screen activity, parent view), trust line
+(no ads, browser, one classroom free up to 30), Bumi finale. Claim sources are
+listed in brag-output/brag-plan.md; no traction claimed. v1/v2 are in
+brag-output/work/. Founder said v3 was better but "wow" was missing, and asked
+to state that Bloom serves schools and individual learning. Current
+brag-output/brag.mp4 is v4: 104s. Adds a camera dive into the shadow, riser +
+synthesized hit + blooming-petal logo reveal, a camera flythrough of the five
+features, an At home / At school section (real child home, parent view, teacher
+lesson setter, class status, pupil class lesson), a montage, then trust line and
+finale. Music: "Novus Initium" (freepd via SoundSafari CC0), offset 22s so its
+build meets the reveal. Captures use demo names (Maya, Ms Lee) in place of test
+fixture names; listed in brag-plan.md. v3 kept at brag-output/work/.
+Founder then asked for a Pixar/Apple director review. v5 (current brag.mp4, 106s)
+applies it: Bumi switches the torch on, predicts "smaller" in a thought bubble,
+surprise freeze then delight; float-or-sink bubble; Bumi bounds across flythrough
+transitions; giant-shadow callback finale; two narrator lines and duplicate slide
+text removed. Screen recordings re-encoded to constant 30fps after a Remotion
+frame-seek failure. v4 kept at brag-output/work/. Founder has not reviewed v5;
+audio not listened to. Biggest remaining upgrade: a recorded human narrator.
+Founder liked v5 overall but asked for a more innovative start. v6 (current
+brag.mp4, 111s) opens with "a torch in the dark": a light circle reveals
+children's questions on a wall as they write themselves, opens to a full wall and
+"Why?", clicks off, then Bumi's torch clicks on. v5 kept at brag-output/work/.
+Founder asked for a "wow, presenting Bloom Juniors" reveal and kid-friendly music.
+v7 (current brag.mp4, 112s): three-part CC0 score (Komiku "Merfolk Music Box" for
+the opening/story, freepd "Magical Transition" shimmer on the reveal, freepd
+"Funshine" from the name to the end), narration "Presenting... Bloom Juniors!".
+Fixed a 2s audio dropout before the reveal. Chosen by measured audio features, not
+listened to. Alternatives in brag-output/work/music-alternatives/. Suggested a
+founder-recorded child "Wow!" for the reveal; not added. Founder has not reviewed v7.
+Frames visually reviewed; audio level measured but not listened to. Not posted
+anywhere. No product code changed. Port 5173 on this laptop is currently a
+different project (Rewive), so captures used a temporary Bloom server on 5190,
+now stopped. Captures loaded the page's analytics tag from localhost.
+
+## Investor introductions sent - 2026-10-04
+
+Founder explicitly approved the seven concrete Gmail drafts with "send". Sent
+all seven from sanjuveed@gmail.com: Fikr Ventures, Emerge, Wamda Capital, Nuwa
+Capital, MENA Moonshots, Flat6Labs and Brighteye. Gmail returned SENT for each.
+Recipient delivery, replies and investment interest are not yet established.
+Exact messages and Gmail message IDs are recorded in
+marketing/investor-outreach-20261004.md. The earlier sending approval block is
+resolved for this exact batch; further prospects remain unsent.
+
+## Reported app failure: initial diagnosis - 2026-10-04
+
+Follow-up: founder requested functional fixes, no more animation, and broad
+investor outreach. Fixed useGuardian login error paths: parent-profile fetch
+failure returns a retry message before any missing-profile repair; PIN service
+failure reports unavailable rather than incorrect PIN; Supabase auth error text
+reaches GuardianLogin. Five new isolated regression cases verify cloud errors,
+no repair writes on failed profile fetch, and successful login. 404/404 tests
+pass; production-configured build passes. Isolated mobile/desktop PIN recovery
+browser checks pass with synthetic callbacks. Live public auth settings respond
+200 with email login enabled. No real account sign-in or cloud-save claim.
+
+Published login fix to https://bf1c051f.bloom-juniors.pages.dev, production main.
+Custom domain and release main-B7LkJUaN.js plus guest/service-worker assets match
+4/4; live homepage and account-entry browser checks pass. Rollback release:
+https://015375aa.bloom-juniors.pages.dev. Existing dist kept as rollback build;
+new production build is in tmp/reliability-production. Existing blog edits
+were not edited by this task but are present in the public files copied by Vite.
+Exact founder failure/device is still unspecified; do not call the broad
+reported problem resolved. No animation changes.
+
+Investor outreach: connected Gmail shows Oraseya, Shorooq and Unilazer already
+contacted on 2 October. Prepared seven new individually addressed introductions
+with official public contact sources and saved seven Gmail drafts. See
+marketing/investor-outreach-20261004.md for recipients and exact messages.
+Attempted Fikr send was rejected by automatic approval review: general outreach
+authorization was deemed insufficient for the exact recipient/payload and
+external personal/business disclosure. No new investor email sent. Need explicit
+approval of these seven concrete drafts before retrying; do not bypass rejection.
+No funding ask, valuation or unverified traction asserted. Sender for drafts is
+the connected sanjuveed@gmail.com account used in existing October outreach.
+
+Founder reports that EduApp is not working. Exact failing action, device and
+surface (website, installed app or local preview) are still needed; requested
+these details. Do not treat the checks below as resolution of that report.
+
+399/399 unit tests pass. Live bloomjuniors.com matches the existing dist main,
+guest assets and service worker (4/4). Live browser checks pass homepage,
+sign-in/registration entry, mobile/desktop/enlarged homepage layout and no
+runtime errors. All three public sample routes load. A fresh isolated browser
+completed all three shadow experiments and reloaded the saved guest recap
+without runtime errors; voice muted. Real account sign-in, cloud persistence,
+school use and the founder's installed app remain unverified.
+
+Restored missing Playwright Chromium runtime under ignored tmp/playwright-browsers.
+Set PLAYWRIGHT_BROWSERS_PATH to that workspace directory to use it. PowerShell
+blocks npm.ps1 here; npm.cmd test works. No product fix or deployment made.
+Existing unrelated public/blog edits were preserved.
 
 ## Shadow lesson motion polish - 2026-09-11
 

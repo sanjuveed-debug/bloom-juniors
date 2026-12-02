@@ -1,12 +1,15 @@
 import { COLLECTION_ADVENTURES, normalizeCollection, nextAdventure } from './collectionAdventure.js'
 import { normalizePicnicProgress } from './picnicProgress.js'
+import { PRACTICE_ACTIVITIES, normalizePractice, practiceRounds } from './foundationPractice.js'
 import { normalizeMarket } from './marketMission.js'
 import { FLOAT_OBJECTS, normalizeFloatDiscovery } from './floatDiscovery.js'
 import { SHADOW_ROUNDS, SHADOW_HOME_PROMPT, normalizeShadowDiscovery, validShadowObservations } from './shadowDiscovery.js'
+import { MIX_ROUNDS, MIX_HOME_PROMPT, MIX_TOTAL, normalizeMixingLab, validMixObservations } from './mixingLab.js'
+import { normalizeStoryAdventure, STORY_ADVENTURE_TITLE, STORY_HOME_PROMPT } from './storyAdventure.js'
 
 const picnic = { title: 'The Picnic', idea: 'Match one plate to each friend in different arrangements.', prompt: 'At dinner, ask your child to put one spoon beside each plate. How could you check everyone has one?' }
 export function parentLearningSnapshot(progress = {}, ageGroup = 'early') {
-  const ids = ageGroup === 'toddler' ? ['tiny'] : ageGroup === 'junior' ? ['market'] : ['picnic', 'basket', 'snacks']
+  const ids = ageGroup === 'toddler' ? ['tiny'] : ageGroup === 'junior' ? ['market'] : ['picnic', 'basket', 'snacks', 'picnic-sharing']
   const entries = ids.map(id => {
     const saved = id === 'picnic' ? normalizePicnicProgress(progress.picnic) : id === 'market' ? normalizeMarket(progress.marketMission) : normalizeCollection(progress.collectionAdventures?.[id], id)
     const config = id === 'picnic' ? picnic : id === 'market' ? { title: 'The picnic budget', idea: 'Plan four fruits and four drinks within 12 pretend coins, then check cost and change.', prompt: 'Make a pretend shop together. Plan for two people using six counters. What could you choose?' } : COLLECTION_ADVENTURES[id]
@@ -23,6 +26,21 @@ export function parentLearningSnapshot(progress = {}, ageGroup = 'early') {
     const first = (Array.isArray(progress.sessions) ? progress.sessions : []).find(s => s?.module === 'shadow-discovery' && s.activityId === 'shadow-discovery-first' && s.observations?.length === 3 && validShadowObservations(s.observations))
     entries.push({ id: 'shadow', title: 'How can we change a shadow?', idea: 'Keep a card still and change its shadow by moving a torch, then switching the light off.', prompt: SHADOW_HOME_PROMPT, updatedAt: Math.max(saved.updatedAt, Number(first?.date) || 0), state: { ...saved, report: first || null } })
   }
+  if (ageGroup === 'early') {
+    const saved = normalizeMixingLab(progress.mixingLab)
+    const first = (Array.isArray(progress.sessions) ? progress.sessions : []).find(s => s?.module === 'mixing-lab' && s.activityId === 'mixing-lab-first' && s.observations?.length === MIX_TOTAL && validMixObservations(s.observations))
+    entries.push({ id: 'mix', title: 'What happens when we mix them?', idea: 'Predict, then watch five drawn reactions: fizzing, a colour change, a foam fountain, dry-ice clouds and sodium in water.', prompt: MIX_HOME_PROMPT, updatedAt: Math.max(saved.updatedAt, Number(first?.date) || 0), state: { ...saved, report: first || null } })
+  }
+  if (ageGroup === 'early') {
+    entries.push(...Object.entries(PRACTICE_ACTIVITIES).map(([id, config]) => {
+      const state = normalizePractice(progress.foundationPractice?.[id], id)
+      return { id, ...config, state, updatedAt: Math.max(state.updatedAt, state.report?.at || 0) }
+    }))
+  }
+  if (ageGroup === 'early') {
+    const state = normalizeStoryAdventure(progress.storyAdventure)
+    entries.push({ id: 'story-adventure', title: STORY_ADVENTURE_TITLE, idea: 'Follow Bumi’s shadow mystery through a narrated, animated story.', prompt: STORY_HOME_PROMPT, state, updatedAt: state.updatedAt })
+  }
   const active = entries.filter(e => e.updatedAt > 0 || e.state.report).sort((a,b) => b.updatedAt - a.updatedAt)[0]
   const nextId = ageGroup === 'toddler' ? 'tiny' : ageGroup === 'junior' ? 'market' : nextAdventure(progress)
   const next = entries.find(e => e.id === nextId)
@@ -32,7 +50,22 @@ export function parentLearningSnapshot(progress = {}, ageGroup = 'early') {
   if (!active) return result
   const { state } = active
   result.firstVisit = Boolean(state.report)
-  if (active.id === 'shadow') {
+  if (active.id === 'story-adventure') {
+    const record = state.report || state
+    result.completed = state.report || state.complete ? 'Reached the end of the 8-scene story.' : `In progress: scene ${state.beat + 1} of 8.`
+    result.evidenceTitle = 'How they experienced it'
+    result.help = record.mode === 'watch' ? 'Watch & listen mode: the story performed the actions. No child prediction or independent test is claimed.' : `Play mode: ${record.prediction ? `predicted the shadow would get ${record.prediction.toLowerCase()}.` : 'no prediction saved yet.'} Torch movements are illustrated exploration, not evidence of mastery.`
+    result.nextTitle = 'Change a shadow'
+    result.nextReason = 'Try the separate shadow lab, or make a paper shadow show together.'
+  } else if (PRACTICE_ACTIVITIES[active.id]) {
+    const results = state.report?.results || state.results
+    result.completed = state.report ? `Completed all ${state.report.results.length} practice steps.` : `In progress: ${results.length} of ${practiceRounds(active.id, state.visit).length} steps answered.`
+    result.help = `${results.filter(r => r.firstTry).length} answered on the first try without opening the model; ${results.filter(r => r.helped).length} used the model. Listening or adult help is not measured. This does not establish mastery.`
+    if (!state.report) {
+      result.nextTitle = active.title
+      result.nextReason = `Continue in Little Stars → Explore → ${active.title}.`
+    }
+  } else if (active.id === 'shadow') {
     const observations = state.report?.observations || state.observations
     result.completed = state.report || state.phase === 'complete' ? 'Completed all 3 shadow experiments.' : `In progress: ${observations.length} of 3 shadow experiments observed.`
     result.evidenceTitle = 'Predictions and observations'
@@ -41,6 +74,16 @@ export function parentLearningSnapshot(progress = {}, ageGroup = 'early') {
     if (!state.report && state.phase !== 'complete') {
       result.nextTitle = active.title
       result.nextReason = 'Continue in Little Stars → Explore → Change a shadow.'
+    }
+  } else if (active.id === 'mix') {
+    const observations = state.report?.observations || state.observations
+    result.completed = state.report || state.phase === 'complete' ? `Completed all ${MIX_TOTAL} mixing experiments.` : `In progress: ${observations.length} of ${MIX_TOTAL} mixing experiments observed.`
+    result.evidenceTitle = 'Predictions and observations'
+    result.help = 'Predictions are not scored. The reactions are drawn illustrations; only the kitchen-shelf ones are for trying at home with an adult.'
+    result.observations = observations.map((o, i) => `${MIX_ROUNDS[i].first} + ${MIX_ROUNDS[i].second}: predicted ${o.prediction.toLowerCase()}; observed ${MIX_ROUNDS[i].result.toLowerCase()}${MIX_ROUNDS[i].shelf === 'lab' ? ' (lab only)' : ''}.`)
+    if (!state.report && state.phase !== 'complete') {
+      result.nextTitle = active.title
+      result.nextReason = 'Continue in Little Stars → Explore → Mixing Lab.'
     }
   } else if (active.id === 'float') {
     const observations = state.report?.observations || state.observations

@@ -27,6 +27,8 @@ function PilotMark() {
 
 export default function PilotPage({ hasAccount = false }) {
   const [shared, setShared] = useState(false)
+  const [noteCopied, setNoteCopied] = useState(false)
+  const [observation, setObservation] = useState({ start: '', help: '', finish: '', return: '', detail: '' })
 
   useEffect(() => {
     document.title = 'Founding Families Pilot | Bloom Juniors'
@@ -56,6 +58,24 @@ export default function PilotPage({ hasAccount = false }) {
       }
       trackEvent('founding_pilot_share')
     } catch {}
+  }
+
+  const copyObservation = async () => {
+    const note = [
+      'Bloom Juniors first-visit observation (no child name)',
+      `Started without adult help: ${observation.start || 'Not answered'}`,
+      `Asked for help: ${observation.help || 'Not answered'}`,
+      `Finished the activity: ${observation.finish || 'Not answered'}`,
+      `Family would choose to return: ${observation.return || 'Not answered'}`,
+      `What happened: ${observation.detail.trim() || 'Not answered'}`,
+    ].join('\n')
+    try {
+      await navigator.clipboard.writeText(note)
+      setNoteCopied(true)
+      window.setTimeout(() => setNoteCopied(false), 2500)
+    } catch {
+      setNoteCopied(false)
+    }
   }
 
   return (
@@ -182,6 +202,31 @@ export default function PilotPage({ hasAccount = false }) {
               {hasAccount ? 'Continue the pilot' : 'Start with a parent account'}
             </button>
           </div>
+        </div>
+      </section>
+
+      <section id="observation" className="bg-white px-5 py-9 sm:px-8" aria-labelledby="pilot-observation-title">
+        <div className="mx-auto max-w-6xl rounded-2xl border border-[#dbe7e3] p-5 sm:p-7">
+          <p className="font-round text-xs font-black uppercase tracking-[.14em] text-[#0d7c68]">For a grown-up watching the first visit</p>
+          <h2 id="pilot-observation-title" className="mt-2 font-bubble text-2xl">Notice where the experience needs help</h2>
+          <p className="mt-2 max-w-3xl font-round text-sm leading-6 text-[#52706a]">After watching one activity, record what you saw. Please leave out the child's name or other identifying details.</p>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            {[
+              ['start', 'Could the child choose and start without adult help?'],
+              ['help', 'Did the child ask for adult help?'],
+              ['finish', 'Did the child finish the activity?'],
+              ['return', 'Would your family choose to return?'],
+            ].map(([key, question]) => <fieldset key={key} className="rounded-xl bg-[#edf6f2] p-4">
+              <legend className="px-1 font-round text-sm font-black text-[#365c55]">{question}</legend>
+              <div className="mt-2 flex flex-wrap gap-4">{['Yes', 'No', 'Unsure'].map(value => <label key={value} className="inline-flex min-h-11 items-center gap-2 font-round text-sm font-bold"><input type="radio" name={`pilot-${key}`} value={value} checked={observation[key] === value} onChange={() => setObservation(current => ({ ...current, [key]: value }))}/>{value}</label>)}</div>
+            </fieldset>)}
+          </div>
+          <label htmlFor="pilot-observation-detail" className="mt-5 block font-round text-sm font-black text-[#365c55]">Where did they pause, ask for help, or try the idea away from the screen?</label>
+          <textarea id="pilot-observation-detail" rows={3} maxLength={500} value={observation.detail} onChange={event => setObservation(current => ({ ...current, detail: event.target.value }))} className="mt-2 w-full rounded-xl border border-[#bed2cb] p-3 font-round text-sm"/>
+          <button type="button" onClick={copyObservation} className="mt-5 min-h-12 rounded-xl bg-[#0d7c68] px-5 font-round text-sm font-black text-white">
+            {noteCopied ? 'Notes copied' : 'Copy my observation'}
+          </button>
+          <p className="mt-2 font-round text-xs text-[#52706a]">Your answers stay on this page until you leave. Copying puts them on your clipboard. Bloom does not send or save these notes.</p>
         </div>
       </section>
     </main>

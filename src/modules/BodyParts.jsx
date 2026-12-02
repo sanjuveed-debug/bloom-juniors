@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import confetti from 'canvas-confetti'
+import confetti from '../lib/celebrate.js'
 import { useSpeech } from '../hooks/useSpeech'
 import { useVisibilityTimers } from '../hooks/useVisibilityTimers'
 import { THEMES } from '../themes'

@@ -1,6 +1,6 @@
 import React, { useState, useCallback, useMemo, useRef, useEffect } from 'react'
 import { motion } from 'framer-motion'
-import confetti from 'canvas-confetti'
+import confetti from '../lib/celebrate.js'
 
 function shuffle(arr) {
   const a = [...arr]

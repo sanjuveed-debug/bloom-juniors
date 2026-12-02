@@ -38,6 +38,21 @@ function audioResponse(id) {
 
 const flush = () => new Promise(resolve => setTimeout(resolve, 0))
 
+test('speech completion distinguishes played audio from a failed request', async () => {
+  for (const shouldFail of [false, true]) {
+    const audio = makeAudio(), results = []
+    const controller = createSpeechController({
+      createAudio: () => audio, getCachedImpl: async () => null, setCachedImpl: async () => {},
+      createObjectURL: () => 'blob:voice', revokeObjectURL: () => {}, reportFailure: () => {}, endpoint: () => '/api/tts',
+      fetchImpl: async () => { if (shouldFail) throw new Error('Unavailable'); return audioResponse('voice') },
+    })
+    controller.speak('story', 'A story scene', { onEnd: result => results.push(result) })
+    await flush()
+    if (!shouldFail) audio.onended()
+    assert.deepEqual(results, [{ failed: shouldFail }])
+  }
+})
+
 test('local development uses the deployed Azure proxy, never browser speech synthesis', () => {
   assert.equal(
     getAzureTtsEndpoint({ hostname: '127.0.0.1' }),

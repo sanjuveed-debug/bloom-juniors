@@ -86,7 +86,7 @@ export default function BumiCharacter({ state = 'idle', reactionKey = 0, size = 
       const t = duration * i / count
       const m = getBumiMotion(state, t, { reduced, autoIdle })
       const idle = getBumiMotion('idle', t, { reduced })
-      tracks['.bumi-reaction'].push({ transform: 'translateY(' + m.lift / 4 + '%) rotate(' + (m.lean - idle.lean) + 'deg)' })
+      tracks['.bumi-reaction'].push({ transform: 'translateY(' + m.lift / 4 + '%) rotate(' + (m.lean - idle.lean) + 'deg) scale(' + m.squashX + ',' + m.squashY + ')' })
       tracks['.bumi-leaves'].push({ transform: 'rotate(' + (m.leaf - idle.leaf) + 'deg)' })
       tracks['.bumi-arm-left'].push({ transform: 'rotate(' + (m.leftArm - idle.leftArm) + 'deg)' })
       tracks['.bumi-arm-right'].push({ transform: 'rotate(' + (m.rightArm - idle.rightArm) + 'deg) scaleY(' + m.rightArmScale + ')' })

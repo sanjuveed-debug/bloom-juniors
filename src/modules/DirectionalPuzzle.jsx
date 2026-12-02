@@ -1,9 +1,10 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import confetti from 'canvas-confetti'
+import confetti from '../lib/celebrate.js'
 import { useSpeech } from '../hooks/useSpeech'
 import { useModuleStart } from '../hooks/useModuleStart'
 import { THEMES } from '../themes'
+import { bonusLevel } from '../utils/puzzleLevels.js'
 
 const GRID_SIZE = 5
 const AVATARS = {
@@ -42,6 +43,10 @@ const LEVELS = [
   { id: 12, grid: 6, start: [0,0], goal: [5,5], walls: [[1,1],[2,2],[3,3],[4,4],[1,3],[3,1]],                       name: 'Diagonal Maze' },
 ]
 
+// Levels after the written twelve are new mazes (see puzzleLevels.js).
+const MAX_LEVEL_INDEX = 999
+const levelAt = index => index < LEVELS.length ? LEVELS[index] : bonusLevel(index)
+
 const DIRS = [
   { label: '⬆️', dir: [0,-1], name: 'Up' },
   { label: '⬇️', dir: [0,1], name: 'Down' },
@@ -54,11 +59,11 @@ export default function DirectionalPuzzle({ avatar, progress, onAddStars, onBack
   const { speak } = useSpeech()
   const startSignal = useModuleStart('logic')
   const [levelIndex, setLevelIndex] = useState(() =>
-    Math.max(0, Math.min(progress?.logic?.maxLevel || 0, LEVELS.length - 1))
+    Math.max(0, Math.min(progress?.logic?.maxLevel || 0, MAX_LEVEL_INDEX))
   )
   const [pos, setPos] = useState(() => {
-    const safeIdx = Math.max(0, Math.min(progress?.logic?.maxLevel || 0, LEVELS.length - 1))
-    return [...LEVELS[safeIdx].start]
+    const safeIdx = Math.max(0, Math.min(progress?.logic?.maxLevel || 0, MAX_LEVEL_INDEX))
+    return [...levelAt(safeIdx).start]
   })
   const [sequence, setSequence] = useState([])
   const [running, setRunning] = useState(false)
@@ -67,7 +72,7 @@ export default function DirectionalPuzzle({ avatar, progress, onAddStars, onBack
   const [score, setScore] = useState(0)
   const runRef = useRef(false)
 
-  const level = LEVELS[Math.max(0, Math.min(levelIndex, LEVELS.length - 1))]
+  const level = levelAt(Math.max(0, Math.min(levelIndex, MAX_LEVEL_INDEX)))
   const gridSize = level.grid
   const heroEmoji = AVATARS[avatar] || '⭐'
   const goalEmoji = GOALS[avatar] || '🎯'
@@ -160,7 +165,7 @@ export default function DirectionalPuzzle({ avatar, progress, onAddStars, onBack
   }
 
   const nextLevel = () => {
-    if (levelIndex < LEVELS.length - 1) setLevelIndex(l => l + 1)
+    if (levelIndex < MAX_LEVEL_INDEX) setLevelIndex(l => l + 1)
     else { speak(`${profileName || 'You'} completed all levels. You are a coding superstar`, { mood: 'celebrate' }); onBack() }
   }
 
@@ -284,7 +289,7 @@ export default function DirectionalPuzzle({ avatar, progress, onAddStars, onBack
               <motion.button whileTap={{ scale: 0.9 }} onClick={nextLevel}
                 className="bubble-btn px-8 py-4 text-xl"
                 style={{ background: `linear-gradient(135deg, ${theme.primary}, ${theme.accent})` }}>
-                {levelIndex < LEVELS.length - 1 ? 'Next Level →' : 'Finish! 🏆'}
+                {levelIndex < MAX_LEVEL_INDEX ? 'Next Level →' : 'Finish! 🏆'}
               </motion.button>
             </div>
           </motion.div>

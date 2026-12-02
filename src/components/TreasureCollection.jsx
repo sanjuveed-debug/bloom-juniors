@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import confetti from 'canvas-confetti'
+import confetti from '../lib/celebrate.js'
 import { useSpeech } from '../hooks/useSpeech.js'
 import YaagviCharacter from './YaagviCharacter.jsx'
 import {

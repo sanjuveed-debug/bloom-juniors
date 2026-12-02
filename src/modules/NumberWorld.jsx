@@ -1,6 +1,6 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import confetti from 'canvas-confetti'
+import confetti from '../lib/celebrate.js'
 import { useSpeech } from '../hooks/useSpeech'
 import { dailySeedFor, mulberry32 } from '../utils/seededRandom'
 import { speakThenAdvance } from '../utils/speechAdvance'
@@ -13,6 +13,7 @@ import MentalMath from '../components/MentalMath'
 import { buildNumberLineWindow } from '../utils/numberLine'
 import { questionSignature } from '../utils/adaptiveLearning'
 import { buildNumberWorldCompletion } from '../utils/numberWorldSession'
+import MathsPlayground from '../components/MathsPlayground.jsx'
 
 // ── Avatar object sets ────────────────────────────────────────────────────────
 const OBJECT_SETS = {
@@ -781,6 +782,7 @@ export default function NumberWorld({ avatar, progress, profileName, onAddStars,
         </div>
 
         <div className="grid grid-cols-2 gap-4 px-4">
+          <div className="col-span-2"><MathsPlayground fractions={false}/></div>
           {Object.entries(OPS).map(([key, op], i) => (
             <OpCard key={key} opKey={key} op={op}
               emoji1={objects.a} emoji2={objects.b}
@@ -832,7 +834,7 @@ export default function NumberWorld({ avatar, progress, profileName, onAddStars,
 
   if (selectedOp === 'mental') return <div className="min-h-screen overflow-y-auto pb-10" style={{ background: `linear-gradient(160deg, ${theme.bg}, white)` }}>
     <div className="px-4 pt-safe pb-5"><button className="w-11 h-11 rounded-full bg-white shadow" aria-label="Back to Number World" onClick={() => setSelectedOp(null)}>←</button></div>
-    <MentalMath onComplete={handleMentalComplete}/>
+    <MentalMath onComplete={handleMentalComplete} visit={opPlayed.mental || 0}/>
     <div className="text-center mt-8"><button className="underline font-round text-slate-700" onClick={() => setSelectedOp(null)}>Choose another activity</button></div>
   </div>
 

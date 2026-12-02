@@ -40,7 +40,8 @@ try {
   await button('See our discoveries').click()
   const panel = page.getByRole('region', { name: 'Continue with a parent account' })
   await expect(panel).toBeVisible()
-  await expect(panel).toContainText('won’t transfer')
+  await expect(panel).toContainText('moves into their own discovery journal')
+  await expect(panel.getByRole('navigation', { name: 'More free activities' }).getByRole('link')).toHaveCount(3)
   for (const name of ['sample_view', 'sample_start', 'sample_complete']) {
     const matches = (await events()).filter(event => event[1] === name)
     assert.equal(matches.length, 1, name)
@@ -52,7 +53,7 @@ try {
   await page.reload()
   await expect(panel).toBeVisible()
   assert.equal((await events()).filter(event => event[1] === 'sample_complete').length, 1)
-  await panel.getByRole('link', { name: /Create a parent account/ }).click()
+  await panel.getByRole('link', { name: /Save it with a parent account/ }).click()
   await expect(page.getByRole('heading', { name: 'Parent Setup' })).toBeVisible()
   assert.equal((await events()).filter(event => event[1] === 'sample_account_click').length, 1)
   assert.equal((await events()).filter(event => event[1] === 'sign_up').length, 0)
@@ -71,10 +72,10 @@ try {
   for (const path of ['/play/float', '/play']) {
     await page.goto('http://127.0.0.1:5173' + path)
     await expect(panel).toBeVisible()
-    await expect(panel.getByRole('link')).toHaveAttribute('href', '/?app=1')
+    await expect(panel.getByRole('link', { name: /Save it with a parent account/ })).toHaveAttribute('href', '/?app=1')
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   }
   assert.equal((await events()).filter(event => event[1] === 'sample_complete').length, 1)
   assert.deepEqual(errors, [])
-  console.log('PASS: three sample completion CTAs, real shadow funnel, campaign attribution, event deduplication, honest browser-only copy and registration entry. GA network blocked; receipt and actual registration not tested.')
+  console.log('PASS: three sample completion CTAs, real shadow funnel, campaign attribution, event deduplication, save-to-account copy, more free activities and registration entry. GA network blocked; receipt and actual registration not tested.')
 } finally { await browser.close() }

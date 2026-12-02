@@ -1,6 +1,6 @@
 import React, { useMemo, useState, useRef, useEffect } from 'react'
 import { motion } from 'framer-motion'
-import confetti from 'canvas-confetti'
+import confetti from '../lib/celebrate.js'
 import { useSpeech } from '../hooks/useSpeech'
 import { THEMES } from '../themes'
 
@@ -76,6 +76,9 @@ export default function PiggyBankGame({
       return
     }
 
+    // Clear the last round's message so it (and its skip button) does not sit
+    // under the next question.
+    setFeedback('')
     setRoundIndex(index => index + 1)
     transitioningRef.current = false
   }

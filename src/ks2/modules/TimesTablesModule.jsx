@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import confetti from 'canvas-confetti'
+import confetti from '../../lib/celebrate.js'
 import { sessionSeedFor, seededShuffle } from '../../utils/seededRandom'
 import { useSpeech } from '../../hooks/useSpeech'
 import MatchingActivity from '../../components/MatchingActivity'
 import InteractiveYaagvi, { useYaagviReactions } from '../../components/InteractiveYaagvi'
+import MathsPlayground from '../../components/MathsPlayground.jsx'
 
 const STARTER_TABLES = [2,3,4,5,10]
 const ALL_TABLES = [2,3,4,5,6,7,8,9,10,11,12]
@@ -51,6 +52,7 @@ export default function TimesTablesModule({ theme, onDone, onBack, played = 0 })
   const completedRef = useRef(false)
   const missedRef = useRef(false)
   const timersRef = useRef([])
+  const lastModeRef = useRef('quiz') // which game Try Again should repeat
 
   const { reaction: yaagviReaction, react: reactYaagvi } = useYaagviReactions({
     activityKey: `${table}-${q}`,
@@ -63,6 +65,7 @@ export default function TimesTablesModule({ theme, onDone, onBack, played = 0 })
 
   const startTable = (t) => {
     const qs = buildQuestions(t)
+    lastModeRef.current = 'quiz'
     lockedRef.current = false
     completedRef.current = false
     missedRef.current = false
@@ -142,9 +145,13 @@ export default function TimesTablesModule({ theme, onDone, onBack, played = 0 })
     timersRef.current.push(id)
   }
 
-  const startMatch = () => {
-    const t = availableTables[Math.floor(Math.random() * availableTables.length)]
+  // Called from the picker (random table) and from Try Again (same table).
+  const startMatch = (sameTable) => {
+    const t = typeof sameTable === 'number'
+      ? sameTable
+      : availableTables[Math.floor(Math.random() * availableTables.length)]
     const facts = buildQuestions(t, played).slice(0, 6)
+    lastModeRef.current = 'match'
     completedRef.current = false
     setTable(t)
     setMatchPairs(facts.map((f, i) => ({ id: `m${i}`, question: `${f.a} × ${f.b}`, answer: String(f.ans) })))
@@ -193,6 +200,7 @@ export default function TimesTablesModule({ theme, onDone, onBack, played = 0 })
         )}
       </div>
       <div className="flex-1 px-5 pt-6">
+        <MathsPlayground fractions={false}/>
         <p className="font-round text-white/60 text-sm mb-4 text-center">Choose your table to practise</p>
         <div className="grid grid-cols-4 gap-3">
           {ALL_TABLES.map(t => {
@@ -258,7 +266,7 @@ export default function TimesTablesModule({ theme, onDone, onBack, played = 0 })
             {pct === 100 ? 'Perfect! You mastered it!' : pct >= 70 ? 'Great work! Keep practising!' : 'Keep going — you\'ll get there!'}
           </p>
           <div className="flex gap-4 justify-center">
-            <motion.button whileTap={{ scale: 0.93 }} onClick={() => startTable(table)}
+            <motion.button whileTap={{ scale: 0.93 }} onClick={() => (lastModeRef.current === 'match' ? startMatch(table) : startTable(table))}
               className="px-6 py-3 rounded-2xl font-round text-white"
               style={{ background: theme.primary }}>
               Try Again

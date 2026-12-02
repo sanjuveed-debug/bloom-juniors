@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion, useInView } from 'framer-motion'
-import confetti from 'canvas-confetti'
+import confetti from '../lib/celebrate.js'
 import {
   WONDER_SEEDS,
   getAvailableSeedAwards,

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import confetti from 'canvas-confetti'
+import confetti from '../lib/celebrate.js'
 
 // Subitising Flash: objects appear briefly then vanish — the child picks how
 // many there were. The flash prevents finger-counting (the point of subitising).

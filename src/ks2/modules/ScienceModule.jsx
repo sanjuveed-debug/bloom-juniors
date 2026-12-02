@@ -1,7 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import confetti from 'canvas-confetti'
-import { sessionSeedFor, seededShuffle } from '../../utils/seededRandom'
+import confetti from '../../lib/celebrate.js'
+import { dailySeedFor, seededShuffle } from '../../utils/seededRandom'
+import { pickByLevel } from '../juniorContent.js'
+import { MORE_SCIENCE } from '../juniorQuestionBank.js'
 import InteractiveYaagvi, { useYaagviReactions } from '../../components/InteractiveYaagvi'
 
 const TOPICS = {
@@ -28,7 +30,7 @@ const TOPICS = {
   'Rocks 🪨': [
     { q: 'Which type of rock is formed from cooled lava?', opts: ['Sedimentary', 'Igneous', 'Metamorphic'], ans: 'Igneous', fact: 'Igneous rocks form when magma cools and solidifies. Granite and basalt are igneous rocks.' },
     { q: 'What is a fossil?', opts: ['A very old rock', 'The preserved remains of a living thing', 'A type of crystal'], ans: 'The preserved remains of a living thing', fact: 'Fossils are the preserved remains or impressions of animals and plants from millions of years ago, found in sedimentary rock.' },
-    { q: 'What do we call soil that is made up of tiny rock particles, humus, water and air?', opts: ['Gravel', 'Loam', 'Clay'], ans: 'Loam', fact: 'Loam is a mixture of sand, silt, clay and humus (decomposed organic matter). It\'s ideal for growing plants.' },
+    { q: 'Which soil is a balanced mixture of sand, silt and clay?', opts: ['Gravel', 'Loam', 'Chalk'], ans: 'Loam', fact: 'Loam is a mixture of sand, silt, clay and humus (decomposed organic matter). It\'s ideal for growing plants.' },
   ],
 }
 
@@ -54,7 +56,15 @@ export default function ScienceModule({ theme, onDone, onBack, played = 0 }) {
     completedRef.current = false
     missedRef.current = false
     setTopic(t)
-    setQuestions(seededShuffle([...TOPICS[t]], sessionSeedFor('science-' + t, played)))
+    // Five questions a visit from a larger set: recall first, then "why" from
+    // the fourth play and predict-and-explain from the seventh. The choices are
+    // shuffled here because the added questions list the right answer first.
+    const seed = dailySeedFor('science-' + t)
+    const pool = [...TOPICS[t].map(question => ({ ...question, level: 1 })), ...(MORE_SCIENCE[t] || [])]
+    setQuestions(pickByLevel(pool, { played, seed, size: 5 }).map((question, index) => ({
+      ...question,
+      opts: seededShuffle(question.opts, (seed + played * 131 + index * 17 + 1) >>> 0),
+    })))
     setQ(0)
     setScore(0)
     setFeedback(null)

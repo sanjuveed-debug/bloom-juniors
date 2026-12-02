@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import confetti from 'canvas-confetti'
+import confetti from '../../lib/celebrate.js'
 import InteractiveYaagvi, { useYaagviReactions } from '../../components/InteractiveYaagvi'
 
 const FAITHS = {
@@ -10,11 +10,11 @@ const FAITHS = {
     stories: [
       {
         title: 'Rama and the Golden Deer 🦌',
-        text: 'Prince Rama, his wife Sita and brother Lakshmana lived in a forest. One day Sita saw a beautiful golden deer and begged Rama to catch it. The deer was really the demon Ravana in disguise! While Rama chased it, Ravana kidnapped Sita. With the help of the monkey god Hanuman and an army of monkeys, Rama crossed the ocean to Lanka and rescued Sita. Good won over evil — and that is why we celebrate Diwali!'
+        text: 'Prince Rama, his wife Sita and brother Lakshmana lived in a forest. One day Sita saw a beautiful golden deer and begged Rama to catch it. The deer was really the demon Maricha in disguise, sent by the demon king Ravana! While Rama chased it, Ravana kidnapped Sita. With the help of the monkey god Hanuman and an army of monkeys, Rama crossed the ocean to Lanka and rescued Sita. Good won over evil — and that is why we celebrate Diwali!'
       },
       {
         title: 'Ganesha and the Moon 🌙',
-        text: 'Ganesha, the elephant-headed god, was riding his mouse mount one night when he tripped and his favourite sweets scattered everywhere. The moon laughed at him. Ganesha was so upset that he cursed the moon to disappear from the sky! The gods begged Ganesha to forgive the moon. He relented, but said the moon could only grow and shrink — never stay full forever. That is why the moon has phases!'
+        text: 'Ganesha, the elephant-headed god, was riding his mouse mount one night when he tripped and his favourite sweets scattered everywhere. The moon laughed at him. Ganesha was so upset that he cursed the moon to disappear from the sky! The gods begged Ganesha to forgive the moon. He relented, but said the moon could only grow and shrink — never stay full forever. In this story, that is why the moon changes shape. Scientists explain it another way: as the Moon travels around the Earth, we see different amounts of its sunlit side.'
       },
       {
         title: 'Krishna and the Butter 🧈',

@@ -1,7 +1,7 @@
 import { selectSoundDistractors } from '../utils/soundDistractors.js'
 import { useState, useCallback, useEffect, useRef } from 'react'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
-import confetti from 'canvas-confetti'
+import confetti from '../lib/celebrate.js'
 import { useSpeech } from '../hooks/useSpeech'
 import { dailySeedFor, seededShuffle, mulberry32 } from '../utils/seededRandom'
 import { THEMES } from '../themes'
@@ -962,7 +962,7 @@ const AVATAR_THEMES = {
 const BUMI_THEME = { ...AVATAR_THEMES.yaagvi, intro: 'Sound Pop with Bumi.' }
 function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5) }
 
-function makeQuestion(targetKey, usedMap, activeSoundKeys) {
+function makeQuestion(targetKey, usedMap, activeSoundKeys, sessionsPlayed = 0) {
   const bank = SOUND_BANK[targetKey]
 
   // Build pool excluding already-used words for this sound this session
@@ -974,8 +974,8 @@ function makeQuestion(targetKey, usedMap, activeSoundKeys) {
   }
 
   // Daily-seeded so the word picked for a given sound varies day to day,
-  // and shifts as words get used up within the session.
-  const wordRng = mulberry32(dailySeedFor(`soundpop-word-${targetKey}`) + used.size * 97)
+  // shifts as words get used up within the session, and changes on a replay.
+  const wordRng = mulberry32(dailySeedFor(`soundpop-word-${targetKey}`) + used.size * 97 + sessionsPlayed * 7919)
   const targetWord = pool[Math.floor(wordRng() * pool.length)]
 
   const distractors = selectSoundDistractors(SOUND_BANK, targetKey, targetWord, activeSoundKeys || SOUND_KEYS)
@@ -1056,7 +1056,7 @@ export default function SoundPop({ avatar, progress, onAddStars, onBack, profile
 
   const nextRound = useCallback((forceKey) => {
     const key = forceKey || pickNextSound()
-    const q   = makeQuestion(key, usedMapRef.current, activeSoundKeys)
+    const q   = makeQuestion(key, usedMapRef.current, activeSoundKeys, sessionsPlayed)
     if (!usedMapRef.current[key]) usedMapRef.current[key] = new Set()
     usedMapRef.current[key].add(q.targetWord)
     setQuestion(q)

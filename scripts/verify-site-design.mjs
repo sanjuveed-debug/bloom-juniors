@@ -18,7 +18,7 @@ try {
   const fit = async label => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${label}: horizontal overflow`)
   const shot = async name => {
     await page.evaluate(() => document.fonts.ready)
-    await page.screenshot({ path: `tmp/site-verified-${name}.png`, fullPage: true, animations: 'disabled' })
+    await page.screenshot({ path: `tmp/site-reassessment-${name}.png`, fullPage: true, animations: 'disabled' })
   }
   await page.goto(origin)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Little discoveries.Growing minds.')
@@ -26,7 +26,7 @@ try {
   await page.locator('.public-founder img').scrollIntoViewIfNeeded()
   await expect.poll(() => page.locator('.public-founder img').evaluate(image => image.naturalWidth)).toBeGreaterThan(0)
   await page.evaluate(() => window.scrollTo(0, 0))
-  assert.deepEqual(await page.locator('.public-adventure').evaluateAll(nodes => nodes.map(node => node.getAttribute('href'))), ['/play', '/play/float', '/play/shadow'])
+  assert.deepEqual(await page.locator('.public-adventure').evaluateAll(nodes => nodes.map(node => node.getAttribute('href'))), ['/play/story', '/play', '/play/float', '/play/shadow', '/play/maths', '/play/mix'])
   await page.keyboard.press('Tab')
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused()
   await fit('Public mobile'); await shot('public-mobile')

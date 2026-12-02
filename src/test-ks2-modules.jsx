@@ -21,12 +21,15 @@ const theme = {
   accent: '#f4ba45',
   glow: '#7457df',
 }
-const moduleName = new URLSearchParams(window.location.search).get('module') || 'fractions'
+const params = new URLSearchParams(window.location.search)
+const moduleName = params.get('module') || 'fractions'
+// ?played=N previews a later visit: 0-2 level 1, 3-5 adds level 2, 6+ adds level 3.
+const played = Number(params.get('played') ?? 5)
 
 function Harness() {
 const [result, setResult] = useState(null)
 const [backCount, setBackCount] = useState(0)
-const common = { theme, played: 5, onDone: (correct, total) => setResult({ correct, total }), onBack: () => setBackCount(n => n + 1) }
+const common = { theme, played, onDone: (correct, total) => setResult({ correct, total }), onBack: () => setBackCount(n => n + 1) }
 const modules = {
   fractions: <FractionsModule {...common} />,
   grammar: <GrammarModule {...common} />,

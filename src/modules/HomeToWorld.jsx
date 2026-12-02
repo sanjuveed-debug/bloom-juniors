@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import confetti from 'canvas-confetti'
+import confetti from '../lib/celebrate.js'
 import { useSpeech } from '../hooks/useSpeech.js'
 import { trackEvent } from '../utils/analytics.js'
 import { normalizeFoundationProfile } from '../utils/foundationProfile.js'

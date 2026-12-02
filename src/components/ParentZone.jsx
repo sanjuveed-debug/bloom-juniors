@@ -40,6 +40,7 @@ import ScienceInvestigationSummary from './ScienceInvestigationSummary.jsx'
 import HomeToWorldSummary from './HomeToWorldSummary.jsx'
 import DailyJourneyParentSummary from './DailyJourneyParentSummary.jsx'
 import RetentionFeedbackPrompt from './RetentionFeedbackPrompt.jsx'
+import { getFoundingPilotState } from '../utils/foundingPilot.js'
 
 const PREMIUM_PRICE_LABEL = 'AED 19/month'
 
@@ -562,6 +563,7 @@ export default function ParentZone({ avatar, progress, profileId, onBack, onSetC
       </div>
 
       {!classroomMode && <ParentLearningSnapshot progress={progress} ageGroup={profileAgeGroup || 'early'} profileName={profileName} onBack={onBack} />}
+      {!classroomMode && getFoundingPilotState() && <div className="mx-4 mb-5 rounded-2xl border border-green-200 bg-white p-4 text-green-950"><p className="font-round text-sm font-bold">Watching a first pilot visit?</p><p className="mt-1 font-round text-sm">Tell us where your child paused or needed your help.</p><a href="/pilot#observation" className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-green-800 px-4 font-round text-sm font-bold text-white">Record an observation</a></div>}
       {/* Summary banner */}
       <div className="mx-4 p-4 rounded-3xl shadow-lg mb-3"
         style={{ background: `linear-gradient(135deg, ${theme.primary}, ${theme.accent})` }}>

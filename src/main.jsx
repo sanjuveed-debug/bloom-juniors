@@ -3,7 +3,7 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { MotionConfig } from 'framer-motion'
 import { registerSW } from 'virtual:pwa-register'
-import App from './App.jsx'
+const App = React.lazy(() => import('./App.jsx'))
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import VoiceStatusToast from './components/VoiceStatusToast.jsx'
 import { initErrorMonitor } from './utils/errorMonitor.js'
@@ -14,8 +14,16 @@ const PlayFloat = React.lazy(() => import('./pages/PlayFloat.jsx'))
 const guestFloat = window.location.pathname.replace(/\/$/, '') === '/play/float'
 const PlayShadow = React.lazy(() => import('./pages/PlayShadow.jsx'))
 const guestShadow = window.location.pathname.replace(/\/$/, '') === '/play/shadow'
+const PlayMix = React.lazy(() => import('./pages/PlayMix.jsx'))
+const guestMix = window.location.pathname.replace(/\/$/, '') === '/play/mix'
+const PlayMaths = React.lazy(() => import('./pages/PlayMaths.jsx'))
+const guestMaths = window.location.pathname.replace(/\/$/, '') === '/play/maths'
+const CheckPhonics = React.lazy(() => import('./pages/CheckPhonics.jsx'))
+const guestPhonicsCheck = window.location.pathname.replace(/\/$/, '') === '/check/phonics'
 const PlayPicnic = React.lazy(() => import('./pages/PlayPicnic.jsx'))
 const guestPlay = window.location.pathname.replace(/\/$/, '') === '/play'
+const PlayStory = React.lazy(() => import('./pages/PlayStory.jsx'))
+const guestStory = window.location.pathname.replace(/\/$/, '') === '/play/story'
 
 initErrorMonitor()
 
@@ -34,7 +42,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <MotionConfig reducedMotion="user">
       <LearningCompanionContext.Provider value="bumi">
       <ErrorBoundary>
-        {guestShadow ? <React.Suspense fallback={<p className="p-8 text-center">Getting the light theatre ready...</p>}><PlayShadow /></React.Suspense> : guestFloat ? <React.Suspense fallback={<p className="p-8 text-center">Getting the water lab ready...</p>}><PlayFloat /></React.Suspense> : guestPlay ? <React.Suspense fallback={<p className="p-8 text-center">Getting your picnic ready...</p>}><PlayPicnic /></React.Suspense> : <App />}
+        <React.Suspense fallback={<p className="p-8 text-center" role="status">Getting Bloom ready...</p>}>
+        {guestStory ? <React.Suspense fallback={<p className="p-8 text-center">Opening Bumi’s little theatre...</p>}><PlayStory /></React.Suspense> : guestPhonicsCheck ? <React.Suspense fallback={<p className="p-8 text-center">Getting the sounds ready...</p>}><CheckPhonics /></React.Suspense> : guestShadow ? <React.Suspense fallback={<p className="p-8 text-center">Getting the light theatre ready...</p>}><PlayShadow /></React.Suspense> : guestFloat ? <React.Suspense fallback={<p className="p-8 text-center">Getting the water lab ready...</p>}><PlayFloat /></React.Suspense> : guestMix ? <React.Suspense fallback={<p className="p-8 text-center">Getting the mixing lab ready...</p>}><PlayMix /></React.Suspense> : guestMaths ?<React.Suspense fallback={<p className="p-8 text-center">Getting the number dots ready...</p>}><PlayMaths /></React.Suspense> : guestPlay ? <React.Suspense fallback={<p className="p-8 text-center">Getting your picnic ready...</p>}><PlayPicnic /></React.Suspense> : <App />}
+        </React.Suspense>
       </ErrorBoundary>
       <VoiceStatusToast />
       </LearningCompanionContext.Provider>

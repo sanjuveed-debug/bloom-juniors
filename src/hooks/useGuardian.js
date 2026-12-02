@@ -30,11 +30,20 @@ export function useGuardian() {
     if (!isSupabaseConfigured) return undefined
 
     let active = true
+    let restoreTimedOut = false
+    // Auth refresh may wait on a stalled network or browser auth lock. Never
+    // hold the whole app behind it; keep existing local data available.
+    const restoreTimer = setTimeout(() => {
+      if (!active) return
+      restoreTimedOut = true
+      setAuthError('Sign-in restore took too long. You can try signing in again. Your saved child data is still on this device.')
+      setInitializing(false)
+    }, 8000)
 
     async function hydrate() {
       try {
         const { data } = await supabase.auth.getSession()
-        if (!active) return
+        if (!active || restoreTimedOut) return
 
         if (!data.session) {
           setSession(null)
@@ -52,7 +61,7 @@ export function useGuardian() {
             setAuthError('Cloud sync is unavailable. Local login can still work on this device.')
           }
         }
-        if (!active) return
+        if (!active || restoreTimedOut) return
 
         if (cloudGuardian) {
           saveGuardian(cloudGuardian)
@@ -64,11 +73,12 @@ export function useGuardian() {
         try { localStorage.setItem('eduapp_session_v1', JSON.stringify(s)) } catch {}
         setSession(s)
       } catch {
-        if (active) {
+        if (active && !restoreTimedOut) {
           setAuthError('Login restore failed. Please sign in again.')
           setSession(null)
         }
       } finally {
+        clearTimeout(restoreTimer)
         if (active) setInitializing(false)
       }
     }
@@ -88,6 +98,7 @@ export function useGuardian() {
 
     return () => {
       active = false
+      clearTimeout(restoreTimer)
       listener.subscription.unsubscribe()
     }
   }, [])
@@ -316,7 +327,11 @@ export function useGuardian() {
         const { data: sessionData } = await supabase.auth.getSession()
         const hasCloudSession = Boolean(sessionData?.session?.access_token)
         let pinValid = false
-        try { pinValid = await verifyCloudParentPin(cleanedPin) } catch {}
+        try { pinValid = await verifyCloudParentPin(cleanedPin) } catch {
+          const message = 'Parent PIN verification is unavailable. Please check your connection and try again.'
+          setAuthError(message)
+          return message
+        }
         if (pinValid) {
           const refreshed = { ...localGuardian, pin: cleanedPin }
           saveGuardian(refreshed)
@@ -342,14 +357,16 @@ export function useGuardian() {
 
       if (error) {
         setAuthError(error.message)
-        return false
+        return error.message || 'Sign in is unavailable. Please try again.'
       }
 
       let cloudGuardian = null
       try {
         cloudGuardian = await loadCloudGuardian()
       } catch (error) {
-        setAuthError('Cloud sync is unavailable. Local login can still work on this device.')
+        const message = 'Your account signed in, but parent details could not be loaded. Please check your connection and try again.'
+        setAuthError(message)
+        return message
       }
       const cleanPin = String(pin || '').replace(/\D/g, '').slice(0, 4)
       if (!cloudGuardian) {
@@ -380,7 +397,11 @@ export function useGuardian() {
         }
       }
       let pinValid = false
-      try { pinValid = await verifyCloudParentPin(cleanPin) } catch {}
+      try { pinValid = await verifyCloudParentPin(cleanPin) } catch {
+        const message = 'Parent PIN verification is unavailable. Please check your connection and try again.'
+        setAuthError(message)
+        return message
+      }
       if (!cloudGuardian || !pinValid) {
         await supabase.auth.signOut()
         setAuthError('Parent PIN is incorrect.')

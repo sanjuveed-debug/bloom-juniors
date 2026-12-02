@@ -7,15 +7,19 @@ import YaagviCharacter from './YaagviCharacter.jsx'
 import { useSpeech } from '../hooks/useSpeech.js'
 import './simple-child-home.css'
 import { resumeDiscovery } from '../utils/resumeDiscovery.js'
+import { PRACTICE_ACTIVITIES } from '../utils/foundationPractice.js'
+import StoryShadowStage from './StoryShadowStage.jsx'
 
 export const CHILD_ACTIVITIES = [
+  ...Object.entries(PRACTICE_ACTIVITIES).map(([id, item]) => ({ id, category: item.category, name: item.title, symbol: item.symbol, color: item.color, note: item.idea, prompt: item.prompt })),
   { id: 'float-discovery', category: 'Discovery', name: 'Will it float?', symbol: '\u2248', color: 'blue', image: '/yaagvi-secret-world.webp', note: 'Guess. Drop. Discover with Bumi.', prompt: 'Can the same clay sink and float?' },
   { id: 'shadow-discovery', category: 'Discovery', name: 'Change a shadow', symbol: '◐', color: 'blue', image: '/yaagvi-secret-world.webp', note: 'Move the torch. Watch the wall.', prompt: 'Can you make a tiny card cast a big shadow?' },
+  { id: 'mixing-lab', category: 'Discovery', name: 'Mixing Lab', symbol: '⚗', color: 'blue', image: '/yaagvi-secret-world.webp', note: 'Predict. Mix. Watch what happens.', prompt: 'What will vinegar do to baking soda?' },
   ...Object.entries(COLLECTION_ADVENTURES).filter(([, config]) => !config.ageGroup).map(([id, config]) => ({ id, category: 'Numbers', name: config.title, symbol: id === 'basket' ? '2' : '3', color: 'green', image: '/yaagvi-secret-world.webp', note: config.idea, prompt: config.prompt })),
   { id: 'picnic', category: 'Numbers', name: 'The Picnic', symbol: '123', color: 'ochre', image: '/yaagvi-secret-world.webp', note: 'One friend. One plate. A place for everyone.', prompt: 'Can you put out one spoon for each person at dinner?' },
   { id: 'phonics', category: 'Sounds', name: 'Sound Pop', symbol: 'Aa', color: 'rose', image: '/sound-pop-map-3d-v1.webp', note: 'Listen. Find the sound.', prompt: 'What else starts with a sound you heard?' },
   { id: 'math', category: 'Numbers', name: 'Number World', symbol: '123', color: 'ochre', image: '/yaagvi-secret-world.webp', note: 'Count a little collection.', prompt: 'Can you count the spoons as we set the table?' },
-  { id: 'story', category: 'Stories', name: 'Story Room', symbol: 'Ab', color: 'green', image: '/stories/yaagvi-explorer/page-1.png', note: 'Find a story to share.', prompt: 'What happened first, and what happened next?' },
+  { id: 'story', category: 'Stories', name: 'Story Room', symbol: 'Ab', color: 'green', image: '/stories/yaagvi-explorer/page-1.png', note: 'Watch, listen, and step into Bumi’s story.', prompt: 'What changed when the torch moved closer to the paper rabbit?' },
   { id: 'shapes', category: 'Discovery', name: 'Shape World', symbol: '◇', color: 'blue', image: '/dream-projects/rainbow-treehouse-complete-v2.webp', note: 'Look at shapes all around us.', prompt: 'Which shapes can you find in this room?' },
   { id: 'logic', category: 'Discovery', name: 'Puzzle Quest', symbol: '↗', color: 'purple', image: '/yaagvi-secret-world.webp', note: 'Plan a path. Try it out.', prompt: 'How did you choose which way to go?' },
 ]
@@ -25,8 +29,24 @@ function NavIcon({ name }) {
   return <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]}/></svg>
 }
 
-export default function SimpleChildHome({ profileName = 'Explorer', nextId = 'phonics', sessions = [], onLaunch, onParents, onSwitchProfiles, onMoreActivities, connected = false, hasPicnic = false, progress = {} }) {
+// Shown once after sign-up when this device holds free samples the child tried
+// before the account existed. The grown-up decides whether they belong to
+// this child; nothing moves without that tap.
+function GuestDiscoveriesCard({ profileName, items, onKeep, onSkip }) {
+  return <section className="child-guest-import" aria-labelledby="child-guest-import-title">
+    <p className="child-kicker">FROM YOUR FREE TRY ON THIS DEVICE</p>
+    <h2 id="child-guest-import-title">Keep what {profileName} already discovered?</h2>
+    <ul>{items.map(item => <li key={item.id}><b aria-hidden="true">{item.complete ? '✓' : '…'}</b> {item.title}<span>{item.complete ? 'Finished' : 'Started: carry on from here'}</span></li>)}</ul>
+    <div className="child-guest-actions">
+      <button className="child-start" onClick={onKeep}>Keep in {profileName}’s discoveries <span aria-hidden="true">→</span></button>
+      <button className="child-guest-skip" onClick={onSkip}>These weren’t {profileName}’s</button>
+    </div>
+  </section>
+}
+
+export default function SimpleChildHome({ profileName = 'Explorer', nextId = 'phonics', sessions = [], onLaunch, onParents, onSwitchProfiles, onMoreActivities, connected = false, hasPicnic = false, progress = {}, guestDiscoveries = [], onKeepGuest, onSkipGuest }) {
   const [tab, setTab] = useState('home')
+  const [keptGuest, setKeptGuest] = useState(false)
   const [greeting, setGreeting] = useState(0)
   const [category, setCategory] = useState('All')
   const { speak, stopSpeaking, speaking } = useSpeech()
@@ -35,9 +55,27 @@ export default function SimpleChildHome({ profileName = 'Explorer', nextId = 'ph
   const resume = connected ? resumeDiscovery(progress) : null
   const next = activities.find(item => item.id === (resume?.id || nextId)) || activities[0]
   const resuming = Boolean(resume) || path.find(step => step.id === next.id)?.inProgress || (next.id === 'picnic' && progress.picnic?.updatedAt > 0 && !hasPicnic)
-  const discoveries = activities.filter(item => COLLECTION_ADVENTURES[item.id] ? Boolean(progress.collectionAdventures?.[item.id]?.state?.report) : item.id === 'picnic' ? hasPicnic : sessions.some(session => session.module === item.id && !['picnic-first', 'basket-first', 'snacks-first'].includes(session.activityId)))
+  const discoveries = activities.filter(item => COLLECTION_ADVENTURES[item.id] ? Boolean(progress.collectionAdventures?.[item.id]?.state?.report) : item.id === 'picnic' ? hasPicnic : (item.id === 'story' && progress.storyAdventure?.report) || sessions.some(session => session.module === item.id && !['picnic-first', 'basket-first', 'snacks-first'].includes(session.activityId)))
   const changeTab = value => { stopSpeaking(); setTab(value); window.scrollTo({ top: 0, behavior: 'instant' }) }
   const launch = (id, guided) => { stopSpeaking(); onLaunch(id, guided) }
+  const storyInvitation = <section className="child-story-invitation" aria-labelledby="child-story-title">
+    <div className="child-story-picture" aria-hidden="true"><StoryShadowStage position={100} preview/></div>
+    <div className="child-story-copy"><p className="child-kicker">BUMI’S LITTLE ADVENTURES · EPISODE 01</p><h2 id="child-story-title">A tiny rabbit. <br/>A GIANT shadow.</h2><p>Step into a little cartoon. Help Bumi solve the mystery.</p><button className="child-start" onClick={() => launch('story', false)}>{progress.storyAdventure?.updatedAt && !progress.storyAdventure?.complete ? 'Continue Bumi’s story' : 'Watch & play with Bumi'} <span aria-hidden="true">▷</span></button><span className="child-story-note">Play along, or just watch & listen.</span></div>
+  </section>
+  const invitations = (<section className="child-invitations" aria-labelledby="child-invitation-title">
+          <div className="child-invitation-heading"><h2 id="child-invitation-title">What do you wonder?</h2><p>Pick a picture. Try your idea.</p></div>
+          <div className="child-invitation-grid">{[
+            { id: 'shadow-discovery', title: 'Can I make a giant shadow?', action: 'Try the torch', color: 'blue' },
+            { id: 'word-builder', title: 'Can I build a word?', action: 'Try the letters', color: 'rose' },
+            { id: 'picnic-sharing', title: 'Can we share a picnic?', action: 'Pack with Bumi', color: 'ochre' },
+          ].map(choice => <article key={choice.id} className={`child-invitation ${choice.color}`}>
+            <button className="child-invitation-play" onClick={() => launch(choice.id, false)} aria-label={`${choice.title} ${choice.action}`}>
+              <div className="child-tile-art"><ActivityArtwork id={choice.id}/></div>
+              <h3>{choice.title}</h3><span>{choice.action} <b aria-hidden="true">→</b></span>
+            </button>
+            <button className="child-invitation-hear" aria-label={`Hear: ${choice.title}`} onClick={() => speak(`${choice.title} ${choice.action}. Tap the picture to begin.`)}>♫ Hear the question</button>
+          </article>)}</div>
+        </section>)
   return <div className="child-home">
     <header className="child-header">
       <button className="child-logo" aria-label="Bloom home" onClick={() => changeTab('home')}><BloomLogo/></button>
@@ -48,6 +86,9 @@ export default function SimpleChildHome({ profileName = 'Explorer', nextId = 'ph
     <main className="child-main" id="child-main">
       {tab === 'home' && <>
         <div className="child-greeting"><div><p className="child-eyebrow">YOUR LITTLE CORNER OF BLOOM</p><h1>Hello, {profileName}.</h1></div><span className="child-age">Little Stars <span>4–6 years</span></span></div>
+        {guestDiscoveries.length > 0 && onKeepGuest && <GuestDiscoveriesCard profileName={profileName} items={guestDiscoveries} onKeep={() => { setKeptGuest(true); onKeepGuest() }} onSkip={onSkipGuest}/>}
+        {keptGuest && <p className="child-guest-kept" role="status">Saved. <button onClick={() => changeTab('discoveries')}>See {profileName}’s discoveries →</button></p>}
+        {!resuming && storyInvitation}
         <section className="child-adventure" aria-label="Your next activity">
           <img className="child-landscape" src="/yaagvi-secret-world.webp" alt=""/>
           <div className="child-mission">
@@ -59,6 +100,8 @@ export default function SimpleChildHome({ profileName = 'Explorer', nextId = 'ph
           </div>
           <div className="child-guide"><span className="child-speech">{greeting ? 'Hello, explorer!' : 'Ready when you are.'}<br/>{greeting ? 'Good to see you.' : next.name}</span><button className="child-bumi-hello" aria-label="Say hello to Bumi" onClick={() => setGreeting(value => value + 1)}><YaagviCharacter reactionKey={greeting} state={greeting ? "wave" : "idle"} talking={speaking} size="100%"/></button></div>
         </section>
+        {resuming && storyInvitation}
+        {invitations}
         {connected && <nav className="adventure-path" aria-label="Your picnic adventure path">{path.map((step, i) => <button key={step.id} aria-current={next.id === step.id ? 'step' : undefined} onClick={() => launch(step.id, true)}><b>{step.completed ? '✓' : i + 1}</b><span>{activities.find(a => a.id === step.id)?.name}<small>{step.inProgress ? 'Continue exploring' : step.completed ? 'Discover again' : 'Ready to explore'}</small></span></button>)}</nav>}
         <div className="child-below"><p><span aria-hidden="true">✦</span> One activity is a lovely start. Take your time.</p><button onClick={() => changeTab('explore')}>Choose something else <span aria-hidden="true">↗</span></button></div>
       </>}

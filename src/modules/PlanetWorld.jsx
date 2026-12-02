@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { useVisibilityTimers } from '../hooks/useVisibilityTimers'
 import { motion, AnimatePresence } from 'framer-motion'
-import confetti from 'canvas-confetti'
+import confetti from '../lib/celebrate.js'
 import { useSpeech } from '../hooks/useSpeech'
 import { triggerHaptic } from '../hooks/useHaptic'
 import { THEMES } from '../themes'

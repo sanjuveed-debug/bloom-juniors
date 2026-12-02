@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import confetti from 'canvas-confetti'
+import confetti from '../lib/celebrate.js'
 import { useSpeech } from '../hooks/useSpeech.js'
 import { createBloomQuiz, getBloomQuizPrize } from '../utils/bloomQuiz.js'
 import YaagviCharacter from './YaagviCharacter.jsx'
@@ -15,14 +15,14 @@ const COPY = {
 // a picture show, not a midnight game show, while staying dark enough for white stage text.
 const STAGE_BG = {
   toddler: {
-    intro: 'radial-gradient(circle_at_50%_18%,#ffb454_0,#ff7a59_40%,#7a2e3a_82%)',
-    complete: 'radial-gradient(circle_at_50%_30%,#ffcf6b,#ff8a5c_48%,#7a2e3a)',
-    play: 'radial-gradient(circle_at_50%_12%,#ffb454,#ff7a59_46%,#6b2735_100%)',
+    intro: 'radial-gradient(circle at 50% 18%, #ffb454 0, #ff7a59 40%, #7a2e3a 82%)',
+    complete: 'radial-gradient(circle at 50% 30%, #ffcf6b, #ff8a5c 48%, #7a2e3a)',
+    play: 'radial-gradient(circle at 50% 12%, #ffb454, #ff7a59 46%, #6b2735 100%)',
   },
   default: {
-    intro: 'radial-gradient(circle_at_50%_18%,#8d4bd8_0,#30115e_38%,#120728_78%)',
-    complete: 'radial-gradient(circle_at_50%_30%,#9c55e7,#32115f_48%,#120728)',
-    play: 'radial-gradient(circle_at_50%_12%,#7a45bd,#2b1057_46%,#100621)',
+    intro: 'radial-gradient(circle at 50% 18%, #8d4bd8 0, #30115e 38%, #120728 78%)',
+    complete: 'radial-gradient(circle at 50% 30%, #9c55e7, #32115f 48%, #120728)',
+    play: 'radial-gradient(circle at 50% 12%, #7a45bd, #2b1057 46%, #100621)',
   },
 }
 

@@ -25,7 +25,21 @@ const ALLOWED_VOICES = [
   'en-GB-RyanNeural',
   'en-US-AriaNeural',
   'en-US-GuyNeural',
+  // Newer, more natural narrator voices (used for Bloom's films).
+  'en-US-AvaMultilingualNeural',
+  'en-US-EmmaMultilingualNeural',
+  'en-US-AndrewMultilingualNeural',
+  'en-US-JennyNeural',
 ]
+
+// Optional speaking style (Azure express-as); only voices that support it use it.
+const ALLOWED_STYLES = ['cheerful', 'friendly', 'excited', 'hopeful']
+
+export function buildSsml({ voice, rateString, body, style = null }) {
+  const inner = `<prosody rate="${rateString}">${body}</prosody>`
+  const styled = ALLOWED_STYLES.includes(style) ? `<mstts:express-as style="${style}">${inner}</mstts:express-as>` : inner
+  return `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="https://www.w3.org/2001/mstts" xml:lang="en-US"><voice name="${voice}">${styled}</voice></speak>`
+}
 
 export function normalizeAzureKey(value = '') {
   let key = String(value || '').trim()
@@ -111,11 +125,9 @@ export async function onRequestPost(context) {
   if (!key) return textResponse('Azure speech is not configured', 503)
 
   const origin = request.headers.get('Origin') || ''
-  const isAllowed =
-    origin.includes('bloomjuniors.com') ||
-    origin.includes('pages.dev') ||
-    origin.includes('localhost') ||
-    origin.includes('127.0.0.1')
+  const isAllowed = /^https:\/\/(?:www\.)?bloomjuniors\.com$/.test(origin)
+    || /^https:\/\/(?:[a-z0-9-]+\.)?bloom-juniors\.pages\.dev$/.test(origin)
+    || /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d{1,5})?$/.test(origin)
   if (!isAllowed) return textResponse('Forbidden', 403)
 
   let body = {}
@@ -128,15 +140,15 @@ export async function onRequestPost(context) {
   const rawText = String(body.text || '').trim()
   const voice = ALLOWED_VOICES.includes(body.voice) ? body.voice : 'en-US-AnaNeural'
   const rate = Math.max(-30, Math.min(30, Math.round(Number(body.rate) || 0)))
-  const ssmlInnerRaw = typeof body.ssmlInner === 'string' ? body.ssmlInner.slice(0, 1200) : null
+  const ssmlInnerRaw = typeof body.ssmlInner === 'string' ? body.ssmlInner.slice(0, 2400) : null
 
-  if (!rawText || rawText.length > 600) return textResponse('Invalid text length', 400)
+  if (!rawText || rawText.length > 900) return textResponse('Invalid text length', 400)
 
   const prosodyBody = ssmlInnerRaw && isValidSsmlInner(ssmlInnerRaw)
     ? ssmlInnerRaw
     : escapeXml(rawText)
   const rateString = rate >= 0 ? `+${rate}%` : `${rate}%`
-  const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="en-US"><voice name="${voice}"><prosody rate="${rateString}">${prosodyBody}</prosody></voice></speak>`
+  const ssml = buildSsml({ voice, rateString, body: prosodyBody, style: typeof body.style === 'string' ? body.style : null })
 
   const attempts = []
   for (const region of regions) {

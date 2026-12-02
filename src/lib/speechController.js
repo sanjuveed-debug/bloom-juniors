@@ -149,7 +149,7 @@ export function createSpeechController({
     cleanupRequest(completed)
     clearAudio()
     notify({ owner: completed.owner, speaking: false, loading: false, failed })
-    try { completed.onEnd?.() } catch {}
+    try { completed.onEnd?.({ failed }) } catch {}
     if (!active && queued) start(queued)
   }
 

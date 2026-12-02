@@ -1,0 +1,25 @@
+.practice-page{min-height:100vh;background:#faf6ed;color:#233e35;padding-bottom:32px;font-family:Nunito,sans-serif}
+.practice-card{max-width:760px;margin:20px auto;padding:24px;background:#fff;border:1px solid #d8e2d9;border-radius:24px;width:calc(100% - 24px)}
+.practice-card h1{font-size:clamp(1.7rem,5vw,2.5rem);font-weight:900;margin:8px 0 16px;line-height:1.2}
+.practice-card h2{font-size:1.3rem;font-weight:800;margin:16px 0 12px;line-height:1.4}
+.practice-card p{margin:12px 0;font-size:1.1rem;line-height:1.6}
+.practice-card button{min-height:48px;padding:10px 16px;border:2px solid #708777;border-radius:14px;background:#fff;font-size:1rem;font-weight:800;color:#233e35;margin:6px 4px 6px 0;overflow-wrap:anywhere}
+.practice-card button:focus-visible{outline:3px solid #a7471c;outline-offset:3px}
+.practice-card button:disabled{opacity:.5}
+.practice-card .practice-primary{background:#285541;color:#fff;border-color:#285541;display:block}
+.practice-card .practice-kicker{font-size:.85rem;font-weight:800;color:#53645b}
+.practice-story,.practice-home{background:#f2f6ee;padding:16px;border-radius:16px;margin:16px 0}
+.practice-choices{display:grid;gap:8px}.practice-choices button{text-align:left}
+.practice-picture{font-size:4rem;text-align:center}.practice-word{display:block;letter-spacing:.15em;font-size:2rem;font-weight:900;margin:12px 0;overflow-wrap:anywhere}
+.practice-letters{display:flex;flex-wrap:wrap;gap:8px}.practice-letters button{min-width:56px;font-size:1.8rem}
+.practice-frame{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-width:320px;margin:20px auto}
+.practice-frame span{aspect-ratio:1;border:2px solid #53645b;border-radius:8px;display:grid;place-items:center}
+.practice-frame i{width:70%;height:70%;border-radius:50%;display:block}.practice-frame .given i{background:#285541}.practice-frame .added i{background:#b94e1a}
+.practice-counter{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center}.practice-counter button{min-width:52px;font-size:1.8rem}
+.practice-feedback{border-left:4px solid #a7471c;padding:10px;background:#fff6e9}
+.practice-page .adventure-finish-choices{animation:none}
+.practice-invitation-art{max-width:380px;margin:16px auto;border-radius:22px;overflow:hidden}.practice-invitation-art svg{display:block;width:100%;height:auto}.seed-story-scene{margin:12px 0}.seed-story-scene svg{display:block;width:100%;max-height:220px}.seed-story-scene figcaption{text-align:center;font-weight:800;font-size:1rem;margin-top:8px}.practice-trail{display:flex;gap:10px;list-style:none;padding:0;margin:18px 0}.practice-trail li{width:38px;height:38px;border-radius:50%;border:2px solid #708777;display:grid;place-items:center;font-weight:900}.practice-trail .tried{background:#dceccc}.practice-trail li[aria-current]{outline:3px solid #a7471c;outline-offset:3px}.practice-word-slots{display:flex;gap:12px;margin:16px 0}.practice-word-slots>span{display:grid;place-items:center;width:64px;height:72px;border:3px solid #b76b4c;border-radius:14px;background:#fff3df;font-size:2.2rem;font-weight:900}.practice-picture{background:#fff3df;border-radius:24px;padding:12px;margin:16px auto;max-width:240px}.practice-card .practice-primary{width:100%;text-align:center;box-shadow:0 4px 0 #173d28}.practice-card button:active{outline:3px solid #a7471c;outline-offset:1px}
+.practice-card .practice-small{font-size:.9rem;color:#53645b}
+@media(max-width:400px){.practice-card{padding:16px}.practice-card button{max-width:100%}}
+
+.practice-level{display:inline-block;margin:4px 0 10px;padding:6px 14px;border-radius:999px;background:#fff1cf;color:#7a4a12;font-weight:900;font-size:.9rem}

@@ -1,0 +1,16 @@
+/* The world carries the colour; reading and activity surfaces stay quiet. */
+body .child-home{background-color:#d8eaf6;background-image:url('/worlds/bloom-meadow.svg'),linear-gradient(155deg,#c9e8f8 0%,#e5e9fa 53%,#d4e9d3 100%);background-repeat:no-repeat;background-position:center bottom,center;background-size:100% auto,100% 100%}
+body .child-header{background:#eff7f7c9;border-bottom-color:#aac9d0;border-radius:0 0 24px 24px}
+body .child-story-invitation{background:#e6e6fa;border-color:#bfc9e2;box-shadow:0 12px 28px #6b8ba416}
+body .child-eyebrow,body .child-age span,body .child-below,body .child-subtitle{color:#4d6974}
+body .tiny-page{background-color:#d5eddf;background-image:url('/worlds/bloom-meadow.svg'),linear-gradient(155deg,#bfe4f0,#e0efd1 65%,#bbdabf);background-repeat:no-repeat;background-position:center bottom,center;background-size:auto 900px,100% 100%}
+body .tiny-home{background:#f8fff3d9;border-color:#afcdb4;box-shadow:0 12px 28px #487f7112}
+body .tiny-bottom button{background:#f6fffae8;border-color:#b2cfc3}
+body .market-page{background-color:#d9e7ed;background-image:url('/worlds/bloom-explorer.svg'),linear-gradient(145deg,#cbdcf0,#e3e9f4 48%,#cee5df);background-repeat:no-repeat;background-position:center bottom,center;background-size:100% auto,100% 100%}
+body .market-nav{border-color:#abc3cf}body .market-kicker{color:#4e6876}
+body .story-adventure{background-color:#dfe6f5;background-image:radial-gradient(ellipse at 6% 5%,#c7e4f9 0%,transparent 45%),radial-gradient(ellipse at 90% 10%,#e2d4f0 0%,transparent 45%),linear-gradient(#e7eaf6,#dce7e9)}
+body .story-adventure-nav{border-color:#bcc9d9}body .story-adventure-heading>p:last-child{color:#516677}
+body .bloom-public{background:#eaf3f5;background-image:linear-gradient(155deg,#e3f1f7 0%,#f1f4f0 48%,#dcece5 100%)}
+body .public-hero-art{background:linear-gradient(145deg,#c6e2ee,#e0ecd2)}
+body .bloom-parent{background:linear-gradient(145deg,#d4e6ed,#e8edf5 55%,#d9e8df)!important}
+@media(max-width:600px){body .child-home,body .market-page{background-size:auto 1000px,100% 100%}}

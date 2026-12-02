@@ -1,0 +1,61 @@
+/* Free phonics check: a child-facing game look (keycap letters, Bumi, big speaker). */
+.pc-page { min-height: 100vh; color: #1f3b2e; font-family: Nunito, sans-serif; position: relative; overflow-x: hidden;
+  background: radial-gradient(420px 420px at 110% -5%, #ffe7b8 0%, transparent 60%), radial-gradient(380px 380px at -15% 30%, #d5f0dc 0%, transparent 60%), radial-gradient(420px 420px at 120% 85%, #d6e9ff 0%, transparent 60%), #fffaf0; }
+.pc-bar { padding: 7px 16px; text-align: center; background: #285541; color: #fff; font-size: 12px; font-weight: 800; letter-spacing: .06em; }
+.pc-stage { max-width: 560px; margin: 0 auto; padding: 14px 18px 22px; min-height: calc(100vh - 32px); display: flex; flex-direction: column; text-align: center; }
+.pc-letter { font-family: 'Andika', 'Comic Sans MS', 'Nunito', sans-serif; }
+
+.pc-dots { display: flex; gap: 7px; justify-content: center; margin-top: 6px; }
+.pc-dot { width: 13px; height: 13px; border-radius: 50%; background: #dcebd5; transition: transform .25s, background .25s; }
+.pc-dot.done { background: #2f8a5c; }
+.pc-dot.now { background: #f3b23c; transform: scale(1.4); box-shadow: 0 0 0 4px #fff1cf; }
+.pc-group { margin-top: 8px; font-size: 13px; font-weight: 800; color: #5d7466; }
+
+.pc-host { display: flex; align-items: flex-end; justify-content: center; gap: 6px; margin-top: 10px; min-height: 150px; }
+.pc-bumi { width: 140px; height: 140px; flex: 0 0 auto; }
+.pc-bubble { position: relative; margin-bottom: 70px; max-width: 220px; background: #fff; border-radius: 24px 24px 24px 6px; padding: 14px 18px;
+  font-family: Fredoka, Nunito, sans-serif; font-weight: 600; font-size: 21px; line-height: 1.2; color: #1f3b2e; box-shadow: 0 8px 24px rgba(31,59,46,.12); text-align: left; }
+
+.pc-speaker { position: relative; width: 108px; height: 108px; margin: 6px auto 0; border-radius: 50%; border: 0; cursor: pointer; font-size: 46px; display: grid; place-items: center;
+  background: radial-gradient(circle at 35% 30%, #ffe08a, #f3a712 70%); box-shadow: 0 8px 0 #c47f00, 0 16px 30px rgba(196,127,0,.35); transition: transform .12s, box-shadow .12s; }
+.pc-speaker:active { transform: translateY(6px); box-shadow: 0 2px 0 #c47f00, 0 6px 14px rgba(196,127,0,.3); }
+.pc-speaker.playing::before, .pc-speaker.playing::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 4px solid rgba(243,167,18,.55); animation: pc-ring 1.2s ease-out infinite; }
+.pc-speaker.playing::after { animation-delay: .6s; }
+@keyframes pc-ring { from { transform: scale(1); opacity: 1 } to { transform: scale(1.45); opacity: 0 } }
+.pc-speaker-label { margin-top: 12px; font-size: 14px; font-weight: 900; color: #8a5a00; }
+
+.pc-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 22px; padding: 0 8px; }
+.pc-card { position: relative; aspect-ratio: 1 / 1.05; border: 0; border-radius: 28px; cursor: pointer; font-size: clamp(54px, 15vw, 86px); line-height: 1; color: #1f3b2e;
+  background: var(--face); box-shadow: 0 10px 0 var(--edge), 0 18px 28px rgba(31,59,46,.14); transition: transform .15s, box-shadow .15s, opacity .2s, filter .2s; }
+.pc-card.c0 { --face: #c9f0d8; --edge: #86cfa4; }
+.pc-card.c1 { --face: #d3e8ff; --edge: #8ec0f2; }
+.pc-card.c2 { --face: #ffe1c4; --edge: #f2b07a; }
+.pc-card:active { transform: translateY(7px); box-shadow: 0 3px 0 var(--edge), 0 6px 12px rgba(31,59,46,.12); }
+.pc-card.locked { filter: saturate(.55); opacity: .6; }
+.pc-card.dim { opacity: .35; }
+/* Kept inside a 390 px screen: a small lift and a ring that fits the gap. */
+.pc-card.picked { transform: translateY(-5px) scale(1.03); box-shadow: 0 10px 0 var(--edge), 0 0 0 4px #fff, 0 0 0 8px #f3b23c, 0 20px 30px rgba(243,178,60,.35); }
+.pc-card.ready { animation: pc-pop .35s ease-out both; }
+.pc-card.ready.c1 { animation-delay: .06s; } .pc-card.ready.c2 { animation-delay: .12s; }
+@keyframes pc-pop { 0% { transform: scale(.9) } 70% { transform: scale(1.05) } 100% { transform: scale(1) } }
+.pc-spark { position: absolute; font-size: 26px; pointer-events: none; animation: pc-spark .6s ease-out both; }
+@keyframes pc-spark { from { transform: scale(.2); opacity: 0 } 40% { opacity: 1 } to { transform: scale(1.2) translateY(-10px); opacity: 0 } }
+
+.pc-notsure { margin: 24px auto 0; min-height: 50px; padding: 10px 26px; border-radius: 999px; border: 3px solid #e6e0d2; background: #fff; font-weight: 900; font-size: 18px; color: #4c5d53; cursor: pointer; }
+.pc-notsure.picked { border-color: #f3b23c; box-shadow: 0 0 0 4px #fff1cf; }
+.pc-notsure.locked { opacity: .55; }
+.pc-status { min-height: 32px; margin-top: 12px; font-family: Fredoka, Nunito, sans-serif; font-weight: 600; font-size: 24px; color: #2f6fb0; }
+.pc-grownup { margin-top: auto; padding-top: 18px; font-size: 13px; color: #6b7c72; }
+.pc-grownup button { text-decoration: underline; font-weight: 700; color: inherit; background: none; border: 0; cursor: pointer; }
+
+.pc-intro { background: #fff; border-radius: 32px; padding: 22px 22px 26px; box-shadow: 0 14px 40px rgba(31,59,46,.1); text-align: left; }
+.pc-intro-bumi { width: 150px; height: 150px; margin: -6px auto 0; }
+.pc-steps { display: grid; gap: 10px; margin-top: 16px; }
+.pc-step { display: flex; gap: 12px; align-items: flex-start; background: #f6faf2; border-radius: 18px; padding: 12px 14px; font-size: 16px; color: #33463b; }
+.pc-step b.pc-icon { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: #fff; font-size: 22px; box-shadow: 0 3px 0 #dcebd5; }
+.pc-start { width: 100%; margin-top: 20px; min-height: 62px; border: 0; border-radius: 22px; cursor: pointer; font-family: Fredoka, Nunito, sans-serif; font-weight: 700; font-size: 26px; color: #fff;
+  background: linear-gradient(#3a8a63, #285541); box-shadow: 0 8px 0 #183a2b, 0 16px 30px rgba(40,85,65,.3); transition: transform .12s, box-shadow .12s; }
+.pc-start:active { transform: translateY(6px); box-shadow: 0 2px 0 #183a2b; }
+
+@media (prefers-reduced-motion: reduce) { .pc-card, .pc-speaker, .pc-dot { transition: none } .pc-card.ready, .pc-spark, .pc-speaker.playing::before, .pc-speaker.playing::after { animation: none } }
+@media print { .pc-page { background: #fff } }

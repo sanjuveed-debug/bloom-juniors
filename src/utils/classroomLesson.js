@@ -2,6 +2,7 @@ import { formatLocalDate } from './date.js'
 import { normalizeFloatDiscovery } from './floatDiscovery.js'
 import { normalizeShadowDiscovery } from './shadowDiscovery.js'
 import { normalizeCollection } from './collectionAdventure.js'
+import { PRACTICE_ACTIVITIES, normalizePractice } from './foundationPractice.js'
 
 export const CLASS_DISCOVERIES = [
   { id: 'shadow-discovery', label: 'Changing shadows', emoji: '🔦', question: 'What changes when we move the torch?', note: 'Ask for a prediction before each move. Compare the shadow with the object and screen kept still.', offline: 'Use a torch, a toy and a wall with an adult. Never shine the torch into eyes.' },
@@ -13,6 +14,8 @@ const lessonKey = (guardianId) => `bj_class_lesson_${guardianId}_${formatLocalDa
 
 export const MODULES_BY_AGE = {
   early: [
+    { id: 'picnic-sharing', label: 'Help Bumi pack a picnic', emoji: '🍎' },
+    ...Object.entries(PRACTICE_ACTIVITIES).map(([id, item]) => ({ id, label: item.title, emoji: item.symbol })),
     ...CLASS_DISCOVERIES,
     { id: 'phonics',  label: 'Phonics',      emoji: '🎤' },
     { id: 'math',     label: 'Maths',         emoji: '🔢' },
@@ -69,14 +72,18 @@ export function getClassLessonSteps(progress = {}, moduleIds = [], ageGroup = 'e
   return (Array.isArray(moduleIds) ? [...new Set(moduleIds)] : []).map(id => {
     const module = pool.find(item => item.id === id)
     if (!module) return null
-    let done = sessions.some(s => id === 'snacks' ? s.activityId === 'snacks-first' : s.module === id)
+    let done = sessions.some(s => ['snacks', 'picnic-sharing'].includes(id) ? s.activityId === `${id}-first` : s.module === id)
     let started = done
-    if (id === 'float-discovery' || id === 'shadow-discovery') {
+    if (PRACTICE_ACTIVITIES[id]) {
+      const state = normalizePractice(progress.foundationPractice?.[id], id)
+      done ||= state.phase === 'complete' && onDate(state.updatedAt)
+      started ||= onDate(state.updatedAt)
+    } else if (id === 'float-discovery' || id === 'shadow-discovery') {
       const state = id === 'float-discovery' ? normalizeFloatDiscovery(progress.floatDiscovery) : normalizeShadowDiscovery(progress.shadowDiscovery)
       done ||= state.phase === 'complete' && onDate(id === 'shadow-discovery' ? state.updatedAt : state.completedAt)
       started ||= onDate(state.updatedAt)
-    } else if (id === 'snacks') {
-      const entry = normalizeCollection(progress.collectionAdventures?.snacks, 'snacks')
+    } else if (id === 'snacks' || id === 'picnic-sharing') {
+      const entry = normalizeCollection(progress.collectionAdventures?.[id], id)
       done ||= entry.state.phase === 'complete' && onDate(entry.updatedAt)
       started ||= onDate(entry.updatedAt)
     } else if (ageGroup === 'junior') {

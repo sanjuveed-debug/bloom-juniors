@@ -1,7 +1,7 @@
 import YaagviCharacter from './YaagviCharacter'
 import React, { useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import confetti from 'canvas-confetti'
+import confetti from '../lib/celebrate.js'
 import { PROFILE_COLORS } from '../hooks/useProfiles'
 
 const EMOJI_OPTIONS = ['⭐', '🦄', '🌈', '🎵', '🌸', '🎮', '🚀', '🦋', '🎨', '🌟', '🐬', '🦊']

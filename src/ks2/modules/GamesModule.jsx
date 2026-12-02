@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import confetti from 'canvas-confetti'
+import confetti from '../../lib/celebrate.js'
 import BloomQuizShow from '../../components/BloomQuizShow.jsx'
 import YaagviCharacter from '../../components/YaagviCharacter.jsx'
 import { dailySeedFor, seededShuffle } from '../../utils/seededRandom'
@@ -837,7 +837,13 @@ export default function GamesModule({ theme, onBack, gamesUnlocked, played = 0, 
   const [result, setResult] = useState(null)
   const gameCompleteCalledRef = useRef(false)
 
-  useEffect(() => { gameCompleteCalledRef.current = false }, [game])
+  // Every run starts with a fresh completion guard, including a replay of the
+  // same game. Resetting only when `game` changed left replays unable to finish.
+  const openGame = (id) => {
+    gameCompleteCalledRef.current = false
+    setResult(null)
+    setGame(id)
+  }
 
   if (!gamesUnlocked) {
     return (
@@ -896,7 +902,7 @@ export default function GamesModule({ theme, onBack, gamesUnlocked, played = 0, 
           <div className="flex gap-3 justify-center">
             <motion.button
               whileTap={{ scale: 0.93 }}
-              onClick={() => { setResult(null); setGame(result.game) }}
+              onClick={() => openGame(result.game)}
               className="px-6 py-3 rounded-2xl font-round text-white"
               style={{ background: theme.primary }}
             >
@@ -904,7 +910,7 @@ export default function GamesModule({ theme, onBack, gamesUnlocked, played = 0, 
             </motion.button>
             <motion.button
               whileTap={{ scale: 0.93 }}
-              onClick={() => setResult(null)}
+              onClick={() => openGame(null)}
               className="px-6 py-3 rounded-2xl font-round text-white"
               style={{ background: theme.card, border: `1px solid ${theme.primary}50` }}
             >
@@ -941,7 +947,7 @@ export default function GamesModule({ theme, onBack, gamesUnlocked, played = 0, 
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.08 }}
             whileTap={{ scale: 0.95 }}
-            onClick={() => setGame(item.id)}
+            onClick={() => openGame(item.id)}
             className="p-5 rounded-2xl flex items-center gap-4 text-left overflow-hidden relative"
             style={{ background: theme.card, border: `1px solid ${theme.primary}50` }}
           >

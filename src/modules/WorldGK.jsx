@@ -1,7 +1,7 @@
 import { uniqueAnswerOptions, isWorldAnswerCorrect } from '../utils/worldQuizOptions'
 import { useState, useCallback, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import confetti from 'canvas-confetti'
+import confetti from '../lib/celebrate.js'
 import { useSpeech } from '../hooks/useSpeech'
 import { THEMES } from '../themes'
 import { getWorldExplorerStars } from '../utils/moduleScoring'
@@ -35,7 +35,7 @@ const COUNTRIES = [
   { name: 'Russia',         code: 'ru', capital: 'Moscow',     currency: 'Russian Ruble',    region: 'Europe',   fact: 'The largest country in the world!' },
   { name: 'Turkey',         code: 'tr', capital: 'Ankara',     currency: 'Turkish Lira',     region: 'Europe',   fact: 'Spans two continents!' },
   { name: 'Serbia',         code: 'rs', capital: 'Belgrade',   currency: 'Serbian Dinar',    region: 'Europe',   fact: 'Nikola Tesla was from Serbia!' },
-  { name: 'Bulgaria',       code: 'bg', capital: 'Sofia',      currency: 'Bulgarian Lev',    region: 'Europe',   fact: 'Famous for rose oil perfume!' },
+  { name: 'Bulgaria',       code: 'bg', capital: 'Sofia',      currency: 'Euro',             region: 'Europe',   fact: 'Famous for rose oil perfume!' },
   { name: 'Slovakia',       code: 'sk', capital: 'Bratislava', currency: 'Euro',             region: 'Europe',   fact: 'Has over 180 castles!' },
   { name: 'Lithuania',      code: 'lt', capital: 'Vilnius',    currency: 'Euro',             region: 'Europe',   fact: 'Its flag has three colourful stripes!' },
   { name: 'Latvia',         code: 'lv', capital: 'Riga',       currency: 'Euro',             region: 'Europe',   fact: 'Beautiful amber found on its beaches!' },
@@ -92,7 +92,7 @@ const COUNTRIES = [
   { name: 'Morocco',        code: 'ma', capital: 'Rabat',          currency: 'Moroccan Dirham',     region: 'Africa', fact: 'Famous for colourful souks and spices!' },
   { name: 'Senegal',        code: 'sn', capital: 'Dakar',          currency: 'West African CFA',    region: 'Africa', fact: 'Known for its amazing wrestling sport!' },
   { name: 'Uganda',         code: 'ug', capital: 'Kampala',        currency: 'Ugandan Shilling',    region: 'Africa', fact: 'Home of mountain gorillas!' },
-  { name: 'Zimbabwe',       code: 'zw', capital: 'Harare',         currency: 'Zimbabwean Dollar',   region: 'Africa', fact: 'Has the spectacular Victoria Falls!' },
+  { name: 'Zimbabwe',       code: 'zw', capital: 'Harare',         currency: 'Zimbabwe Gold (ZiG)', region: 'Africa', fact: 'Has the spectacular Victoria Falls!' },
   { name: 'Cameroon',       code: 'cm', capital: 'Yaounde',        currency: 'Central African CFA', region: 'Africa', fact: 'Called Africa in miniature!' },
   { name: 'Ivory Coast',    code: 'ci', capital: 'Yamoussoukro',   currency: 'West African CFA',    region: 'Africa', fact: "World's top cocoa producer!" },
   { name: 'Algeria',        code: 'dz', capital: 'Algiers',        currency: 'Algerian Dinar',      region: 'Africa', fact: "Africa's largest country by area!" },

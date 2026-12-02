@@ -30,11 +30,14 @@ import { claimTreasureReward, equipTreasureReward } from '../utils/treasureRewar
 import HighFiveDelivery from './HighFiveDelivery.jsx'
 import BloomAdventureHome from './BloomAdventureHome.jsx'
 import AvatarWorkshop, { AvatarWorkshopButton } from './AvatarWorkshop.jsx'
+import { PRACTICE_ACTIVITIES } from '../utils/foundationPractice.js'
 
 // ── Module registry ───────────────────────────────────────────────────────────
 const PREMIUM_IDS = new Set(['worldgk','science','planets','anatomy','sacred','shapes','shop','logic'])
 
 const MODULES = [
+  { id: 'picnic-sharing', label: 'Help Bumi pack a picnic', emoji: '🍎', desc: 'Share fairly with two, three and four friends', bg: 'linear-gradient(145deg,#285541,#47785e)', section: 'learn' },
+  ...Object.entries(PRACTICE_ACTIVITIES).map(([id, item]) => ({ id, label: item.title, emoji: item.symbol, desc: item.idea, bg: 'linear-gradient(145deg,#285541,#47785e)', section: 'learn' })),
   // Learning
   { id:'phonics',  label:'Sound Pop!',      emoji:'🎤', desc:'Phonics & Letters',      bg:'linear-gradient(145deg,#D81B60,#E91E8C,#FF6BA8)', section:'learn'   },
   { id:'math',     label:'Number World',    emoji:'🔢', desc:'Counting & Maths',        bg:'linear-gradient(145deg,#E65100,#F97316,#FBBF24)', section:'learn'   },

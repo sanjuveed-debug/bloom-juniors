@@ -4,6 +4,7 @@ import YaagviCharacter from '../components/YaagviCharacter.jsx'
 import { useSpeech } from '../hooks/useSpeech.js'
 import { applyCollectionAction, normalizeCollection, COLLECTION_ADVENTURES } from '../utils/collectionAdventure.js'
 import './tiny-picnic.css'
+import TinyPicnicScene from '../components/TinyPicnicScene.jsx'
 
 const config = COLLECTION_ADVENTURES.tiny
 export function PicnicObject({ kind, colour = '#e8ad45', mat = false }) {
@@ -22,7 +23,7 @@ export function TinyHome({ profileName, progress, onPlay, onExplore, onParents, 
     <section className="tiny-home">
       <p className="tiny-eyebrow">A LITTLE DISCOVERY WITH BUMI</p><h1>{journal ? 'Look what you found!' : `Hello, ${profileName || 'little explorer'}!`}</h1>
       {journal ? <div className="tiny-journal"><div className="tiny-still-life"><PicnicObject kind="plate"/><PicnicObject kind="napkin" colour="#df8469"/></div><h2>{state.report ? 'Round edges. Four corners.' : 'Your picnic is waiting.'}</h2><p>{state.report ? 'You matched and sorted our picnic shapes. Can you spot them at home?' : 'Play with Bumi to make your first discovery here.'}</p><button className="tiny-primary" onClick={() => setJournal(false)}>Back to play</button></div> : <>
-        <div className="tiny-home-scene"><span className="tiny-sun" aria-hidden="true"/><div className="tiny-companion"><YaagviCharacter size={210} state={speaking ? 'talk' : 'idle'} talking={speaking}/></div><div className="tiny-still-life"><PicnicObject kind="plate"/><PicnicObject kind="napkin" colour="#df8469"/></div></div>
+        <TinyPicnicScene speaking={speaking}/>
         <h2>Bumi's picnic shapes</h2><p>Can you find one like mine?</p>
         <button className="tiny-primary" onClick={() => { primeSpeech(); onPlay() }}><span aria-hidden="true">▶ </span>{resume ? 'Keep playing' : state.report ? 'Play again' : 'Let’s play'}</button>
         <button className="tiny-voice" onClick={() => speaking ? stopSpeaking() : speak('Hello! Can you find one like mine? Tap the big play button to join my picnic.')} aria-label={speaking ? 'Stop voice' : 'Hear Bumi'}>{speaking ? '■ Stop voice' : '♫ Hear Bumi'}</button>

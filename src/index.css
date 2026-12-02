@@ -4,6 +4,7 @@
 @import '@fontsource/nunito/800.css';
 @import '@fontsource/nunito/900.css';
 @import './bloom-design.css';
+@import './world-backgrounds.css';
 
 /* Inline font-face instead of the package import — the package's 400.css
    references fredoka-one-all-400-normal.woff which doesn't exist in the
@@ -592,5 +593,5 @@ button, [role="button"], a {
 
 @media (max-width: 520px) {
   .game-experience > header > div { gap: .35rem }
-  .game-experience > header button[aria-label="Hear this screen"] { display: none }
+  .game-experience > header button[aria-label="Hear this screen"] { display: grid; min-width:44px }
 }

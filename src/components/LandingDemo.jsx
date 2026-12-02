@@ -1,6 +1,6 @@
 import React, { useState, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import confetti from 'canvas-confetti'
+import confetti from '../lib/celebrate.js'
 import MatchingActivity from './MatchingActivity'
 import { useSpeech } from '../hooks/useSpeech'
 import { trackEvent } from '../utils/analytics.js'

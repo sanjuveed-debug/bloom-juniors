@@ -13,6 +13,6 @@ export default function ParentLearningSnapshot({ progress, ageGroup, profileName
     </dl>
     <div className="rounded-2xl bg-amber-50 p-4"><h3 className="font-bold">Try together away from the screen</h3><p className="text-sm mt-1">{recap.prompt}</p></div>
     <div className="mt-4"><h3 className="font-bold">Suggested next: {recap.nextTitle}</h3><p className="text-sm mt-1">{recap.nextReason}</p><button onClick={onBack} className="mt-3 min-h-12 rounded-2xl bg-green-800 text-white px-5 py-3 font-bold">Back to your child's adventures</button></div>
-    <p className="text-xs mt-4 text-green-800">This overview covers the picnic adventures{ageGroup === 'early' ? ', floating and sinking, and shadow discoveries' : ''} for this age group. Activity records describe what happened here; they do not establish mastery or show help given away from the screen.</p>
+    <p className="text-xs mt-4 text-green-800">This overview covers the picnic adventures{ageGroup === 'early' ? ', floating and sinking, shadows, Bumi’s story adventure, reading, word building and number bonds' : ''} for this age group. Activity records describe what happened here; they do not establish mastery or show help given away from the screen.</p>
   </section>
 }

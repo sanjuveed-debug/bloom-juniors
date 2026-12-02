@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import confetti from 'canvas-confetti'
-import { sessionSeedFor, seededShuffle } from '../../utils/seededRandom'
+import confetti from '../../lib/celebrate.js'
+import { dailySeedFor } from '../../utils/seededRandom'
+import { generateWordProblems, pickByLevel } from '../juniorContent.js'
 import InteractiveYaagvi, { useYaagviReactions } from '../../components/InteractiveYaagvi'
 
 const PROBLEMS = [
@@ -108,11 +109,17 @@ const HARDER_PROBLEMS = [
   },
 ]
 
+// The written problems above plus problems built from new numbers each play.
+// Two-step problems first; ratio, percentage and speed join from the fourth
+// play, and multi-step reasoning from the seventh. See juniorContent.js.
 function getProblems(played) {
-  if (played >= 3) {
-    return seededShuffle([...PROBLEMS, ...HARDER_PROBLEMS], sessionSeedFor('wordproblems-hard', played)).slice(0, 8)
-  }
-  return seededShuffle([...PROBLEMS], sessionSeedFor('wordproblems', played))
+  const seed = dailySeedFor('wordproblems')
+  const pool = [
+    ...PROBLEMS.map(problem => ({ ...problem, level: 1 })),
+    ...HARDER_PROBLEMS.map(problem => ({ ...problem, level: 2 })),
+    ...generateWordProblems(seed, played),
+  ]
+  return pickByLevel(pool, { played, seed, size: 8, keyOf: problem => problem.id || problem.q })
 }
 
 export default function WordProblemsModule({ theme, onDone, onBack, played = 0 }) {
@@ -148,28 +155,33 @@ export default function WordProblemsModule({ theme, onDone, onBack, played = 0 }
     reactYaagvi(correct ? 'correct' : 'wrong', correct ? { streak: ns % 3 === 0 ? 3 : 1 } : { attempt: 1 })
     setFeedback({ correct })
     setShowWorking(correct)
+    // A correct answer waits for the child: the working stays on screen until
+    // they choose to move on (see `advance`). Only a wrong answer is timed.
+    if (correct) return
     const id = window.setTimeout(() => {
       timersRef.current = timersRef.current.filter(t => t !== id)
       setFeedback(null)
-      if (!correct) {
-        setShowWorking(false)
-        setShowHint(true)
-        lockedRef.current = false
-        return
-      }
-      setShowHint(false)
       setShowWorking(false)
-      if (q + 1 >= problems.length) {
-        completedRef.current = true
-        reactYaagvi('complete')
-        onDone(ns, problems.length, { questions: problems })
-      } else {
-        setQ(q + 1)
-        missedRef.current = false
-        lockedRef.current = false
-      }
+      setShowHint(true)
+      lockedRef.current = false
     }, 2200)
     timersRef.current.push(id)
+  }
+
+  const advance = () => {
+    if (completedRef.current || !feedback?.correct) return
+    setFeedback(null)
+    setShowHint(false)
+    setShowWorking(false)
+    if (q + 1 >= problems.length) {
+      completedRef.current = true
+      reactYaagvi('complete')
+      onDone(score, problems.length, { questions: problems })
+    } else {
+      setQ(q + 1)
+      missedRef.current = false
+      lockedRef.current = false
+    }
   }
 
   return (
@@ -228,6 +240,15 @@ export default function WordProblemsModule({ theme, onDone, onBack, played = 0 }
             </motion.button>
           ))}
         </div>
+
+        {feedback?.correct && (
+          <motion.button whileTap={{ scale: 0.95 }} onClick={advance} autoFocus
+            data-testid="word-problem-next"
+            className="w-full max-w-sm py-4 rounded-2xl font-bubble text-white text-lg"
+            style={{ background: theme.primary }}>
+            {q + 1 >= problems.length ? 'Finish' : 'Next problem'}
+          </motion.button>
+        )}
 
         {!showHint && !feedback && (
           <motion.button whileTap={{ scale: 0.93 }} onClick={() => setShowHint(true)}

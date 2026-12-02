@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import confetti from 'canvas-confetti'
+import confetti from '../lib/celebrate.js'
 
 // ── AdaptedMind-style collectible monsters earned for milestones ──────────────
 export const MONSTERS = [

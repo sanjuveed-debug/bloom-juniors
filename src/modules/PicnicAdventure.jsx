@@ -6,7 +6,7 @@ import { useEffect, useReducer, useRef, useState } from 'react'
 import YaagviCharacter from '../components/YaagviCharacter'
 import { useSpeech } from '../preview/usePreviewSpeech'
 import { useVisibilityTimers } from '../hooks/useVisibilityTimers'
-import { newPicnic, picnicReducer, restorePicnic, PICNIC_ROUNDS, PICNIC_STORAGE_KEY } from '../utils/picnicAdventure'
+import { newPicnic, picnicReducer, restorePicnic, picnicRoundsFor, PICNIC_STORAGE_KEY } from '../utils/picnicAdventure'
 import './picnic-adventure.css'
 import MeetBumi from '../components/MeetBumi'
 
@@ -53,7 +53,7 @@ export default function PicnicAdventure({ currentState, onAction, onBack, onNext
   const timers = useVisibilityTimers()
   const previewSpeech = useSpeech()
   const { speak, stopSpeaking, speaking, primeSpeech } = speech || previewSpeech
-  const round = PICNIC_ROUNDS[state.round]
+  const round = picnicRoundsFor(state.visit || 0)[state.round]
   const celebrating = state.phase === 'celebrate'
   const complete = state.phase === 'complete'
   const active = state.phase === 'play' && hint === null

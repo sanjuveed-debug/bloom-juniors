@@ -1,5 +1,7 @@
 import { normalizeFloatDiscovery } from '../utils/floatDiscovery.js'
 import { normalizeShadowDiscovery } from '../utils/shadowDiscovery.js'
+import { normalizeMixingLab } from '../utils/mixingLab.js'
+import { normalizeStoryAdventure } from '../utils/storyAdventure.js'
 import { normalizeMarket } from '../utils/marketMission.js'
 import { mergeCollections } from '../utils/collectionAdventure.js'
 import { createProgressSyncQueue } from '../utils/progressSyncQueue.js'
@@ -21,6 +23,7 @@ import { normalizeRetentionTelemetry } from '../utils/retentionTelemetry.js'
 import { normalizeRetentionFeedback } from '../utils/retentionFeedback.js'
 import { normalizeHomeToWorld } from '../utils/homeToWorld.js'
 import { normalizeAvatarWorkshop } from '../utils/avatarWorkshop.js'
+import { mergeFoundationPractice } from '../utils/foundationPractice.js'
 
 function getStorageKey(profileId) {
   if (profileId) return `eduapp_progress_${profileId}`
@@ -133,6 +136,7 @@ export function hydrateProgressData(parsed = {}) {
     math: { ...defaultProgress.math, ...(source.math || {}) },
     tricky: { ...defaultProgress.tricky, ...(source.tricky || {}) },
     story: { ...defaultProgress.story, ...(source.story || {}) },
+    storyAdventure: normalizeStoryAdventure(source.storyAdventure),
     arcade: { ...defaultProgress.arcade, ...(source.arcade || {}) },
     logic: { ...defaultProgress.logic, ...(source.logic || {}) },
     shop: { ...defaultProgress.shop, ...(source.shop || {}) },
@@ -155,6 +159,7 @@ export function hydrateProgressData(parsed = {}) {
     dreamProject: normalizeDreamProject(source.dreamProject),
     floatDiscovery: normalizeFloatDiscovery(source.floatDiscovery),
     shadowDiscovery: normalizeShadowDiscovery(source.shadowDiscovery),
+    mixingLab: normalizeMixingLab(source.mixingLab),
     picnic: normalizePicnicProgress(source.picnic),
     collectionAdventures: mergeCollections(source.collectionAdventures),
     marketMission: normalizeMarket(source.marketMission),
@@ -166,6 +171,7 @@ export function hydrateProgressData(parsed = {}) {
     retentionFeedback: normalizeRetentionFeedback(source.retentionFeedback),
     homeToWorld: normalizeHomeToWorld(source.homeToWorld),
     avatarWorkshop: normalizeAvatarWorkshop(source.avatarWorkshop),
+    foundationPractice: mergeFoundationPractice(source.foundationPractice),
     treasureCollection: {
       ...defaultProgress.treasureCollection,
       ...(source.treasureCollection || {}),

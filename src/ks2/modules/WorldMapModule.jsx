@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import confetti from 'canvas-confetti'
+import confetti from '../../lib/celebrate.js'
 import { sessionSeedFor, seededShuffle } from '../../utils/seededRandom'
 import InteractiveYaagvi, { useYaagviReactions } from '../../components/InteractiveYaagvi'
 

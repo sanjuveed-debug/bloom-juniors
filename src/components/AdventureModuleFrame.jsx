@@ -22,7 +22,10 @@ const JUNIOR_META_OVERRIDE = {
   science:['Science Lab','🔬'],exercise:['Training Zone','🏃'],piggybank:['Money Bank','🐷'],
 }
 
-export default function AdventureModuleFrame({ moduleId, ageGroup='early', progress, onUpdateProgress, onMap, children }) {
+// `next` ({ label, icon, onGo }) is optional. When given, the finish screen's
+// main button leads to that different activity instead of back to the map, so
+// a child is not steered into repeating the game they just finished.
+export default function AdventureModuleFrame({ moduleId, ageGroup='early', progress, onUpdateProgress, onMap, next=null, children }) {
   const [place,icon]=(ageGroup==='junior'&&JUNIOR_META_OVERRIDE[moduleId])||META[moduleId]||['Explorer Trail','🗺️']
   const toddler=ageGroup==='toddler', junior=ageGroup==='junior'
   const { speak, speaking, primeSpeech } = useSpeech()
@@ -190,7 +193,7 @@ export default function AdventureModuleFrame({ moduleId, ageGroup='early', progr
       <div className="mx-auto flex max-w-6xl items-center gap-3">
         <motion.button whileTap={{scale:.9}} onClick={onMap} className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-[#7a3818]/15 bg-white/80 text-xl" aria-label="Back to adventure map">🗺️</motion.button>
         <motion.button whileTap={{scale:.9}} onClick={hearCurrentScreen} className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-[#7a3818]/15 bg-white/80 text-xl" aria-label={speaking?'Speaking instructions':'Hear this screen'}>{speaking?'🔊':'🔈'}</motion.button>
-        <div className="min-w-0 flex-1"><p className="font-round text-[10px] font-black uppercase tracking-[.18em] text-[#a34820]">{toddler?'Today’s little adventure':junior?'Expedition mission':'Yaagvi’s treasure trail'}</p><p className="truncate font-bubble text-lg text-[#351407]">{icon} {place}</p><div className="mt-1 flex gap-1" aria-hidden>{[0,1,2,3,4].map((_,i)=><span key={i} className={`h-1 w-5 rounded-full ${i===0?'bg-[#e86d35]':'bg-[#c46a31]/20'}`}/>)}</div></div>
+        <div className="min-w-0 flex-1"><p className="font-round text-[10px] font-black uppercase tracking-[.18em] text-[#a34820]">{toddler?'Today’s little adventure':junior?'Expedition mission':'Bumi’s discovery trail'}</p><p className="truncate font-bubble text-lg text-[#351407]">{icon} {place}</p></div>
         <TreasureLoadoutBadge collection={progress?.treasureCollection} moduleId={moduleId} onOpen={()=>setTreasurePicker(true)}/>
         <CompanionBadge progress={progress} ageGroup={ageGroup} moduleId={moduleId} onActivatePower={activateCompanionPower}/>
       </div>
@@ -203,6 +206,10 @@ export default function AdventureModuleFrame({ moduleId, ageGroup='early', progr
     </main>
     <ActiveGameTreasure active={activeTreasure} quest={activeQuest} rewards={activeQuestRewards} onActivate={activateGameTreasure} message={treasureMessage}/>
     <TreasureLoadoutPicker collection={progress?.treasureCollection} moduleId={moduleId} ageGroup={ageGroup} open={treasurePicker} onClose={()=>setTreasurePicker(false)} onChoose={chooseTreasure}/>
-    <AnimatePresence>{completion&&<GameCompleteReveal ageGroup={ageGroup} place={place} icon={icon} result={completion} treasureMessage={treasureMessage} onReplay={()=>{setCompletion(null);setTreasureMessage('');setRunKey(value=>value+1)}} onContinue={onMap} onHome={onMap}/>}</AnimatePresence>
+    <AnimatePresence>{completion&&(()=>{
+      // The starter path and the very first mission keep their own guided next step.
+      const offerNext=Boolean(next?.onGo)&&!completion.starterPath&&!completion.firstMission
+      return <GameCompleteReveal ageGroup={ageGroup} place={place} icon={icon} result={completion} treasureMessage={treasureMessage} nextActivity={offerNext?next:null} onReplay={()=>{setCompletion(null);setTreasureMessage('');setRunKey(value=>value+1)}} onContinue={offerNext?next.onGo:onMap} onHome={onMap}/>
+    })()}</AnimatePresence>
   </div>
 }

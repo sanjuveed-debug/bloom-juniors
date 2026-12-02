@@ -9,6 +9,12 @@
 .env*.local
 
 node_modules/
+/tmp/playwright-browsers/
+/tmp/reliability-build/
+/tmp/reliability-production/
+/tmp/school-practice-production/
+/tmp/school-practice-*.png
+/tmp/school-practice-tests.txt
 .laptop-migration/
 dist/
 test-results/

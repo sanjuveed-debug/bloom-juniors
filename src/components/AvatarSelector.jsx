@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import confetti from 'canvas-confetti'
+import confetti from '../lib/celebrate.js'
 import { ASSISTANTS, getAssistant } from '../assistants'
 import { THEMES } from '../themes'
 

@@ -6,6 +6,7 @@ import { speakThenAdvance } from '../utils/speechAdvance'
 import { dailySeedFor, seededShuffle } from '../utils/seededRandom'
 import { THEMES } from '../themes'
 import { buildEarlyPersonalisedStory } from '../utils/personalisedStories.js'
+import StoryAdventure from './StoryAdventure.jsx'
 
 // ── Animated scene layers per story page ────────────────────────────────────
 // Each item: { emoji, left, top, size, animate, duration, delay }
@@ -513,13 +514,25 @@ function getRecommendedStories(stories, progress = {}) {
   })
 }
 
-export default function StoryRoom({ avatar, progress, onAddStars, onBack, profileName, onUpdateProgress }) {
+export default function StoryRoom(props) {
+  const [library, setLibrary] = useState(false)
+  return library
+    ? <StoryLibrary {...props} onBack={() => setLibrary(false)}/>
+    : <StoryAdventure progress={props.progress} update={props.onUpdateProgress} onBack={props.onBack} onLibrary={() => setLibrary(true)} onExplore={props.onExplore}/>
+}
+
+function StoryLibrary({ avatar, progress, onAddStars, onBack, profileName, onUpdateProgress }) {
   const theme = THEMES[avatar] || THEMES.rumi
   const { speak, stopSpeaking, speaking } = useSpeech()
   const [selectedStory, setSelectedStory] = useState(null)
   const [page, setPage] = useState(0)
   const [highlightedWord, setHighlightedWord] = useState(-1)
   const [autoPlay, setAutoPlay] = useState(false)
+  const [wordPlay, setWordPlay] = useState(false)
+  const autoMode = useRef(false)
+  autoMode.current = autoPlay
+  const autoNext = useRef(null)
+  const readingSequence = useRef(0)
   const [showAllStories, setShowAllStories] = useState(false)
   const [foundPhonics, setFoundPhonics] = useState(new Set())
   const [tapFeedback, setTapFeedback] = useState(null)
@@ -551,6 +564,7 @@ export default function StoryRoom({ avatar, progress, onAddStars, onBack, profil
   const pageMissionDone = pagePhonicsTarget > 0 && pagePhonicsFound >= pagePhonicsTarget
 
   const clearStoryTimers = useCallback(() => {
+    readingSequence.current++
     timersRef.current.forEach(clearTimeout)
     timersRef.current = []
     if (autoRef.current) {
@@ -621,7 +635,12 @@ export default function StoryRoom({ avatar, progress, onAddStars, onBack, profil
       timersRef.current.push(id)
     })
 
-    speak(text, { mood: 'story' })
+    const sequence = readingSequence.current
+    speak(text, { mood: 'story', voice: 'en-US-AvaMultilingualNeural', onEnd: ({ failed } = {}) => {
+      if (sequence !== readingSequence.current) return
+      if (failed) { setAutoPlay(false); return }
+      if (autoMode.current) autoRef.current = setTimeout(() => autoNext.current?.(), 900)
+    } })
 
     const clearId = window.setTimeout(() => {
       timersRef.current = timersRef.current.filter(t => t !== clearId)
@@ -640,6 +659,7 @@ export default function StoryRoom({ avatar, progress, onAddStars, onBack, profil
     setAutoPlay(false)
     setFoundPhonics(new Set())
     setTapFeedback(null)
+    if (!wordPlay) { readPage(story, 0); return }
     // Speak phonics-hunt intro before the page text so child knows the task
     if (!introSpokenRef.current) {
       introSpokenRef.current = true
@@ -651,9 +671,10 @@ export default function StoryRoom({ avatar, progress, onAddStars, onBack, profil
         { minMs: 1600, maxMs: 6500 }
       )
     }
-  }, [clearStoryTimers, readPage, speak, stopSpeaking])
+  }, [clearStoryTimers, readPage, speak, stopSpeaking, wordPlay])
 
   const handleWordTap = useCallback((word, idx) => {
+    setAutoPlay(false)
     const clean = word.replace(/[^a-zA-Z]/g, '').toLowerCase()
     const isPhonics = PHONICS_WORDS.has(clean)
     const isTricky = TRICKY_WORDS.has(clean)
@@ -701,7 +722,7 @@ export default function StoryRoom({ avatar, progress, onAddStars, onBack, profil
       completedRef.current = true
       const foundCount = foundPhonics.size
       speak(
-        `The end. What a wonderful story. You are such a great reader, ${profileName || 'superstar'}. You spotted ${foundCount} phonics ${foundCount === 1 ? 'word' : 'words'}!`,
+        `The end. What a wonderful story. ${foundCount ? `You explored ${foundCount} special words.` : 'What do you remember about our adventure?'}`,
         { mood: 'celebrate' }
       )
       onAddStars('story', 3, {
@@ -735,14 +756,14 @@ export default function StoryRoom({ avatar, progress, onAddStars, onBack, profil
     }
   }, [clearStoryTimers, page, selectedStory, readPage, stopSpeaking])
 
-  // Auto-play
+  autoNext.current = nextPage
+  // Autoplay follows the actual voice, rather than guessing its reading speed.
   useEffect(() => {
-    if (autoPlay && selectedStory) {
-      autoRef.current = setTimeout(nextPage, selectedStory.pages[page].text.split(' ').length * 400 + 1500)
-    }
+    if (autoPlay && selectedStory) readPage(selectedStory, page)
+    if (!autoPlay) clearTimeout(autoRef.current)
     return () => clearTimeout(autoRef.current)
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autoPlay, page])
+  }, [autoPlay])
 
   // Story library
   if (!selectedStory) {
@@ -878,7 +899,7 @@ export default function StoryRoom({ avatar, progress, onAddStars, onBack, profil
     <div className="min-h-screen flex flex-col" style={{ background: `linear-gradient(160deg, ${theme.bg}, ${theme.card})` }}>
       {/* Header */}
       <div className="flex items-center justify-between px-4 pt-safe pb-2">
-        <motion.button whileTap={{ scale: 0.9 }} onClick={() => { clearStoryTimers(); stopSpeaking(); setSelectedStory(null) }}
+        <motion.button aria-label="Back to story library" whileTap={{ scale: 0.9 }} onClick={() => { clearStoryTimers(); stopSpeaking(); setSelectedStory(null) }}
           className="w-10 h-10 rounded-full flex items-center justify-center shadow"
           style={{ background: theme.card, color: theme.text }}>←</motion.button>
         <div className="text-center">
@@ -892,7 +913,8 @@ export default function StoryRoom({ avatar, progress, onAddStars, onBack, profil
         </div>
         <motion.button
           whileTap={{ scale: 0.9 }}
-          onClick={() => setAutoPlay(p => !p)}
+          aria-label={autoPlay ? 'Pause automatic story' : 'Play story automatically'}
+          onClick={() => { if (autoPlay) stopSpeaking(); setAutoPlay(p => !p) }}
           className="w-10 h-10 rounded-full flex items-center justify-center shadow"
           style={{ background: autoPlay ? theme.primary : theme.card, color: autoPlay ? 'white' : theme.text }}>
           {autoPlay ? '⏸' : '▶'}
@@ -952,8 +974,8 @@ export default function StoryRoom({ avatar, progress, onAddStars, onBack, profil
           {/* Text with word highlighting + phonics tap */}
           <div className="flex flex-col justify-center p-5 md:border-l" style={{ background: 'rgba(255,255,255,0.98)', borderColor:`${theme.primary}20` }}>
 
-            {/* Mission banner — explicit goal + live progress */}
-            <div className="rounded-2xl p-3 mb-3"
+            <button className="min-h-11 mb-3 rounded-xl border px-4 font-round text-sm font-bold" style={{color:theme.primary,borderColor:theme.primary}} aria-pressed={wordPlay} onClick={() => setWordPlay(value => !value)}>{wordPlay ? 'Just listen to the story' : 'Explore the words'}</button>
+            {wordPlay && <div className="rounded-2xl p-3 mb-3"
               style={{ background: pageMissionDone ? 'rgba(34,197,94,0.12)' : `${theme.primary}12`, border: `1.5px solid ${pageMissionDone ? '#22C55E50' : theme.primary + '40'}` }}>
               {/* Objective */}
               <p className="font-round text-xs font-bold mb-1.5"
@@ -980,18 +1002,19 @@ export default function StoryRoom({ avatar, progress, onAddStars, onBack, profil
                 <span className="font-round text-xs px-2 py-0.5 rounded-full text-white font-bold"
                   style={{ background: theme.primary }}>🔵 Tap to hear the sound</span>
               </div>
-            </div>
+            </div>}
             <p className="font-round text-xl font-bold leading-[1.8] text-center" style={{ color: theme.text }}>
-              {words.map((word, i) => {
+              {!wordPlay ? currentPage.text : words.map((word, i) => {
                 const clean = word.replace(/[^a-zA-Z]/g, '').toLowerCase()
                 const isPhonics = PHONICS_WORDS.has(clean)
                 const isTricky = TRICKY_WORDS.has(clean)
                 const isFound = foundPhonics.has(clean)
                 const isTapped = tapFeedback?.idx === i
                 return (
-                  <motion.span
+                  <motion.button
                     key={i}
-                    className="inline-block mx-0.5 px-1 rounded-md cursor-pointer select-none"
+                    type="button"
+                    className="inline-block min-h-11 min-w-11 mx-0.5 px-1 rounded-md cursor-pointer select-none"
                     animate={
                       isTapped
                         ? { scale: 1.25, backgroundColor: tapFeedback.tricky ? '#FCA5A5' : tapFeedback.correct ? '#22C55E' : '#E5E7EB' }
@@ -1012,7 +1035,7 @@ export default function StoryRoom({ avatar, progress, onAddStars, onBack, profil
                     onClick={() => handleWordTap(word, i)}
                   >
                     {isFound ? `${word} ✅` : word}
-                  </motion.span>
+                  </motion.button>
                 )
               })}
             </p>
@@ -1025,6 +1048,7 @@ export default function StoryRoom({ avatar, progress, onAddStars, onBack, profil
         <motion.button
           whileTap={{ scale: 0.9 }}
           onClick={prevPage}
+          aria-label="Previous story page"
           disabled={page === 0}
           className="w-14 h-14 rounded-full flex items-center justify-center shadow-lg text-2xl disabled:opacity-30"
           style={{ background: theme.card }}>
@@ -1045,6 +1069,7 @@ export default function StoryRoom({ avatar, progress, onAddStars, onBack, profil
         <motion.button
           whileTap={{ scale: 0.9 }}
           onClick={nextPage}
+          aria-label={page === selectedStory.pages.length - 1 ? 'Finish story' : 'Next story page'}
           className="w-14 h-14 rounded-full flex items-center justify-center shadow-lg text-2xl font-bold"
           style={{ background: `linear-gradient(135deg, ${theme.primary}, ${theme.accent})`, color: 'white' }}>
           {page === selectedStory.pages.length - 1 ? '🏠' : '→'}

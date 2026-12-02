@@ -1,5 +1,7 @@
 import { mergeFloatDiscovery } from '../utils/floatDiscovery.js'
 import { mergeShadowDiscovery } from '../utils/shadowDiscovery.js'
+import { mergeMixingLab } from '../utils/mixingLab.js'
+import { mergeStoryAdventure } from '../utils/storyAdventure.js'
 import { mergeMarket } from '../utils/marketMission.js'
 import { mergeCollections } from '../utils/collectionAdventure.js'
 import { mergePicnicProgress } from '../utils/picnicProgress.js'
@@ -21,6 +23,7 @@ import { mergeRetentionTelemetry } from '../utils/retentionTelemetry.js'
 import { mergeRetentionFeedback } from '../utils/retentionFeedback.js'
 import { mergeHomeToWorld } from '../utils/homeToWorld.js'
 import { mergeAvatarWorkshops } from '../utils/avatarWorkshop.js'
+import { mergeFoundationPractice } from '../utils/foundationPractice.js'
 
 function isMissingAuthSession(error) {
   const message = String(error?.message || '').toLowerCase()
@@ -110,7 +113,7 @@ export function mergeProgress(local = {}, cloud = {}) {
   const firstVisits = new Set()
   for (let i = 0; i < merged.length; i++) {
     const activity = merged[i].activityId
-    if (!['picnic-first', 'basket-first', 'snacks-first', 'tiny-first', 'market-first', 'float-discovery-first', 'shadow-discovery-first'].includes(activity)) continue
+    if (!['picnic-first', 'basket-first', 'snacks-first', 'tiny-first', 'market-first', 'float-discovery-first', 'shadow-discovery-first', 'mixing-lab-first'].includes(activity)) continue
     if (firstVisits.has(activity)) { merged.splice(i, 1); i-- } else firstVisits.add(activity)
   }
 
@@ -255,6 +258,7 @@ export function mergeProgress(local = {}, cloud = {}) {
     ...older,
     ...newer,
     ...mergedModules,
+    storyAdventure: mergeStoryAdventure(local.storyAdventure, cloud.storyAdventure),
     sessions:   merged.slice(-50),
     stickers:   mergedStickers.sort((a, b) => (a.date || 0) - (b.date || 0)).slice(-200),
     totalStars: Math.max(local.totalStars || 0, cloud.totalStars || 0),
@@ -304,6 +308,7 @@ export function mergeProgress(local = {}, cloud = {}) {
     marketMission: mergeMarket(local.marketMission, cloud.marketMission),
     floatDiscovery: mergeFloatDiscovery(local.floatDiscovery, cloud.floatDiscovery),
     shadowDiscovery: mergeShadowDiscovery(local.shadowDiscovery, cloud.shadowDiscovery),
+    mixingLab: mergeMixingLab(local.mixingLab, cloud.mixingLab),
     picnic: mergePicnicProgress(local.picnic, cloud.picnic),
     childInterest: mergeChildInterest(local.childInterest, cloud.childInterest),
     weeklyBloomAdventure: mergeWeeklyBloomAdventure(local.weeklyBloomAdventure, cloud.weeklyBloomAdventure),
@@ -315,6 +320,7 @@ export function mergeProgress(local = {}, cloud = {}) {
     retentionFeedback: mergeRetentionFeedback(local.retentionFeedback, cloud.retentionFeedback),
     homeToWorld: mergeHomeToWorld(local.homeToWorld, cloud.homeToWorld),
     avatarWorkshop: mergeAvatarWorkshops(local.avatarWorkshop, cloud.avatarWorkshop),
+    foundationPractice: mergeFoundationPractice(local.foundationPractice, cloud.foundationPractice),
   }
 }
 

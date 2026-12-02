@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import confetti from 'canvas-confetti'
+import confetti from '../lib/celebrate.js'
 import { buildDreamProjectStage, getDreamProjectState } from '../utils/dreamProject.js'
 import { getActiveCompanion } from '../utils/companionBond.js'
 

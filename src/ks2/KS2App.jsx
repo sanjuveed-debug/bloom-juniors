@@ -2,7 +2,7 @@ import MarketMission, { MarketHome } from './MarketMission.jsx'
 import { applyMarketAction } from '../utils/marketMission.js'
 import React, { useState, useCallback, useMemo, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import confetti from 'canvas-confetti'
+import confetti from '../lib/celebrate.js'
 import { useProgress } from '../hooks/useProgress'
 import JarvisOrb from '../components/JarvisOrb'
 import ScreenEnter from '../components/ScreenEnter'
@@ -36,6 +36,7 @@ import { getStarterPathCompletion, getStarterPathState } from '../utils/starterP
 import { questionSignature, recordAdaptiveSession } from '../utils/adaptiveLearning.js'
 import ModuleArrival from '../components/ModuleArrival'
 import AdventureModuleFrame from '../components/AdventureModuleFrame'
+import { pickNextJuniorModule } from './juniorContent.js'
 import LivingAdventure from '../components/LivingAdventure'
 import { TreasureChestReward, TreasureShelf } from '../components/TreasureCollection'
 import OneDailyJourney from '../components/OneDailyJourney'
@@ -104,7 +105,7 @@ const SECTIONS = [
   {
     id: 'english', label: 'English', emoji: '📖',
     modules: [
-      { id: 'reading',   label: 'Reading',     emoji: '📖', desc: '3 graded passages + questions', bg: '#00B4FF' },
+      { id: 'reading',   label: 'Reading',     emoji: '📖', desc: '9 graded passages + questions', bg: '#00B4FF' },
       { id: 'spelling',  label: 'Spelling',    emoji: '✏️', desc: 'Y3–6 statutory word list',     bg: '#22C55E' },
       { id: 'grammar',   label: 'Grammar',     emoji: '🔤', desc: 'Nouns, verbs & adjectives',    bg: '#FF1D8E' },
     ],
@@ -905,10 +906,17 @@ export default function KS2App({ profileId, profileName, profileAgeGroup, onSwit
   }
 
   if (moduleMap[screen]) {
+    // Offer a different study activity next, so finishing does not lead straight
+    // back into the same one. A class following a set lesson keeps its own order.
+    const nextId = !classroomMode && DAILY_STUDY_MODULES.includes(screen)
+      ? pickNextJuniorModule(progress, screen, formatLocalDate(), DAILY_STUDY_MODULES.filter(id => hasAllAccess || !PREMIUM_KS2_MODULES.has(id)))
+      : null
+    const nextModule = nextId ? SECTIONS.flatMap(section => section.modules).find(module => module.id === nextId) : null
+    const nextActivity = nextModule ? { label: nextModule.label, icon: nextModule.emoji, onGo: () => gatedNavigate(nextId, 'next-game') } : null
     return (
       <ScreenEnter key={screen}>
         <VoiceContext.Provider value="en-GB-SoniaNeural">
-          <AdventureModuleFrame moduleId={screen} ageGroup="junior" progress={progress} onUpdateProgress={update} onMap={() => { setModuleArrival(null); goHome() }}>{moduleMap[screen]}</AdventureModuleFrame>
+          <AdventureModuleFrame moduleId={screen} ageGroup="junior" progress={progress} onUpdateProgress={update} next={nextActivity} onMap={() => { setModuleArrival(null); goHome() }}>{moduleMap[screen]}</AdventureModuleFrame>
           <AnimatePresence>
             {moduleArrival === screen && <ModuleArrival ageGroup="junior" moduleId={screen} profileName={profileName} onStart={() => setModuleArrival(null)} onBack={() => { setModuleArrival(null); goHome() }} />}
           </AnimatePresence>

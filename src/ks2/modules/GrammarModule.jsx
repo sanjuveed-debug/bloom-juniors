@@ -1,7 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import confetti from 'canvas-confetti'
-import { sessionSeedFor, seededShuffle } from '../../utils/seededRandom'
+import confetti from '../../lib/celebrate.js'
+import { dailySeedFor } from '../../utils/seededRandom'
+import { juniorLevel, pickByLevel } from '../juniorContent.js'
+import { MORE_GRAMMAR } from '../juniorQuestionBank.js'
 import InteractiveYaagvi, { useYaagviReactions } from '../../components/InteractiveYaagvi'
 
 const TYPE_COLORS = {
@@ -51,12 +53,18 @@ const shuffleTypes = (correct, harder = false) => {
   return opts.sort(() => Math.random() - 0.5)
 }
 
+// Level 1 is the four basic word classes. Level 2 (fourth play) adds
+// conjunctions, pronouns and prepositions. Level 3 (seventh play) adds the
+// same word doing different jobs, which has to be read in its sentence.
 function getQuestions(played) {
-  if (played >= 3) {
-    const pool = seededShuffle([...QUESTIONS, ...HARDER_QUESTIONS], sessionSeedFor('grammar-hard', played)).slice(0, 12)
-    return { questions: pool, harder: true }
-  }
-  return { questions: seededShuffle([...QUESTIONS], sessionSeedFor('grammar', played)), harder: false }
+  const level = juniorLevel(played)
+  const pool = [
+    ...QUESTIONS.map(question => ({ ...question, level: 1 })),
+    ...HARDER_QUESTIONS.map(question => ({ ...question, level: 2 })),
+    ...MORE_GRAMMAR,
+  ]
+  const questions = pickByLevel(pool, { played, seed: dailySeedFor('grammar'), size: level === 1 ? 10 : 12, keyOf: question => `${question.sentence.join(' ')}|${question.target}` })
+  return { questions, harder: level > 1 }
 }
 
 export default function GrammarModule({ theme, onDone, onBack, played = 0 }) {
@@ -143,6 +151,12 @@ export default function GrammarModule({ theme, onDone, onBack, played = 0 }) {
                     dragSnapToOrigin
                     dragElastic={.28}
                     onClick={() => setWordExplored(true)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault()
+                        setWordExplored(true)
+                      }
+                    }}
                     onDragStart={() => setWordExplored(true)}
                     initial={{ opacity: 0, y: 8, rotateX: 12 }}
                     animate={feedback ? { opacity: 1, scale: 1, y: feedback.correct ? -7 : 0, rotateX: 0 } : wordExplored ? { opacity: 1, y: -5, rotateX: -7, scale: 1.06 } : { opacity: 1, y: 0, rotateX: 0, scale: 1 }}

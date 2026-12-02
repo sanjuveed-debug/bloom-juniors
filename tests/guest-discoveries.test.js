@@ -1,0 +1,157 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { SHADOW_ROUNDS, applyShadowDiscovery } from '../src/utils/shadowDiscovery.js'
+import { applyFloatDiscovery } from '../src/utils/floatDiscovery.js'
+import { applyStoryAdventure } from '../src/utils/storyAdventure.js'
+import { applyCollectionAction } from '../src/utils/collectionAdventure.js'
+import { hydrateProgressData } from '../src/hooks/useProgress.js'
+import {
+  GUEST_SAMPLES, clearGuestDiscoveries, importGuestDiscoveries, isGuestImportSkipped,
+  readGuestDiscoveries, skipGuestImport,
+} from '../src/utils/guestDiscoveries.js'
+
+function memoryStorage(initial = {}) {
+  const data = new Map(Object.entries(initial))
+  return {
+    getItem: key => data.has(key) ? data.get(key) : null,
+    setItem: (key, value) => data.set(key, String(value)),
+    removeItem: key => data.delete(key),
+    keys: () => [...data.keys()],
+  }
+}
+
+test('a guest story imports its place and listening record without inventing a score', () => {
+  let guest = applyStoryAdventure({}, { type: 'START', mode: 'watch' }, 10)
+  for (let i = 0; i < 8; i++) guest = applyStoryAdventure(guest, { type: 'NEXT' }, 11 + i)
+  const storage = memoryStorage({ bloom_guest_story_adventure_v1: JSON.stringify(guest.storyAdventure) })
+  const found = readGuestDiscoveries(storage)
+  assert.equal(found[0].id, 'story')
+  assert.equal(found[0].complete, true)
+  const imported = importGuestDiscoveries({ stars: 7, story: { booksRead: 2 } }, found, 30)
+  assert.equal(imported.storyAdventure.report.mode, 'watch')
+  assert.equal(imported.storyAdventure.report.prediction, null)
+  assert.equal(imported.storyAdventure.beat, 7)
+  assert.equal(imported.stars, 7)
+  assert.equal(imported.story.booksRead, 2)
+  assert.deepEqual(imported.sessions, [])
+})
+
+// Plays the free shadow sample to the end, exactly as the page does.
+function finishedShadow(start = 1000) {
+  let progress = { sessions: [] }, at = start
+  for (const round of SHADOW_ROUNDS) {
+    progress = applyShadowDiscovery(progress, { type: 'PREDICT', prediction: round.choices[0] }, at++)
+    progress = applyShadowDiscovery(progress, round.id === 'off' ? { type: 'OFF' } : { type: 'MOVE', position: round.target }, at++)
+    progress = applyShadowDiscovery(progress, { type: 'NEXT' }, at++)
+  }
+  return progress
+}
+
+function startedFloat(at = 5000) {
+  return applyFloatDiscovery({ sessions: [] }, { type: 'PREDICT', floats: true }, at)
+}
+
+function finishedSnacks(start = 9000) {
+  let progress = { sessions: [] }, at = start
+  const give = count => { for (let i = 0; i < count; i++) progress = applyCollectionAction(progress, 'snacks', { type: 'ADD', index: i }, at++) }
+  give(3)
+  progress = applyCollectionAction(progress, 'snacks', { type: 'SUBMIT' }, at++)
+  progress = applyCollectionAction(progress, 'snacks', { type: 'NEXT' }, at++)
+  give(4)
+  progress = applyCollectionAction(progress, 'snacks', { type: 'SUBMIT' }, at++)
+  progress = applyCollectionAction(progress, 'snacks', { type: 'NEXT' }, at++)
+  return progress
+}
+
+test('fixtures play the samples the way the pages store them', () => {
+  assert.equal(finishedShadow().shadowDiscovery.phase, 'complete')
+  assert.equal(startedFloat().floatDiscovery.phase, 'drop')
+  assert.ok(finishedSnacks().collectionAdventures.snacks.state.report)
+})
+
+test('reads only the samples a child started, newest first', () => {
+  const storage = memoryStorage({
+    bloom_guest_shadow_v1: JSON.stringify(finishedShadow(1000)),
+    bloom_guest_float_v1: JSON.stringify(startedFloat(5000)),
+    bloom_guest_mix_v1: JSON.stringify({ mixingLab: null, sessions: [] }),
+    bloom_guest_maths_v1: JSON.stringify({ started: true, complete: true }),
+  })
+  const found = readGuestDiscoveries(storage)
+  assert.deepEqual(found.map(item => item.id), ['float-discovery', 'shadow-discovery'])
+  assert.deepEqual(found.map(item => item.complete), [false, true])
+})
+
+test('nothing is offered when the samples were never opened or hold broken data', () => {
+  assert.deepEqual(readGuestDiscoveries(memoryStorage()), [])
+  assert.deepEqual(readGuestDiscoveries(memoryStorage({ bloom_guest_shadow_v1: '{not json', bloom_guest_snacks_v1: '"x"' })), [])
+})
+
+test('a finished free sample becomes the child\'s discovery, with its journal entry', () => {
+  const storage = memoryStorage({
+    bloom_guest_shadow_v1: JSON.stringify(finishedShadow(1000)),
+    bloom_guest_snacks_v1: JSON.stringify(finishedSnacks(9000)),
+  })
+  const child = hydrateProgressData()
+  const result = hydrateProgressData(importGuestDiscoveries(child, readGuestDiscoveries(storage), 20000))
+  assert.equal(result.shadowDiscovery.phase, 'complete')
+  assert.equal(result.shadowDiscovery.observations.length, 3)
+  assert.ok(result.collectionAdventures.snacks.state.report)
+  const first = id => result.sessions.filter(session => session.activityId === id)
+  assert.equal(first('shadow-discovery-first').length, 1)
+  assert.equal(first('shadow-discovery-first')[0].module, 'shadow-discovery')
+  assert.equal(first('snacks-first').length, 1)
+  assert.deepEqual(result.guestImport.ids.sort(), ['shadow-discovery', 'snacks'])
+})
+
+test('an unfinished sample is carried over so the child can continue it', () => {
+  const found = readGuestDiscoveries(memoryStorage({ bloom_guest_float_v1: JSON.stringify(startedFloat(5000)) }))
+  const result = importGuestDiscoveries(hydrateProgressData(), found, 6000)
+  assert.equal(result.floatDiscovery.phase, 'drop')
+  assert.equal(result.sessions.length, 0, 'no journal entry before the activity is finished')
+})
+
+test('the child\'s own finished work is never replaced by an unfinished sample', () => {
+  const child = hydrateProgressData(finishedShadow(100))
+  let guest = { sessions: [] }
+  guest = applyShadowDiscovery(guest, { type: 'PREDICT', prediction: 'Bigger' }, 99999)
+  const found = readGuestDiscoveries(memoryStorage({ bloom_guest_shadow_v1: JSON.stringify(guest) }))
+  const result = importGuestDiscoveries(child, found, 100000)
+  assert.equal(result.shadowDiscovery.phase, 'complete')
+  assert.equal(result.sessions.filter(session => session.activityId === 'shadow-discovery-first').length, 1, 'no duplicate journal entry')
+})
+
+test('importing twice does not duplicate journal entries', () => {
+  const found = readGuestDiscoveries(memoryStorage({ bloom_guest_shadow_v1: JSON.stringify(finishedShadow()) }))
+  const once = importGuestDiscoveries(hydrateProgressData(), found, 20000)
+  const twice = importGuestDiscoveries(once, found, 30000)
+  assert.equal(twice.sessions.filter(session => session.activityId === 'shadow-discovery-first').length, 1)
+})
+
+test('other progress is left alone', () => {
+  const child = hydrateProgressData({ stars: 12, phonics: { score: 5, level: 2, played: 4, correct: 9 }, sessions: [{ date: 1, module: 'phonics', stars: 3 }] })
+  const found = readGuestDiscoveries(memoryStorage({ bloom_guest_shadow_v1: JSON.stringify(finishedShadow()) }))
+  const result = importGuestDiscoveries(child, found, 20000)
+  assert.equal(result.stars, 12)
+  assert.deepEqual(result.phonics, child.phonics)
+  assert.equal(result.sessions[0].module, 'phonics')
+})
+
+test('clearing removes every sample record; "not this child" is remembered per child', () => {
+  const storage = memoryStorage(Object.fromEntries(GUEST_SAMPLES.map(sample => [sample.key, '{}'])))
+  storage.setItem('bloom_guest_maths_v1', '{}')
+  clearGuestDiscoveries(storage)
+  assert.deepEqual(storage.keys(), ['bloom_guest_maths_v1'])
+  assert.equal(isGuestImportSkipped(storage, 'child-a'), false)
+  skipGuestImport(storage, 'child-a')
+  assert.equal(isGuestImportSkipped(storage, 'child-a'), true)
+  assert.equal(isGuestImportSkipped(storage, 'child-b'), false)
+})
+
+test('every guest sample key matches the key its page saves under', () => {
+  const pages = { story: 'PlayStory', 'shadow-discovery': 'PlayShadow', 'float-discovery': 'PlayFloat', 'mixing-lab': 'PlayMix', snacks: 'PlayPicnic' }
+  for (const sample of GUEST_SAMPLES) {
+    const source = readFileSync(new URL(`../src/pages/${pages[sample.id]}.jsx`, import.meta.url), 'utf8')
+    assert.ok(source.includes(`'${sample.key}'`), `${pages[sample.id]} saves under ${sample.key}`)
+  }
+})

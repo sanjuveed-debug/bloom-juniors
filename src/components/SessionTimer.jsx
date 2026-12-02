@@ -64,7 +64,7 @@ export default function SessionTimer({ sessionMinutes = 30, profileName, onTimeU
       {/* Timer pill — always visible in top-right */}
       {!hidePill && <motion.div
         data-testid="session-timer"
-        className="fixed z-40 flex items-center gap-1.5 px-3 py-1.5 rounded-full shadow-lg select-none"
+        className="pointer-events-none fixed z-40 flex items-center gap-1.5 px-3 py-1.5 rounded-full shadow-lg select-none"
         style={{
           top: 'max(0.75rem, calc(env(safe-area-inset-top, 0px) + 0.5rem))',
           right: 'max(0.75rem, calc(env(safe-area-inset-right, 0px) + 0.5rem))',

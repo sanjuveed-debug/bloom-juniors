@@ -2,7 +2,7 @@ import YaagviCharacter from './YaagviCharacter'
 import MeetBumi from './MeetBumi'
 import React, { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
-import confetti from 'canvas-confetti'
+import confetti from '../lib/celebrate.js'
 
 const AGE_GROUPS = [
   {

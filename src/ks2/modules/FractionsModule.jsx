@@ -1,8 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import confetti from 'canvas-confetti'
-import { sessionSeedFor, seededShuffle } from '../../utils/seededRandom'
+import confetti from '../../lib/celebrate.js'
+import { dailySeedFor } from '../../utils/seededRandom'
+import { generateFractionQuestions, pickByLevel } from '../juniorContent.js'
 import InteractiveYaagvi, { useYaagviReactions } from '../../components/InteractiveYaagvi'
+import MathsPlayground from '../../components/MathsPlayground.jsx'
 
 // SVG fraction bar — shaded n out of d parts
 function FractionBar({ n, d, color = '#22C55E' }) {
@@ -69,11 +71,17 @@ const HARDER_QUESTIONS = [
   { type: 'equiv', q: 'Which equals ⅔?',            n:0, d:0, opts: ['4/6', '3/6', '2/4'],   ans: '4/6' },
 ]
 
+// The written questions above plus a fresh set built from new numbers each
+// play, so a replay is not the same ten questions. Harder kinds join from the
+// fourth play (level 2) and the seventh (level 3). See juniorContent.js.
 function getQuestions(played) {
-  if (played >= 3) {
-    return seededShuffle([...EASY_QUESTIONS, ...HARDER_QUESTIONS], sessionSeedFor('fractions-hard', played)).slice(0, 12)
-  }
-  return seededShuffle([...EASY_QUESTIONS], sessionSeedFor('fractions', played))
+  const seed = dailySeedFor('fractions')
+  const pool = [
+    ...EASY_QUESTIONS.map(question => ({ ...question, level: 1 })),
+    ...HARDER_QUESTIONS.map(question => ({ ...question, level: 2 })),
+    ...generateFractionQuestions(seed, played),
+  ]
+  return pickByLevel(pool, { played, seed, size: played < 3 ? 10 : 12, keyOf: question => question.id || `${question.q}|${question.n}|${question.d}|${question.ans}` })
 }
 
 export default function FractionsModule({ theme, onDone, onBack, played = 0 }) {
@@ -138,6 +146,7 @@ export default function FractionsModule({ theme, onDone, onBack, played = 0 }) {
 
       <div className="flex-1 flex flex-col items-center justify-center px-6 gap-6">
         <InteractiveYaagvi reaction={yaagviReaction} placement="strip" className="max-w-sm" />
+        <div className="w-full max-w-sm"><MathsPlayground initialMode="fractions"/></div>
         <div className="w-full max-w-sm p-6 rounded-3xl text-center" style={{ background: theme.card, border: `1px solid ${theme.primary}40` }}>
           <p className="font-bubble text-white text-xl mb-5" style={{ textShadow: `0 0 15px ${theme.glow}` }}>
             {current.q}

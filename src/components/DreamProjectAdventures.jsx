@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import confetti from 'canvas-confetti'
+import confetti from '../lib/celebrate.js'
 import { TreasureChestReward } from './TreasureCollection.jsx'
 import { formatLocalDate } from '../utils/date.js'
 import {

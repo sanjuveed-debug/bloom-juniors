@@ -1,6 +1,6 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import confetti from 'canvas-confetti'
+import confetti from '../lib/celebrate.js'
 import { useSpeech } from '../hooks/useSpeech'
 import { useVisibilityTimers } from '../hooks/useVisibilityTimers'
 import { THEMES } from '../themes'
@@ -96,57 +96,57 @@ const SHAPES = [
 ]
 
 // ── Question bank ─────────────────────────────────────────────────────────────
-function makeQuestions() {
-  const questions = []
-
-  SHAPES.forEach(shape => {
-    // Q1: Name the shape
-    const wrongNames = SHAPES.filter(s => s.name !== shape.name)
-    const opts1 = [
-      { label: shape.name, correct: true },
-      { label: wrongNames[0].name, correct: false },
-      { label: wrongNames[1].name, correct: false },
-      { label: wrongNames[2].name, correct: false },
-    ].sort(() => Math.random() - 0.5)
-    questions.push({
-      id: `name-${shape.name}`,
-      shape,
-      question: `What shape is this? ${shape.emoji}`,
-      type: 'name',
-      options: opts1,
-    })
-
-    // Q2: Does it roll?
-    questions.push({
-      id: `roll-${shape.name}`,
-      shape,
-      question: `Does the ${shape.name} ${shape.emoji} roll?`,
-      type: 'yesno',
-      options: [
-        { label: `Yes, it rolls! 🏃`, correct: shape.rolls },
-        { label: `No, it doesn't roll`, correct: !shape.rolls },
-      ],
-    })
-
-    // Q3: Does it stack?
-    questions.push({
-      id: `stack-${shape.name}`,
-      shape,
-      question: `Can the ${shape.name} ${shape.emoji} stack?`,
-      type: 'yesno',
-      options: [
-        { label: `Yes, it stacks! 📚`, correct: shape.stacks },
-        { label: `No, it doesn't stack`, correct: !shape.stacks },
-      ],
-    })
-  })
-
-  // Shuffle
-  for (let i = questions.length - 1; i > 0; i--) {
+// A quiz is a fresh mix each time. From the 4th quiz it adds everyday objects
+// and counting flat faces; from the 7th, shapes that do two things and corners.
+const shuffle = list => {
+  const out = [...list]
+  for (let i = out.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [questions[i], questions[j]] = [questions[j], questions[i]]
+    [out[i], out[j]] = [out[j], out[i]]
   }
-  return questions
+  return out
+}
+const nameOptions = answer => shuffle([
+  { label: answer, correct: true },
+  ...shuffle(SHAPES.filter(s => s.name !== answer)).slice(0, 3).map(s => ({ label: s.name, correct: false })),
+])
+// Everyday things children know, each clearly one shape.
+const EVERYDAY = [
+  { thing: 'a tin of beans 🥫', shape: 'Cylinder' }, { thing: 'a football ⚽', shape: 'Sphere' },
+  { thing: 'an ice-cream cone 🍦', shape: 'Cone' }, { thing: 'a dice 🎲', shape: 'Cube' },
+  { thing: 'a cereal box 📦', shape: 'Cuboid' }, { thing: 'the Great Pyramid in Egypt', shape: 'Pyramid' },
+  { thing: 'an orange 🍊', shape: 'Sphere' }, { thing: 'a party hat 🥳', shape: 'Cone' },
+]
+const shapeQuizLevel = played => played < 3 ? 1 : played < 6 ? 2 : 3
+
+function makeQuestions(level = 1) {
+  const basic = SHAPES.flatMap(shape => [
+    { id: `name-${shape.name}`, shape, question: `What shape is this? ${shape.emoji}`, type: 'name', options: nameOptions(shape.name) },
+    { id: `roll-${shape.name}`, shape, question: `Does the ${shape.name} ${shape.emoji} roll?`, type: 'yesno',
+      options: [{ label: 'Yes, it rolls! 🏃', correct: shape.rolls }, { label: 'No, it doesn\'t roll', correct: !shape.rolls }] },
+    { id: `stack-${shape.name}`, shape, question: `Can the ${shape.name} ${shape.emoji} stack?`, type: 'yesno',
+      options: [{ label: 'Yes, it stacks! 📚', correct: shape.stacks }, { label: 'No, it doesn\'t stack', correct: !shape.stacks }] },
+  ])
+  if (level === 1) return shuffle(basic).slice(0, 9)
+  const everyday = EVERYDAY.map(item => {
+    const shape = SHAPES.find(s => s.name === item.shape)
+    return { id: `thing-${item.thing}`, shape, question: `Which shape is ${item.thing} like?`, type: 'everyday', options: nameOptions(shape.name) }
+  })
+  const faces = SHAPES.filter(s => s.faces > 0 && s.faces <= 6).map(shape => {
+    const near = [...new Set([shape.faces, shape.faces + 1, Math.max(1, shape.faces - 1), shape.faces + 2])].slice(0, 3)
+    return { id: `faces-${shape.name}`, shape, question: `How many flat faces does the ${shape.name} ${shape.emoji} have?`, type: 'faces',
+      options: shuffle(near.map(n => ({ label: String(n), correct: n === shape.faces }))) }
+  })
+  if (level === 2) return shuffle([...shuffle(basic).slice(0, 4), ...shuffle(everyday).slice(0, 3), ...shuffle(faces).slice(0, 3)])
+  const both = SHAPES.filter(s => s.stacks && s.rolls)
+  const thinking = [
+    { id: 'stack-and-roll', shape: both[0], question: 'Which shape can stack AND roll?', type: 'name', options: nameOptions(both[0].name) },
+    { id: 'no-flat-faces', shape: SHAPES.find(s => s.faces === 0), question: 'Which shape has no flat faces at all?', type: 'name', options: nameOptions(SHAPES.find(s => s.faces === 0).name) },
+    { id: 'one-point', shape: SHAPES.find(s => s.name === 'Cone'), question: 'Which shape has a round base and one point on top?', type: 'name', options: nameOptions('Cone') },
+    ...SHAPES.filter(s => s.vertices >= 5).map(shape => ({ id: `corners-${shape.name}`, shape, question: `How many corners does the ${shape.name} ${shape.emoji} have?`, type: 'corners',
+      options: shuffle([shape.vertices, shape.vertices - 1, shape.vertices + 2].map(n => ({ label: String(n), correct: n === shape.vertices }))) })),
+  ]
+  return shuffle([...shuffle(basic).slice(0, 2), ...shuffle(everyday).slice(0, 2), ...shuffle(faces).slice(0, 2), ...shuffle(thinking).slice(0, 4)])
 }
 
 // ── Tower challenge ───────────────────────────────────────────────────────────
@@ -163,7 +163,8 @@ export default function ShapeWorld({ avatar, progress, onAddStars, onBack, profi
   const { speak } = useSpeech()
   const [mode, setMode]         = useState('menu')   // menu | learn | quiz | tower
   const [currentShape, setCurrentShape] = useState(0)
-  const [questions, setQuestions] = useState(() => makeQuestions())
+  const quizLevel = shapeQuizLevel(progress?.shapes?.quizPlayed || 0)
+  const [questions, setQuestions] = useState(() => makeQuestions(quizLevel))
   const [qIdx, setQIdx]         = useState(0)
   const [selected, setSelected] = useState(null)
   const [feedback, setFeedback] = useState(null)     // 'correct' | 'wrong'
@@ -218,7 +219,7 @@ export default function ShapeWorld({ avatar, progress, onAddStars, onBack, profi
     if (nextMode === 'quiz') {
       lockedRef.current = false
       completedRef.current = false
-      setQuestions(makeQuestions())
+      setQuestions(makeQuestions(quizLevel))
       setQIdx(0)
       setSelected(null)
       setFeedback(null)
@@ -233,7 +234,7 @@ export default function ShapeWorld({ avatar, progress, onAddStars, onBack, profi
     }
     setMode(nextMode)
     reactYaagvi(nextMode === 'tower' ? 'build' : nextMode === 'learn' ? 'shape' : 'start')
-  }, [reactYaagvi])
+  }, [reactYaagvi, quizLevel])
 
   const handleAnswer = useCallback((opt) => {
     if (lockedRef.current || completedRef.current) return
@@ -274,7 +275,7 @@ export default function ShapeWorld({ avatar, progress, onAddStars, onBack, profi
         )
         confetti({ particleCount: 100, spread: 100, origin: { x: 0.5, y: 0.5 } })
         reactYaagvi('complete')
-        onAddStars('shapes', Math.max(1, Math.ceil(nextCorrect / 3)), { total, correct: nextCorrect, struggles: strugglesRef.current })
+        onAddStars('shapes', Math.max(1, Math.ceil(nextCorrect / 3)), { total, correct: nextCorrect, struggles: strugglesRef.current, quiz: true })
         setQIdx(total) // trigger isLast result screen
       }
     }, 1400)

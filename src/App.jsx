@@ -1,10 +1,15 @@
 import FloatDiscovery from './modules/FloatDiscovery.jsx'
 import CollectionAdventure from './modules/CollectionAdventure.jsx'
 import { ADVENTURE_PATH, nextAdventure } from './utils/collectionAdventure.js'
-import SimpleChildHome from './components/SimpleChildHome.jsx'
+import { clearGuestDiscoveries, importGuestDiscoveries, isGuestImportSkipped, readGuestDiscoveries, skipGuestImport } from './utils/guestDiscoveries.js'
+import SimpleChildHome, { CHILD_ACTIVITIES } from './components/SimpleChildHome.jsx'
+import { pickNextEarly } from './utils/earlyNext.js'
 import ProfilePicnic from './components/ProfilePicnic.jsx'
 import React, { useState, useEffect, useCallback, useRef } from 'react'
 const ShadowDiscovery = React.lazy(() => import('./modules/ShadowDiscovery.jsx'))
+const MixingLab = React.lazy(() => import('./modules/MixingLab.jsx'))
+const FoundationPractice = React.lazy(() => import('./modules/FoundationPractice.jsx'))
+import { PRACTICE_IDS } from './utils/foundationPractice.js'
 import { preservesGuidedDestination } from './utils/guidedNavigation.js'
 import { AnimatePresence, motion } from 'framer-motion'
 
@@ -44,11 +49,11 @@ import GuardianLogin   from './components/GuardianLogin'
 import TeacherSetup    from './components/TeacherSetup'
 import SplashScreen    from './components/SplashScreen'
 import AvatarSelector  from './components/AvatarSelector'
-import Dashboard       from './components/Dashboard'
+const Dashboard = React.lazy(() => import('./components/Dashboard'))
 import JarvisOrb       from './components/JarvisOrb'
 import ModuleArrival   from './components/ModuleArrival'
 import AdventureModuleFrame from './components/AdventureModuleFrame'
-import ParentZone      from './components/ParentZone'
+const ParentZone = React.lazy(() => import('./components/ParentZone'))
 import ProfileSelector from './components/ProfileSelector'
 import SessionTimer    from './components/SessionTimer'
 import MoodCheckIn     from './components/MoodCheckIn'
@@ -58,12 +63,18 @@ import PasswordReset from './components/PasswordReset'
 import SchoolsPage from './pages/SchoolsPage'
 
 const FounderDashboard = React.lazy(() => import('./pages/FounderDashboard.jsx'))
-import ClassroomDashboard from './components/ClassroomDashboard'
-import CurriculumMap from './pages/CurriculumMap'
+const ClassroomDashboard = React.lazy(() => import('./components/ClassroomDashboard'))
+const CurriculumMap = React.lazy(() => import('./pages/CurriculumMap'))
 import ClassLogin from './components/ClassLogin'
-import WonderWorld from './components/WonderWorld'
+const WonderWorld = React.lazy(() => import('./components/WonderWorld'))
 
 import MonsterReward, { MONSTERS } from './components/MonsterReward'
+
+// Declared once here, not inside a render function: a lazy component created
+// during render is a new component type each time, so every parent re-render
+// would remount the whole age app and lose the child's place in an activity.
+const KS2AppWithProfile     = React.lazy(() => import('./ks2/KS2App'))
+const ToddlerAppWithProfile = React.lazy(() => import('./toddler/ToddlerApp'))
 
 const SoundPop          = React.lazy(() => import('./modules/SoundPop'))
 const StarCatch         = React.lazy(() => import('./modules/StarCatch'))
@@ -84,7 +95,8 @@ const SacredStories     = React.lazy(() => import('./modules/SacredStories'))
 const WonderWhy         = React.lazy(() => import('./modules/WonderWhy'))
 
 const GAME_SCREENS = [
-  'shadow-discovery', 'float-discovery', 'basket', 'snacks', 'picnic', 'phonics', 'math', 'tricky', 'story', 'logic', 'shop', 'shapes',
+  ...PRACTICE_IDS,
+  'picnic-sharing', 'shadow-discovery', 'float-discovery', 'mixing-lab', 'basket', 'snacks', 'picnic', 'phonics', 'math', 'tricky', 'story', 'logic', 'shop', 'shapes',
   'davinci', 'anatomy', 'science', 'worldgk', 'exercise', 'planets', 'arcade', 'sacred', 'piggybank',
 ]
 
@@ -130,7 +142,7 @@ function FloatingParticles({ avatar }) {
   )
 }
 
-function Screen({ id, current, children, onMap, progress, onUpdateProgress }) {
+function Screen({ id, current, children, onMap, progress, onUpdateProgress, next = null }) {
   return (
     <AnimatePresence mode="wait">
       {current === id && (
@@ -141,9 +153,9 @@ function Screen({ id, current, children, onMap, progress, onUpdateProgress }) {
           exit={{ opacity: 0, transition: { duration: 0.08 } }}
           className="relative z-10 min-h-screen"
         >
-          {GAME_SCREENS.includes(id) && !['float-discovery','shadow-discovery'].includes(id) && !ADVENTURE_PATH.includes(id)
-            ? <AdventureModuleFrame moduleId={id} ageGroup="early" progress={progress} onUpdateProgress={onUpdateProgress} onMap={onMap}>{children}</AdventureModuleFrame>
-            : children}
+          <React.Suspense fallback={<LoadingSpinner/>}>{GAME_SCREENS.includes(id) && !PRACTICE_IDS.includes(id) && !['picnic-sharing','float-discovery','shadow-discovery','mixing-lab','story'].includes(id) && !ADVENTURE_PATH.includes(id)
+            ? <AdventureModuleFrame moduleId={id} ageGroup="early" progress={progress} onUpdateProgress={onUpdateProgress} onMap={onMap} next={next}>{children}</AdventureModuleFrame>
+            : children}</React.Suspense>
         </motion.div>
       )}
     </AnimatePresence>
@@ -329,6 +341,28 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
   const timersRef           = useRef(new Set())
   const screenRef           = useRef(screen)
   const [classroomLesson, setLessonState] = useState(() => classroomMode && guardianId ? getClassroomLesson(guardianId) : null)
+  // Free samples finished on this device before the parent signed up.
+  const [guestFound, setGuestFound] = useState(() => {
+    if (classroomMode) return []
+    try { return isGuestImportSkipped(localStorage, profileId || 'local') ? [] : readGuestDiscoveries(localStorage) } catch { return [] }
+  })
+  useEffect(() => {
+    if (guestFound.length) trackEvent('guest_import_offer', { samples: guestFound.map(item => item.id).join(',') })
+  // offered once per visit to this child's home
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  const acceptGuestImport = useCallback(() => {
+    const found = guestFound
+    update(p => importGuestDiscoveries(p, found))
+    try { clearGuestDiscoveries(localStorage) } catch {}
+    trackEvent('guest_import_accept', { samples: found.map(item => item.id).join(',') })
+    setGuestFound([])
+  }, [guestFound, update])
+  const skipGuest = useCallback(() => {
+    try { skipGuestImport(localStorage, profileId || 'local') } catch {}
+    trackEvent('guest_import_skip', { samples: guestFound.map(item => item.id).join(',') })
+    setGuestFound([])
+  }, [guestFound, profileId])
   const classroomLessonRef = useRef(classroomLesson)
 
   useEffect(() => { progressRef.current = progress }, [progress])
@@ -473,7 +507,7 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
   }, [setAvatar, speak, resume, moodLoggedToday, defer])
 
   // Core tabs are always accessible — only adventure shortcut modules go through the gate
-  const GATE_FREE_SCREENS = new Set(['shadow-discovery', 'float-discovery', 'basket', 'snacks', 'picnic', 'phonics', 'math', 'story', 'tricky', 'shapes', 'logic'])
+  const GATE_FREE_SCREENS = new Set([...PRACTICE_IDS, 'picnic-sharing', 'shadow-discovery', 'float-discovery', 'mixing-lab', 'basket', 'snacks', 'picnic', 'phonics', 'math', 'story', 'tricky', 'shapes', 'logic'])
 
   const navigate = useCallback((to, interestSource = 'choice') => {
     stopAllSpeech('navigation')
@@ -501,12 +535,20 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
       update(p => ({ ...p, childInterest: recordInterestStart(p.childInterest, to, { source: interestSource }) }))
       let skipArrival = false
       try { skipArrival = sessionStorage.getItem('bloom_living_launch') === to; if (skipArrival) sessionStorage.removeItem('bloom_living_launch') } catch {}
-      setModuleArrival(ADVENTURE_PATH.includes(to) || ['float-discovery','shadow-discovery'].includes(to) || skipArrival || ['first-mission', 'starter-path'].includes(interestSource) ? null : to)
+      setModuleArrival(PRACTICE_IDS.includes(to) || ADVENTURE_PATH.includes(to) || ['picnic-sharing','float-discovery','shadow-discovery','mixing-lab','story'].includes(to) || skipArrival || ['first-mission', 'starter-path'].includes(interestSource) ? null : to)
     } else {
       setModuleArrival(null)
     }
     setScreen(to)
   }, [resume, progress, sessionLocked, update])
+
+  const nextAfter = id => {
+    if (classroomMode) return null
+    const nextId = pickNextEarly(progress, id)
+    const activity = CHILD_ACTIVITIES.find(item => item.id === nextId)
+    return activity ? { id: nextId, label: activity.name, icon: activity.symbol, onGo: () => navigate(nextId) } : null
+  }
+  const finishNext = id => { const next = nextAfter(id); return next ? { nextLabel: `Next: ${next.label} →`, onNext: next.onGo } : {} }
 
   const handleAddStars = useCallback((module, rawCount, sessionData = {}) => {
     const count = Math.max(0, Number(rawCount) || 0)
@@ -612,6 +654,10 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
           },
         },
       }))
+    }
+    // Shape World quizzes widen from the 4th and 7th quiz
+    if (module === 'shapes' && sessionData.quiz) {
+      update(p => ({ ...p, shapes: { ...p.shapes, quizPlayed: (p.shapes?.quizPlayed || 0) + 1 } }))
     }
     // Persist session count for tricky-words word-set progression
     if (module === 'tricky') {
@@ -785,14 +831,17 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
           <SimpleChildHome profileName={profileName} connected sessions={progress.sessions || []}
             progress={progress} nextId={nextAdventure(progress)} hasPicnic={Boolean(progress.picnic?.state?.report)}
             onLaunch={id => navigate(id)} onParents={() => navigate('parent')}
-            onSwitchProfiles={onSwitchProfiles} onMoreActivities={() => navigate('library')} />}
+            onSwitchProfiles={onSwitchProfiles} onMoreActivities={() => navigate('library')}
+            guestDiscoveries={guestFound} onKeepGuest={acceptGuestImport} onSkipGuest={skipGuest} />}
       </Screen>
       <Screen id="float-discovery" current={screen}><FloatDiscovery progress={progress} update={update} onNext={() => navigate('shadow-discovery')} onBack={() => navigate('home')} /></Screen>
-      <Screen id="shadow-discovery" current={screen}><React.Suspense fallback={<LoadingSpinner/>}><ShadowDiscovery progress={progress} update={update} onBack={() => navigate('home')} /></React.Suspense></Screen>
+      <Screen id="shadow-discovery" current={screen}><React.Suspense fallback={<LoadingSpinner/>}><ShadowDiscovery progress={progress} update={update} onBack={() => navigate('home')} {...finishNext('shadow-discovery')} /></React.Suspense></Screen>
+      <Screen id="mixing-lab" current={screen}><React.Suspense fallback={<LoadingSpinner/>}><MixingLab progress={progress} update={update} onBack={() => navigate('home')} {...finishNext('mixing-lab')} /></React.Suspense></Screen>
+      {PRACTICE_IDS.map(id => <Screen key={id} id={id} current={screen}><React.Suspense fallback={<LoadingSpinner/>}><FoundationPractice id={id} progress={progress} update={update} onBack={() => navigate('home')} {...finishNext(id)}/></React.Suspense></Screen>)}
       <Screen id="picnic" current={screen}>
         <ProfilePicnic progress={progress} update={update} onBack={() => navigate('home')} onNext={() => navigate('basket')} />
       </Screen>
-      {['basket', 'snacks'].map(id => <Screen id={id} current={screen} key={id}>
+      {['basket', 'snacks', 'picnic-sharing'].map(id => <Screen id={id} current={screen} key={id}>
         <CollectionAdventure id={id} progress={progress} update={update} onBack={() => navigate('home')}
           onNext={() => navigate(id === 'basket' ? 'snacks' : 'phonics')} />
       </Screen>)}
@@ -813,14 +862,14 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
       </Screen>
 
       <React.Suspense fallback={<LoadingSpinner />}>
-      <Screen id="phonics" current={screen} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')}>
+      <Screen id="phonics" current={screen} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')} next={nextAfter('phonics')}>
         <SoundPop avatar={progress.avatar} progress={progress}
           starterMission={getGuidedStarterMission(progress, 'phonics', progress.childInterest?.active?.source)}
           profileName={profileName}
           onAddStars={handleAddStars} onBack={() => navigate('home')} />
       </Screen>
 
-      <Screen id="math" current={screen} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')}>
+      <Screen id="math" current={screen} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')} next={nextAfter('math')}>
         <NumberWorld avatar={progress.avatar} progress={progress}
           starterMission={getGuidedStarterMission(progress, 'math', progress.childInterest?.active?.source)}
           profileName={profileName}
@@ -833,14 +882,15 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
           onAddStars={handleAddStars} onBack={() => navigate('home')} />
       </Screen>
 
-      <Screen id="story" current={screen} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')}>
+      <Screen id="story" current={screen} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')} next={nextAfter('story')}>
         <StoryRoom avatar={progress.avatar} progress={progress}
           profileName={profileName}
+          onExplore={() => navigate('shadow-discovery')}
           onAddStars={handleAddStars} onBack={() => navigate('home')}
           onUpdateProgress={handleUpdateProgress} />
       </Screen>
 
-      <Screen id="logic" current={screen} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')}>
+      <Screen id="logic" current={screen} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')} next={nextAfter('logic')}>
         <DirectionalPuzzle avatar={progress.avatar} progress={progress}
           profileName={profileName}
           onAddStars={handleAddStars} onBack={() => navigate('home')} />
@@ -867,7 +917,7 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
         />
       </Screen>
 
-      <Screen id="shapes" current={screen} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')}>
+      <Screen id="shapes" current={screen} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')} next={nextAfter('shapes')}>
         <ShapeWorld avatar={progress.avatar} progress={progress}
           profileName={profileName}
           onAddStars={handleAddStars} onBack={() => navigate('home')} />
@@ -1026,7 +1076,7 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
 
       {showTimer && (
         <SessionTimer
-          hidePill={!classroomMode && ['home', 'shadow-discovery', 'float-discovery', 'picnic', 'basket', 'snacks', 'parent'].includes(screen)}
+          hidePill={!classroomMode && ['home', 'story', 'shadow-discovery', 'float-discovery', 'mixing-lab', 'picnic', 'basket', 'snacks', 'parent'].includes(screen)}
           key={sessionTimerKey}
           sessionMinutes={progress.sessionMinutes || 30}
           profileName={profileName}
@@ -1193,7 +1243,6 @@ function ClassPupilExperience({ session, onExit }) {
   }
 
   if (profileAgeGroup === 'junior') {
-    const KS2AppWithProfile = React.lazy(() => import('./ks2/KS2App'))
     return (
       <React.Suspense fallback={<LoadingSpinner />}>
         <KS2AppWithProfile key={profile.id} {...sharedProps} />
@@ -1202,7 +1251,6 @@ function ClassPupilExperience({ session, onExit }) {
   }
 
   if (profileAgeGroup === 'toddler') {
-    const ToddlerAppWithProfile = React.lazy(() => import('./toddler/ToddlerApp'))
     return (
       <React.Suspense fallback={<LoadingSpinner />}>
         <ToddlerAppWithProfile key={profile.id} {...sharedProps} />
@@ -1496,8 +1544,8 @@ export default function App() {
   if (initializing) {
     return (
       <div className="min-h-screen flex items-center justify-center"
-        style={{ background: 'linear-gradient(160deg, #13052c 0%, #2d0a5e 55%, #071b39 100%)' }}>
-        <p className="font-bubble text-white text-2xl">Loading...</p>
+        style={{ background: '#f8f6ee', color: '#285541' }} role="status" aria-live="polite">
+        <div className="text-center p-6"><p className="font-bubble text-2xl">Opening Bloom…</p><p className="mt-3">Checking your saved sign-in. This should take a few seconds.</p></div>
       </div>
     )
   }
@@ -1692,7 +1740,6 @@ export default function App() {
   )
 
   if (profileAgeGroup === 'junior') {
-    const KS2AppWithProfile = React.lazy(() => import('./ks2/KS2App'))
     return (
       <>
         <React.Suspense fallback={<LoadingSpinner />}>
@@ -1721,7 +1768,6 @@ export default function App() {
   }
 
   if (profileAgeGroup === 'toddler') {
-    const ToddlerAppWithProfile = React.lazy(() => import('./toddler/ToddlerApp'))
     return (
       <>
         <React.Suspense fallback={<LoadingSpinner />}>

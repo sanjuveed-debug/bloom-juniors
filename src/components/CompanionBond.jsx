@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import confetti from 'canvas-confetti'
+import confetti from '../lib/celebrate.js'
 import { COMPANION_BOND_STAGES, getCompanionBond } from '../utils/companionBond.js'
 import { getCompanionPowerState } from '../utils/companionPowers.js'
 import YaagviCharacter from './YaagviCharacter.jsx'

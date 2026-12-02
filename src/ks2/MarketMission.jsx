@@ -4,6 +4,7 @@ import YaagviCharacter from '../components/YaagviCharacter.jsx'
 import { useSpeech } from '../hooks/useSpeech.js'
 import { MARKET_ITEMS, marketTotals, marketReasons, normalizeMarket, applyMarketAction } from '../utils/marketMission.js'
 import './market-mission.css'
+import MathsPlayground from '../components/MathsPlayground.jsx'
 
 export function MarketItem({ id }) {
  const item=MARKET_ITEMS.find(i=>i.id===id)
@@ -16,6 +17,7 @@ export function MarketHome({progress,profileName,onPlay,onExplore,onParents,onSw
  return <main className="market-page"><div className="market-shell"><header className="market-nav"><strong>bloom <span>SUPER KIDS · 7–9</span></strong><div><button onClick={onSwitchProfiles}>Profiles</button>{onParents&&<button onClick={onParents}>Parents</button>}</div></header>
  <section className="market-home"><p className="market-kicker">YOUR MISSION DESK</p><h1>{journal?'Your discoveries':`Ready, ${profileName||'explorer'}?`}</h1>
  {journal?<div className="market-journal"><h2>{state.report?'A plan that adds up':'Your first mission is waiting'}</h2><p>{state.report?`You covered four friends with ${state.report.cost} coins and ${state.report.left} left. What would you choose next time?`:'Plan a picnic, check the numbers and explain your choice.'}</p><button className="market-primary" onClick={()=>setJournal(false)}>Back to missions</button></div>:<div className="market-mission-card"><div className="market-home-copy"><p className="market-kicker">MISSION 01 · THE MINI-MARKET</p><h2>The picnic budget</h2><p>Four friends. Twelve coins.<br/>Can your plan cover everyone?</p><div className="market-tags"><span>Plan</span><span>Calculate</span><span>Explain</span></div><button className="market-primary" onClick={onPlay}>{resume?'Continue mission':state.report?'Try a different plan':'Start mission'} →</button></div><div className="market-stall" aria-hidden="true"><div className="market-awning"/><div className="market-stall-sign">THE LITTLE MARKET</div><div className="market-stall-shelf">{MARKET_ITEMS.map(i=><div key={i.id}><MarketItem id={i.id}/><b>{i.price} ●</b></div>)}</div><div className="market-stall-base">GOOD IDEAS START WITH A PLAN.</div></div></div>}
+ {!journal && <MathsPlayground/>}
  <nav className="market-home-links" aria-label="Super Kids activities"><button onClick={onExplore}>Explore all subjects ↗</button><button onClick={()=>setJournal(v=>!v)}>{journal?'My missions':'My discoveries'} ↗</button></nav></section></div></main>
 }
 

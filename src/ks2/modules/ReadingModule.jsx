@@ -1,7 +1,9 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import confetti from 'canvas-confetti'
+import confetti from '../../lib/celebrate.js'
 import { buildJuniorPersonalisedPassage } from '../../utils/personalisedStories.js'
+import { dailySeedFor, seededShuffle } from '../../utils/seededRandom'
+import { MORE_PASSAGES, DEEP_QUESTIONS } from '../juniorQuestionBank.js'
 import InteractiveYaagvi, { useYaagviReactions } from '../../components/InteractiveYaagvi'
 
 const PASSAGES = [
@@ -27,7 +29,7 @@ const PASSAGES = [
   },
   {
     id: 'volcano', level: 'Year 5', title: 'Inside a Volcano',
-    text: 'Volcanoes are among the most powerful forces on Earth, capable of reshaping entire landscapes in a matter of hours. But what exactly happens inside one?\n\nDeep beneath the Earth\'s surface lies a layer called the mantle, where rock is so hot it melts into a thick, flowing substance called magma. When pressure builds up — due to tectonic plates shifting or gases expanding — the magma forces its way upward through cracks in the Earth\'s crust.\n\nOnce magma reaches the surface, it is called lava and can flow at speeds of up to 60 kilometres per hour. As it cools, it solidifies into new rock, gradually building up the cone shape we recognise as a volcano. Scientists who study volcanoes are called volcanologists, and they use instruments to monitor earthquakes and gas emissions, often giving communities crucial warning before an eruption occurs.',
+    text: 'Volcanoes are among the most powerful forces on Earth, capable of reshaping entire landscapes in a matter of hours. But what exactly happens inside one?\n\nDeep beneath the Earth\'s surface lies a layer called the mantle. The mantle is made of very hot rock that is mostly solid, but in some places part of it melts into a thick, flowing substance called magma. When pressure builds up — due to tectonic plates shifting or gases expanding — the magma forces its way upward through cracks in the Earth\'s crust.\n\nOnce magma reaches the surface, it is called lava and can flow at speeds of up to 60 kilometres per hour. As it cools, it solidifies into new rock, gradually building up the cone shape we recognise as a volcano. Scientists who study volcanoes are called volcanologists, and they use instruments to monitor earthquakes and gas emissions, often giving communities crucial warning before an eruption occurs.',
     questions: [
       { type: 'literal',    q: 'What is magma called once it reaches the surface?',  opts: ['Mantle', 'Lava', 'Pumice'], ans: 'Lava' },
       { type: 'literal',    q: 'What do volcanologists monitor to warn communities?', opts: ['Rainfall and snow', 'Earthquakes and gas emissions', 'Wind and temperature'], ans: 'Earthquakes and gas emissions' },
@@ -37,9 +39,9 @@ const PASSAGES = [
   },
 ]
 
-const TYPE_BADGE = { literal: '📖 Literal', inference: '💭 Inference', vocabulary: '📝 Vocabulary' }
+const TYPE_BADGE = { literal: '📖 Literal', inference: '💭 Inference', vocabulary: '📝 Vocabulary', deep: '🧠 Big idea' }
 
-export default function ReadingModule({ theme, onDone, onBack, progress = {}, profileName = 'Explorer' }) {
+export default function ReadingModule({ theme, onDone, onBack, progress = {}, profileName = 'Explorer', played = 0 }) {
   const [phase, setPhase] = useState('pick') // pick | read | quiz | result
   const [passage, setPassage] = useState(null)
   const [q, setQ] = useState(0)
@@ -49,10 +51,21 @@ export default function ReadingModule({ theme, onDone, onBack, progress = {}, pr
   const completedRef = useRef(false)
   const missedRef = useRef(false)
   const timersRef = useRef([])
-  const availablePassages = useMemo(
-    () => [buildJuniorPersonalisedPassage(progress, profileName), ...PASSAGES],
-    [progress, profileName],
-  )
+  // Nine passages now. The list starts in a different place each visit so new
+  // titles come to the top, and from the fourth visit every passage ends with
+  // one deeper "big idea" question, so reading it again asks for more.
+  const availablePassages = useMemo(() => {
+    const all = [...PASSAGES, ...MORE_PASSAGES]
+    const turn = (played * 3) % all.length
+    const library = [...all.slice(turn), ...all.slice(0, turn)].map(item => {
+      const deeper = played >= 3 ? (item.deep || DEEP_QUESTIONS[item.id]) : null
+      const seed = dailySeedFor('reading-' + item.id)
+      const questions = (deeper ? [...item.questions, deeper] : item.questions)
+        .map((question, index) => ({ ...question, opts: seededShuffle(question.opts, (seed + index * 17 + 1) >>> 0) }))
+      return { ...item, questions }
+    })
+    return [buildJuniorPersonalisedPassage(progress, profileName), ...library]
+  }, [progress, profileName, played])
 
   const { reaction: yaagviReaction, react: reactYaagvi } = useYaagviReactions({
     activityKey: `${passage?.id}-${q}`,
