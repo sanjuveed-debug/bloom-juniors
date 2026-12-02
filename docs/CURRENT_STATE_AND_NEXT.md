@@ -23,8 +23,14 @@ boundaries, with no skipped records. Scheduler tests cover completion, stored
 continuation, HTTP/JSON/stalled-cursor failures, delivery failures and time/request
 bounds. Production accepts the ordered/quoted keyset and related-row filters in
 zero-row public-key reads; this is parser/schema evidence, not a live family scan.
-No manual live cron or message send is used for verification. The Worker bundle
-passes a local dry run with its new KV binding. Release verification is pending.
+No manual live cron or message send is used for verification. All 658 unit tests,
+the production build and Worker dry run pass. Published source `c68a1d2` at
+https://3d078753.bloom-juniors.pages.dev / https://bloomjuniors.com/ and scheduler
+version `c49b2c2d-e9f1-4d25-8bc3-b975843654ed`, retaining its 15-minute schedule
+and existing secret. The new KV binding is attached. Live entry/account/guest
+assets and service worker match; public story ending/links/replay pass and the
+anonymous reminder request is rejected. A real scheduled batch has not been
+observed, so deployed configuration is not proof of successful message delivery.
 
 Next: durable per-account email quotas. Provider acceptance and synthetic batch
 checks do not prove inbox delivery, physical-device behaviour or improved returns.
