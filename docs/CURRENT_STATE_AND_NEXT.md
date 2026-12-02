@@ -1,5 +1,20 @@
 # Bloom Juniors: Current State and Next
 
+## Production configuration correction - 2026-12-02
+
+The ongoing audit found the first December enhancement build lacked frontend
+Supabase configuration. Its public activity checks passed but were insufficient
+for an authenticated release. Treat its cloud/auth status as a release defect.
+The existing public settings are in ignored `.migration/production-build-env.json`;
+the connected Supabase plugin lists a different staging project, not this app.
+Never print or commit the saved settings. Production builds must load the
+existing settings through their environment. `vite.config.js` now rejects a
+production build missing either setting or carrying a private server key;
+explicit `--mode test` remains available for offline review builds.
+Two guard tests pass. Corrected bundle has the expected public settings, and a
+zero-row read of the production database returned HTTP 200 without reading or
+changing account data. Corrected deployment pending; record its URL after publish.
+
 ## Whole-app enhancement release - 2026-12-02
 
 Founder authorized improving the whole app and pushing/publishing it. He also
