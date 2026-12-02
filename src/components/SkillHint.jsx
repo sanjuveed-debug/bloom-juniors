@@ -189,8 +189,9 @@ export default function SkillHint({ hint, onClose, onTryAgain }) {
             <div className="flex items-center justify-between mb-1">
               <span className="font-bubble text-xs opacity-80">💡 Quick Tip!</span>
               <motion.button
+                aria-label="Close quick tip"
                 whileTap={{ scale: 0.85 }} onClick={onClose}
-                className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-white font-bold text-lg">
+                className="w-11 h-11 rounded-full bg-white/20 flex items-center justify-center text-white font-bold text-lg">
                 ×
               </motion.button>
             </div>

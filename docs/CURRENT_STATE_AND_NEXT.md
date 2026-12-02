@@ -1,5 +1,33 @@
 # Bloom Juniors: Current State and Next
 
+## Phonics retries stay playable and keep honest evidence - 2026-12-02
+
+Sound Pop's Quick Tip close/backdrop path hid the tip after two mistakes but left
+the selected wrong answer locked, so every answer button stayed disabled. Both
+dismissal and Try Again now clear the same selection/feedback lock while keeping
+the fact that this question needed a retry. The shared tip close button now has
+an accessible name and a 44px target.
+
+Sound Pop and Sound Buttons previously counted eventually correct retries as
+first-try answers. A per-round mistake flag now survives the hint reset, and
+completion records firstTryCorrect, supportedCorrect and completedCorrect through
+the existing scoring/logging path. Stars retain their existing reward rules.
+Repeated submissions are guarded, and struggles are recorded once per missed
+question rather than once per tap. Blending struggles identify the practised
+word, not an invented diagnosis of a particular phoneme. Parent history shows
+first-try and supported choices; this guided activity does not prove independent
+word decoding. Unknown assistance in historical sessions cannot be reconstructed
+and old saved records/rewards are preserved.
+
+703 unit tests and production build pass. Three new tests execute the actual
+choice, blending, hint reset and new-round handlers, including duplicate picks
+and a retry after two wrong choices. The real-router synthetic browser check
+passes ten Sound Pop rounds with tip dismissal, six blending choices with a
+retry, saved evidence/stars and the parent recap. Speech uses controlled ended
+callbacks and cloud APIs are blocked; no real child/account/email was used.
+Release/live checks follow. Actual phonics learning and retention gains remain
+unverified. Goal remains active.
+
 ## Solid-shape teaching illustrations - 2026-12-02
 
 Shape World used flat emoji substitutes for solids, including a coloured square

@@ -7,6 +7,7 @@ export function getWorldExplorerStars(correctAnswers) {
 export function buildSoundPopCompletion({
   totalRounds,
   correctAnswers,
+  supportedAnswers = 0,
   bonusStars,
   wrongSounds,
   questionSignatures = [],
@@ -16,6 +17,9 @@ export function buildSoundPopCompletion({
     sessionData: {
       total: totalRounds,
       correct: correctAnswers,
+      firstTryCorrect: correctAnswers,
+      supportedCorrect: supportedAnswers,
+      completedCorrect: correctAnswers + supportedAnswers,
       struggles: wrongSounds,
       ...(questionSignatures.length ? { questionSignatures } : {}),
     },

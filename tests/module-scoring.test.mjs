@@ -54,6 +54,9 @@ test('buildSoundPopCompletion keeps accuracy tied to correct answers, not bonus 
     sessionData: {
       total: 10,
       correct: 7,
+      firstTryCorrect: 7,
+      supportedCorrect: 0,
+      completedCorrect: 7,
       struggles: ['sh', 'th'],
     },
   })

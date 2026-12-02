@@ -1015,6 +1015,9 @@ export default function SoundPop({ avatar, progress, onAddStars, onBack, profile
   const [wrongSounds,      setWrongSounds]      = useState([])
   const [consecutiveWrong, setConsecutiveWrong] = useState(0)
   const [showHint,         setShowHint]         = useState(false)
+  const roundHadWrongRef = useRef(false)
+  const supportedAnswersRef = useRef(0)
+  const choiceLockedRef = useRef(false)
   const totalRounds = guidedMission ? 5 : 10
   const timersRef = useRef(new Set())
   const questionSignaturesRef = useRef(new Set())
@@ -1055,6 +1058,8 @@ export default function SoundPop({ avatar, progress, onAddStars, onBack, profile
   }, [activeSoundKeys, sessionsPlayed])
 
   const nextRound = useCallback((forceKey) => {
+    roundHadWrongRef.current = false
+    choiceLockedRef.current = false
     const key = forceKey || pickNextSound()
     const q   = makeQuestion(key, usedMapRef.current, activeSoundKeys, sessionsPlayed)
     if (!usedMapRef.current[key]) usedMapRef.current[key] = new Set()
@@ -1086,6 +1091,11 @@ export default function SoundPop({ avatar, progress, onAddStars, onBack, profile
   const [blendDone,    setBlendDone]    = useState(false)
 
   const startBlend = () => {
+    roundHadWrongRef.current = false
+    choiceLockedRef.current = false
+    supportedAnswersRef.current = 0
+    setCorrectAnswers(0)
+    setWrongSounds([])
     const pool = getBlendPool(sessionsPlayed)
     blendPoolRef.current = pool
     const guidedWord = pool.find(item => item.word === 'map')
@@ -1145,10 +1155,14 @@ export default function SoundPop({ avatar, progress, onAddStars, onBack, profile
   }
 
   const handleBlendPick = (opt) => {
-    if (blendPhase !== 'pick' || blendPicked !== null || !blendWord) return
+    if (choiceLockedRef.current || blendPhase !== 'pick' || blendPicked !== null || !blendWord) return
+    choiceLockedRef.current = true
     setBlendPicked(opt.word)
     if (opt.word === blendWord.word) {
       const newScore = blendScore + 1
+      const newCorrectAnswers = correctAnswers + (roundHadWrongRef.current ? 0 : 1)
+      setCorrectAnswers(newCorrectAnswers)
+      if (roundHadWrongRef.current) supportedAnswersRef.current++
       setBlendScore(newScore)
       confetti({ particleCount: 70, spread: 90, origin: { x: 0.5, y: 0.5 }, colors: ['#FFD700', '#34D399', '#38BDF8'] })
       reactYaagvi('correct', { streak: newScore % 3 === 0 ? 3 : 1 })
@@ -1159,9 +1173,10 @@ export default function SoundPop({ avatar, progress, onAddStars, onBack, profile
           setBlendDone(true)
           const completion = buildSoundPopCompletion({
             totalRounds: BLEND_ROUNDS,
-            correctAnswers: newScore,
+            correctAnswers: newCorrectAnswers,
+            supportedAnswers: supportedAnswersRef.current,
             bonusStars: newScore,
-            wrongSounds: [],
+            wrongSounds,
             questionSignatures: [...questionSignaturesRef.current],
           })
           speak(`Amazing ${profileName || 'superstar'}! You blended ${newScore} words! You are a blending champion!`, { mood: 'celebrate' })
@@ -1169,6 +1184,8 @@ export default function SoundPop({ avatar, progress, onAddStars, onBack, profile
           reactYaagvi('complete')
         } else {
           setBlendRound(next)
+          roundHadWrongRef.current = false
+          choiceLockedRef.current = false
           setBlendWord(blendSessionRef.current[next])
           setBlendTapped(0)
           setBlendPicked(null)
@@ -1180,9 +1197,12 @@ export default function SoundPop({ avatar, progress, onAddStars, onBack, profile
         }
       }, timersRef, { minMs: blendWord.word === 'map' ? 2800 : 1800, maxMs: 6000 })
     } else {
+      if (!roundHadWrongRef.current) setWrongSounds(prev => [...prev, `blend:${blendWord.word}`])
+      roundHadWrongRef.current = true
       reactYaagvi('wrong', { attempt: 1 })
       speakThenAdvance(speak, 'Not quite. Listen again!', { mood: 'phonics', voice: 'gb', ssmlInner: `Not quite.<break time="300ms"/>${buildBlendSSML(blendWord.sounds, blendWord.word)}` }, () => {
         setBlendPicked(null)
+        choiceLockedRef.current = false
       }, timersRef, { minMs: 1000, maxMs: 6000 })
     }
   }
@@ -1196,7 +1216,8 @@ export default function SoundPop({ avatar, progress, onAddStars, onBack, profile
   }, [question?.targetKey, question?.targetWord])
 
   const handleChoice = useCallback((word) => {
-    if (selected !== null) return
+    if (choiceLockedRef.current || selected !== null) return
+    choiceLockedRef.current = true
     setSelected(word)
 
     const correct = word === question.targetWord
@@ -1204,7 +1225,8 @@ export default function SoundPop({ avatar, progress, onAddStars, onBack, profile
     if (correct) {
       const bonus = streak >= 2 ? 2 : 1
       const newScore = score + bonus
-      const newCorrectAnswers = correctAnswers + 1
+      const newCorrectAnswers = correctAnswers + (roundHadWrongRef.current ? 0 : 1)
+      if (roundHadWrongRef.current) supportedAnswersRef.current++
       setScore(newScore)
       setCorrectAnswers(newCorrectAnswers)
       setStreak(s => s + 1)
@@ -1225,6 +1247,7 @@ export default function SoundPop({ avatar, progress, onAddStars, onBack, profile
             const completion = buildSoundPopCompletion({
               totalRounds,
               correctAnswers: newCorrectAnswers,
+              supportedAnswers: supportedAnswersRef.current,
               bonusStars: newScore,
               wrongSounds,
               questionSignatures: [...questionSignaturesRef.current],
@@ -1241,7 +1264,8 @@ export default function SoundPop({ avatar, progress, onAddStars, onBack, profile
       const newWrong = consecutiveWrong + 1
       setStreak(0)
       setConsecutiveWrong(newWrong)
-      setWrongSounds(prev => [...prev, question.targetKey])
+      if (!roundHadWrongRef.current) setWrongSounds(prev => [...prev, question.targetKey])
+      roundHadWrongRef.current = true
       const msg = avatarTheme.wrong[Math.floor(Math.random() * avatarTheme.wrong.length)]
       setFeedback({ type: 'wrong', msg })
       reactYaagvi('wrong', { attempt: newWrong })
@@ -1255,15 +1279,25 @@ export default function SoundPop({ avatar, progress, onAddStars, onBack, profile
           } else {
             setSelected(null)
             setFeedback(null)
+            choiceLockedRef.current = false
           }
         }, timersRef, { minMs: 1600, maxMs: 6000 })
     }
-  }, [selected, question, streak, score, correctAnswers, round, totalRounds, wrongSounds,
+  }, [selected, question, streak, score, correctAnswers, consecutiveWrong, round, totalRounds, wrongSounds,
       speak, nextRound, onAddStars, avatarTheme, profileName, reactYaagvi])
 
   const playInstruction = () => {
     if (!question) return
     speak(buildSoundInstruction(question.targetKey), { mood: 'phonics', voice: 'gb', ssmlInner: buildSoundInstructionSSML(question.targetKey) })
+  }
+
+  const retryAfterHint = () => {
+    setShowHint(false)
+    setConsecutiveWrong(0)
+    setSelected(null)
+    setFeedback(null)
+    choiceLockedRef.current = false
+    reactYaagvi('listen')
   }
 
   useEffect(() => {
@@ -1662,17 +1696,8 @@ export default function SoundPop({ avatar, progress, onAddStars, onBack, profile
       {showHint && (
         <SkillHint
           hint={getHint('phonics', question?.targetKey)}
-          onClose={() => {
-            setShowHint(false)
-            reactYaagvi('question')
-          }}
-          onTryAgain={() => {
-            setShowHint(false)
-            setConsecutiveWrong(0)
-            setSelected(null)
-            setFeedback(null)
-            reactYaagvi('listen')
-          }}
+          onClose={retryAfterHint}
+          onTryAgain={retryAfterHint}
         />
       )}
     </div>
