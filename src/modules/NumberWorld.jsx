@@ -1,4 +1,5 @@
-import React, { useState, useCallback, useEffect, useRef } from 'react'
+import React, { useState, useCallback, useEffect, useLayoutEffect, useRef } from 'react'
+import { useVisibilityTimers } from '../hooks/useVisibilityTimers'
 import { motion, AnimatePresence } from 'framer-motion'
 import confetti from '../lib/celebrate.js'
 import { useSpeech } from '../hooks/useSpeech'
@@ -406,17 +407,13 @@ function MulVisual({ n1, n2, emoji, colour }) {
 // Objects revealed one-by-one in a ten-frame — number NOT shown (child must count)
 function CountVisual({ n, emoji, colour }) {
   const [revealed, setRevealed] = useState(0)
+  const { track, clearAll } = useVisibilityTimers()
 
   useEffect(() => {
     setRevealed(0)
-    let i = 0
-    const t = setInterval(() => {
-      i++
-      setRevealed(i)
-      if (i >= n) clearInterval(t)
-    }, 220)
-    return () => clearInterval(t)
-  }, [n])
+    for (let i = 1; i <= n; i++) track(() => setRevealed(i), i * 220)
+    return () => clearAll()
+  }, [n, track, clearAll])
 
   return (
     <div className="flex flex-col items-center gap-3">
@@ -533,7 +530,7 @@ export default function NumberWorld({ avatar, progress, profileName, onAddStars,
   const guidedStarted = useRef(false)
   const theme   = THEMES[avatar] || THEMES.rumi
   const objects = OBJECT_SETS[avatar] || OBJECT_SETS.rumi
-  const { speak } = useSpeech()
+  const { speak, stopSpeaking } = useSpeech()
 
   const [selectedOp,       setSelectedOp]       = useState(null)
   const [currentMaxNum,    setCurrentMaxNum]     = useState(null)
@@ -571,24 +568,43 @@ export default function NumberWorld({ avatar, progress, profileName, onAddStars,
   const awardedRef = useRef(false)
   const matchAwardedRef = useRef(false)
 
-  const timersRef  = useRef(new Set())
+  const timers = useVisibilityTimers()
+  const { track, clearAll } = timers
+  const activeRef = useRef(true)
+  const activityRef = useRef(0)
   const askedRef   = useRef(new Set())
   const seedStepRef = useRef(0)
   const questionHadWrongRef = useRef(false)
   const supportedCorrectRef = useRef(0)
 
-  useEffect(() => () => {
-    timersRef.current.forEach(clearTimeout)
-    timersRef.current.clear()
-  }, [])
+  useLayoutEffect(() => {
+    activeRef.current = true
+    return () => { activeRef.current = false; clearAll() }
+  }, [clearAll])
+
+  const cancelActivity = useCallback(() => {
+    activityRef.current++
+    clearAll()
+  }, [clearAll])
+  const leave = () => {
+    activeRef.current = false
+    cancelActivity()
+    stopSpeaking()
+    onBack()
+  }
+  const backToMenu = () => {
+    if (guidedMission) { leave(); return }
+    cancelActivity()
+    stopSpeaking()
+    setSelectedOp(null)
+  }
 
   const defer = useCallback((fn, ms) => {
-    const id = window.setTimeout(() => {
-      timersRef.current.delete(id)
-      fn()
+    const activity = activityRef.current
+    track(() => {
+      if (activeRef.current && activity === activityRef.current) fn()
     }, ms)
-    timersRef.current.add(id)
-  }, [])
+  }, [track])
 
   const newQuestion = useCallback((op, maxNum) => {
     // Daily-seeded so the question set differs each day, with a per-round step
@@ -637,6 +653,7 @@ export default function NumberWorld({ avatar, progress, profileName, onAddStars,
   }
 
   const handleOpSelect = useCallback((op) => {
+    cancelActivity()
     awardedRef.current = false
     askedRef.current = new Set()
     supportedCorrectRef.current = 0
@@ -653,9 +670,10 @@ export default function NumberWorld({ avatar, progress, profileName, onAddStars,
     const levelMsg = level > 1 ? ` Level ${level}!` : ''
     speak(`${OPS[op].label}! ${OP_OBJECTIVES[op]}${levelMsg}`, { mood: 'instruct' })
     reactYaagvi('start')
-  }, [newQuestion, speak, opPlayed, reactYaagvi])
+  }, [cancelActivity, newQuestion, speak, opPlayed, reactYaagvi])
 
   const handleMatchSelect = useCallback(() => {
+    cancelActivity()
     matchAwardedRef.current = false
     const plays = opPlayed.match || 0
     const { mult } = getOpDifficulty(plays)
@@ -665,7 +683,7 @@ export default function NumberWorld({ avatar, progress, profileName, onAddStars,
     setSelectedOp('match')
     speak(`${MATCH_CONFIG.label}! ${MATCH_CONFIG.desc}`, { mood: 'instruct' })
     reactYaagvi('start')
-  }, [opPlayed, speak, reactYaagvi])
+  }, [cancelActivity, opPlayed, speak, reactYaagvi])
 
   useEffect(() => {
     if (!guidedMission || guidedStarted.current) return
@@ -674,13 +692,14 @@ export default function NumberWorld({ avatar, progress, profileName, onAddStars,
   }, [guidedMission, handleOpSelect])
 
   const handleFlashSelect = useCallback(() => {
+    cancelActivity()
     flashAwardedRef.current = false
     setFlashResult(null)
     setFlashKey(k => k + 1)
     setSelectedOp('flash')
     speak('Flash Count! Watch closely — the objects vanish fast. How many did you see?', { mood: 'instruct' })
     reactYaagvi('start')
-  }, [speak, reactYaagvi])
+  }, [cancelActivity, speak, reactYaagvi])
 
   const handleFlashComplete = useCallback((correct, total) => {
     if (flashAwardedRef.current) return
@@ -731,6 +750,7 @@ export default function NumberWorld({ avatar, progress, profileName, onAddStars,
         streak: finalScore % 3 === 0 ? 3 : 1,
         isFinal: round >= totalRounds,
       })
+      const activity = activityRef.current
       speakThenAdvance(speak, `Yes! ${question.a} is correct! Well done ${profileName || 'superstar'}!`, { mood: 'celebrate' }, () => {
         if (round >= totalRounds) {
           setRound(totalRounds + 1)
@@ -739,7 +759,8 @@ export default function NumberWorld({ avatar, progress, profileName, onAddStars,
           setRound(r => r + 1)
           newQuestion(selectedOp, currentMaxNum)
         }
-      }, timersRef, { minMs: 1400, maxMs: 6000 })
+      }, null, { minMs: 1400, maxMs: 6000, scheduler: timers,
+        isActive: () => activeRef.current && activity === activityRef.current })
     } else {
       const newWrong = consecutiveWrong + 1
       questionHadWrongRef.current = true
@@ -760,7 +781,7 @@ export default function NumberWorld({ avatar, progress, profileName, onAddStars,
       }, 850)
     }
   }, [selected, answered, question, round, totalRounds, score, wrongAnswers,
-      consecutiveWrong, selectedOp, currentMaxNum, speak, newQuestion, completeMath, profileName, reactYaagvi, defer])
+      consecutiveWrong, selectedOp, currentMaxNum, speak, newQuestion, completeMath, profileName, reactYaagvi, defer, timers])
 
   // ── Op selector screen ──────────────────────────────────────────────────────
   if (!selectedOp) {
@@ -768,7 +789,7 @@ export default function NumberWorld({ avatar, progress, profileName, onAddStars,
       <div className="min-h-screen pb-10 scroll-ios overflow-y-auto"
         style={{ background: `linear-gradient(160deg, ${theme.bg}, ${theme.card})` }}>
         <div className="flex items-center px-4 pb-4 pt-safe">
-          <motion.button whileTap={{ scale: 0.9 }} onClick={onBack}
+          <motion.button whileTap={{ scale: 0.9 }} aria-label="Back to adventure" onClick={leave}
             className="w-11 h-11 rounded-full flex items-center justify-center shadow mr-3"
             style={{ background: theme.card, color: theme.text }}>←</motion.button>
           <div>
@@ -822,7 +843,7 @@ export default function NumberWorld({ avatar, progress, profileName, onAddStars,
             <p className="font-round text-white/80 text-xs">Quick! Count them before they vanish!</p>
           </div>
         </motion.button>
-        <button onClick={() => { mentalAwardedRef.current = false; setSelectedOp('mental') }}
+        <button onClick={() => { cancelActivity(); mentalAwardedRef.current = false; setSelectedOp('mental') }}
           className="rounded-3xl shadow-xl mx-4 mt-3 px-5 py-4 text-left text-white"
           style={{ background: 'linear-gradient(135deg, #2563EB, #7C3AED)' }}>
           <span className="font-bubble text-lg">Mental Maths</span>
@@ -833,9 +854,9 @@ export default function NumberWorld({ avatar, progress, profileName, onAddStars,
   }
 
   if (selectedOp === 'mental') return <div className="min-h-screen overflow-y-auto pb-10" style={{ background: `linear-gradient(160deg, ${theme.bg}, white)` }}>
-    <div className="px-4 pt-safe pb-5"><button className="w-11 h-11 rounded-full bg-white shadow" aria-label="Back to Number World" onClick={() => setSelectedOp(null)}>←</button></div>
+    <div className="px-4 pt-safe pb-5"><button className="w-11 h-11 rounded-full bg-white shadow" aria-label="Back to Number World" onClick={backToMenu}>←</button></div>
     <MentalMath onComplete={handleMentalComplete} visit={opPlayed.mental || 0}/>
-    <div className="text-center mt-8"><button className="underline font-round text-slate-700" onClick={() => setSelectedOp(null)}>Choose another activity</button></div>
+    <div className="text-center mt-8"><button className="underline font-round text-slate-700" onClick={backToMenu}>Choose another activity</button></div>
   </div>
 
   // ── Flash Count (subitising) screen ─────────────────────────────────────────
@@ -844,7 +865,7 @@ export default function NumberWorld({ avatar, progress, profileName, onAddStars,
       <div className="min-h-screen flex flex-col overflow-hidden"
         style={{ background: `linear-gradient(160deg, ${theme.bg} 0%, white 60%, ${theme.bg} 100%)` }}>
         <div className="flex items-center justify-between px-4 pb-2 pt-safe shrink-0">
-          <motion.button whileTap={{ scale: 0.9 }} onClick={() => guidedMission ? onBack() : setSelectedOp(null)}
+          <motion.button whileTap={{ scale: 0.9 }} aria-label="Back to Number World" onClick={backToMenu}
             className="w-11 h-11 rounded-full flex items-center justify-center shadow"
             style={{ background: theme.card, color: theme.text }}>←</motion.button>
           <div className="flex items-center gap-1.5">
@@ -885,7 +906,7 @@ export default function NumberWorld({ avatar, progress, profileName, onAddStars,
                   style={{ background: `linear-gradient(135deg, ${theme.secondary}, ${theme.primary})` }}>
                   Try Another
                 </motion.button>
-                <motion.button whileTap={{ scale: 0.9 }} onClick={onBack}
+                <motion.button whileTap={{ scale: 0.9 }} onClick={leave}
                   className="bubble-btn px-6 py-3 text-base"
                   style={{ background: `linear-gradient(135deg, ${theme.primary}, ${theme.accent})` }}>
                   Home 🏠
@@ -905,7 +926,7 @@ export default function NumberWorld({ avatar, progress, profileName, onAddStars,
         style={{ background: `linear-gradient(160deg, ${theme.bg} 0%, white 60%, ${theme.bg} 100%)` }}>
 
         <div className="flex items-center justify-between px-4 pb-2 pt-safe shrink-0">
-          <motion.button whileTap={{ scale: 0.9 }} onClick={() => guidedMission ? onBack() : setSelectedOp(null)}
+          <motion.button whileTap={{ scale: 0.9 }} aria-label="Back to Number World" onClick={backToMenu}
             className="w-11 h-11 rounded-full flex items-center justify-center shadow"
             style={{ background: theme.card, color: theme.text }}>←</motion.button>
 
@@ -958,7 +979,7 @@ export default function NumberWorld({ avatar, progress, profileName, onAddStars,
                   style={{ background: `linear-gradient(135deg, ${theme.secondary}, ${theme.primary})` }}>
                   Try Another
                 </motion.button>
-                <motion.button whileTap={{ scale: 0.9 }} onClick={onBack}
+                <motion.button whileTap={{ scale: 0.9 }} onClick={leave}
                   className="bubble-btn px-6 py-3 text-base"
                   style={{ background: `linear-gradient(135deg, ${theme.primary}, ${theme.accent})` }}>
                   Home 🏠
@@ -995,12 +1016,12 @@ export default function NumberWorld({ avatar, progress, profileName, onAddStars,
           </p>
           <div className="flex gap-3 justify-center">
             <motion.button whileTap={{ scale: 0.9 }}
-              onClick={() => { setSelectedOp(null); setRound(1); setScore(0) }}
+              onClick={() => { backToMenu(); setRound(1); setScore(0) }}
               className="bubble-btn px-6 py-3 text-base"
               style={{ background: `linear-gradient(135deg, ${theme.secondary}, ${theme.primary})` }}>
               Try Another
             </motion.button>
-            <motion.button whileTap={{ scale: 0.9 }} onClick={onBack}
+            <motion.button whileTap={{ scale: 0.9 }} onClick={leave}
               className="bubble-btn px-6 py-3 text-base"
               style={{ background: `linear-gradient(135deg, ${theme.primary}, ${theme.accent})` }}>
               Home 🏠
@@ -1020,7 +1041,7 @@ export default function NumberWorld({ avatar, progress, profileName, onAddStars,
 
       {/* ── Top bar ── */}
       <div className="flex items-center justify-between px-4 pb-2 pt-safe shrink-0">
-        <motion.button whileTap={{ scale: 0.9 }} onClick={() => guidedMission ? onBack() : setSelectedOp(null)}
+        <motion.button whileTap={{ scale: 0.9 }} aria-label="Back to Number World" onClick={backToMenu}
           className="w-11 h-11 rounded-full flex items-center justify-center shadow"
           style={{ background: theme.card, color: theme.text }}>←</motion.button>
 

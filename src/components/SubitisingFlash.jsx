@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react'
+import React, { useState, useEffect, useRef, useLayoutEffect } from 'react'
+import { useVisibilityTimers } from '../hooks/useVisibilityTimers'
 import { motion, AnimatePresence } from 'framer-motion'
 import confetti from '../lib/celebrate.js'
 
@@ -18,12 +19,15 @@ function makeRound(roundIdx) {
     const y = 8 + Math.random() * 70
     if (positions.every(p => Math.hypot(p.x - x, p.y - y) > 22)) positions.push({ x, y })
   }
-  const options = new Set([n])
-  while (options.size < 3) {
-    const o = n + (Math.floor(Math.random() * 5) - 2)
-    if (o >= 1 && o <= 8) options.add(o)
+  if (positions.length < n) {
+    positions.splice(0, positions.length,
+      ...[14, 45, 76].flatMap(x => [15, 60].map(y => ({ x, y }))).slice(0, n))
   }
-  return { n, positions, options: [...options].sort(() => Math.random() - 0.5) }
+  const choices = Array.from({ length: 5 }, (_, i) => n - 2 + i)
+    .filter(value => value >= 1 && value <= 8 && value !== n)
+  const options = [n]
+  for (let i = 0; i < 2; i++) options.push(choices.splice(Math.floor(Math.random() * choices.length), 1)[0])
+  return { n, positions, options: options.sort(() => Math.random() - 0.5) }
 }
 
 export default function SubitisingFlash({ colour = '#F59E0B', emoji = '🐞', onSpeak, onComplete }) {
@@ -33,16 +37,13 @@ export default function SubitisingFlash({ colour = '#F59E0B', emoji = '🐞', on
   const [picked, setPicked] = useState(null)
   const [score, setScore] = useState(0)
   const doneRef = useRef(false)
-  const timersRef = useRef([])
-
-  useEffect(() => () => timersRef.current.forEach(clearTimeout), [])
-  const later = useCallback((fn, ms) => { timersRef.current.push(setTimeout(fn, ms)) }, [])
+  const { track: later, clearAll } = useVisibilityTimers()
+  useLayoutEffect(() => () => clearAll(), [clearAll])
 
   useEffect(() => {
     if (phase !== 'show') return
-    const t = setTimeout(() => setPhase('pick'), FLASH_MS)
-    return () => clearTimeout(t)
-  }, [phase, roundIdx])
+    later(() => setPhase('pick'), FLASH_MS)
+  }, [phase, roundIdx, later])
 
   const pick = (opt) => {
     if (phase !== 'pick' || picked !== null) return
@@ -73,7 +74,7 @@ export default function SubitisingFlash({ colour = '#F59E0B', emoji = '🐞', on
   }
 
   return (
-    <div className="px-4">
+    <div className="px-4" data-testid="flash-count" data-phase={phase}>
       <p className="font-round text-sm text-center font-bold mb-3" style={{ color: colour }}>
         {phase === 'show' ? '👀 Look fast — how many?' : phase === 'pick' ? 'How many did you see?' : picked === round.n ? '✅ Brilliant!' : `It was ${round.n} — look!`}
       </p>
@@ -83,7 +84,7 @@ export default function SubitisingFlash({ colour = '#F59E0B', emoji = '🐞', on
         style={{ height: 260, maxWidth: 360, background: `${colour}12`, border: `3px dashed ${colour}50` }}>
         <AnimatePresence>
           {(phase === 'show' || phase === 'reveal') && round.positions.map((p, i) => (
-            <motion.span
+            <motion.span data-flash-object data-flash-round={roundIdx}
               key={`${roundIdx}-${i}`}
               initial={{ scale: 0, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}

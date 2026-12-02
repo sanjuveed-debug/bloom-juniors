@@ -13,6 +13,14 @@ animated story in which a child can change what happens. Keep an equally clear
 watch-and-listen choice. Animation should carry a story, a reaction or a visible
 consequence; moving every card would not address this gap.
 
+The founder subsequently answered the preference question explicitly:
+**animation** is what appears to bring his daughter back to Arya. Treat this as
+a direct family observation that strengthens the animation priority, rather
+than proof of broader demand or a causal retention result. The next substantial
+product pass should improve character acting and scene progression in the
+existing Bumi adventure, with a child-visible result to review. Reliability
+fixes remain necessary but are not a substitute for that product work.
+
 ## What was inspected
 
 - Canonical handoff and Bloom Learning Constitution.

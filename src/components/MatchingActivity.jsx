@@ -1,5 +1,6 @@
 import React, { useState, useCallback, useMemo, useRef, useEffect } from 'react'
 import { motion } from 'framer-motion'
+import { useVisibilityTimers } from '../hooks/useVisibilityTimers'
 import confetti from '../lib/celebrate.js'
 
 function shuffle(arr) {
@@ -25,6 +26,7 @@ export default function MatchingActivity({ pairs, colour = '#4D96FF', onSpeak, o
   const missesRef = useRef(0)
   const doneRef = useRef(false)
 
+  const { track } = useVisibilityTimers()
   const total = pairs.length
 
   useEffect(() => {
@@ -43,13 +45,13 @@ export default function MatchingActivity({ pairs, colour = '#4D96FF', onSpeak, o
     } else {
       missesRef.current += 1
       setWrongPair({ qId, aId })
-      setTimeout(() => {
+      track(() => {
         setWrongPair(null)
         setSelectedQ(null)
         setSelectedA(null)
       }, 600)
     }
-  }, [colour])
+  }, [colour, track])
 
   const handleSelectQ = useCallback((id, text) => {
     if (matched.has(id) || wrongPair) return

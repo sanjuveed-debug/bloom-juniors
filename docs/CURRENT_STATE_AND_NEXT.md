@@ -1,5 +1,36 @@
 # Bloom Juniors: Current State and Next
 
+## Maths demonstrations keep the child's visible time - 2026-12-02
+
+Number World now uses the existing visibility scheduler for question narration,
+feedback and the counting reveal. Flash Count pauses both its 1.5-second look
+and its feedback while hidden; shared matching pauses a missed-pair indication.
+Number World cancels pending work when changing activities or leaving. Narration
+callbacks also check activity identity, so an old sentence cannot advance a new
+activity. Existing rewards and first-try/support scoring are preserved.
+
+Flash Count's random placement could exhaust its attempts with fewer objects
+than the expected answer. A separated six-place fallback now guarantees the
+requested count. Answer choices sample without replacement from the existing
+nearby range instead of an unbounded retry loop. Three tests cover constant
+extreme RNG and repeated varied rounds, verifying object count, separation and
+three valid distinct answer choices. No dependency or data migration is added.
+
+Founder answered the outstanding Arya preference question: **Animation**.
+This strengthens the next product priority: improve character acting and scene
+progression within the existing Bumi adventure. It is a family observation,
+not proven market-wide demand or a measured retention gain. See the updated
+product reassessment. Do not let remaining legacy timer audits displace this
+substantial child-visible work. Star Catch is not fixed by this maths change.
+
+711 unit tests and the production build pass. Public production account
+configuration preflight passes without reading family rows. The mobile browser
+regression uses synthetic local progress, controlled speech and blocked external
+APIs. It checks hidden/resumed maths feedback and Flash Count, a full eight-round
+flash result, matching retry feedback, late voice callbacks and activity exit.
+Physical-device background/audio behaviour and child retention remain unverified.
+Release status will be added after publication; goal remains active.
+
 ## Phonics background/resume and feedback ownership - 2026-12-02
 
 The new real-router browser check reproduced Sound Pop advancing from round one
