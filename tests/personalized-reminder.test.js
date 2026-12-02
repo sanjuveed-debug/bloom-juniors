@@ -10,6 +10,9 @@ import {
   isValidReturnTarget,
 } from '../src/utils/returnDeepLink.js'
 import { completeWonderDiscovery } from '../src/utils/wonderWhy.js'
+import { applyStoryAdventure } from '../src/utils/storyAdventure.js'
+import { applyShadowDiscovery, SHADOW_ROUNDS } from '../src/utils/shadowDiscovery.js'
+import { applyFloatDiscovery } from '../src/utils/floatDiscovery.js'
 
 test('personalized reminder prefers the next valid weekly chapter', () => {
   const reminder = buildPersonalizedReminder({
@@ -81,4 +84,29 @@ test('reminder links preserve the safe target and measurable copy variant', () =
     buildReminderDeepLink(recommendation, 'return_reminder'),
     'https://bloomjuniors.com/?app=1&target=phonics&utm_source=return_reminder&utm_medium=email&utm_content=weekly_early_v2_phonics',
   )
+})
+
+test('a recent story resumes its saved scene, then connects to the real shadow lab', () => {
+  let progress = applyStoryAdventure({}, { type: 'START', mode: 'watch' }, 100)
+  progress = applyStoryAdventure(progress, { type: 'NEXT' }, 101)
+  const recommend = state => buildPersonalizedReminder({ progress: state, profile: { age_group: 'early' } })
+  assert.equal(recommend(progress).target, 'story')
+  assert.match(recommend(progress).body, /scene 2 of 8/)
+  for (let beat = 1; beat < 8; beat++) progress = applyStoryAdventure(progress, { type: 'NEXT' }, 200 + beat)
+  assert.equal(recommend(progress).target, 'shadow-discovery')
+  assert.equal(recommend(progress).moduleLabel, 'Change a shadow')
+  const url = buildReminderDeepLink(recommend(progress))
+  assert.equal(getReturnDeepLinkTarget('early', url.split('?')[1]), 'shadow-discovery')
+  assert.equal(isValidReturnTarget('toddler', 'shadow-discovery'), false)
+  assert.equal(isValidReturnTarget('junior', 'shadow-discovery'), false)
+  assert.notEqual(recommend({ ...progress, sessions: [{ module: 'phonics', date: 999 }] }).target, 'shadow-discovery', 'newer learning takes precedence')
+  const exploring = applyFloatDiscovery(progress, { type: 'PREDICT', floats: true }, 400)
+  assert.notEqual(recommend(exploring).content, 'story_to_shadow_early', 'another unfinished discovery is not displaced')
+  let at = 500
+  for (const round of SHADOW_ROUNDS) {
+    progress = applyShadowDiscovery(progress, { type: 'PREDICT', prediction: round.choices[0] }, at++)
+    progress = applyShadowDiscovery(progress, round.id === 'off' ? { type: 'OFF' } : { type: 'MOVE', position: round.target }, at++)
+    progress = applyShadowDiscovery(progress, { type: 'NEXT' }, at++)
+  }
+  assert.notEqual(recommend(progress).target, 'shadow-discovery', 'completed lab leaves the story follow-up')
 })

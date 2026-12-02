@@ -1,5 +1,44 @@
 # Bloom Juniors: Current State and Next
 
+## Story-aware return invitation and separate reminder consent - 2026-12-02
+
+A valid saved story completion now qualifies for the existing grown-up return
+setup, including a first completion retained through replay/import. An unfinished
+story does not qualify. The legacy `hasCompletedFirstMission`/session activation
+definition is unchanged: listening is not converted into answers, stars or a
+scored learning session. Classroom and prior-dismissal exclusions remain.
+
+For Little Stars, a recent unfinished story reminder points to its saved scene;
+after completion it can suggest the related Change a shadow lab. Existing active
+Foundation Season work keeps priority; newer scored sessions, another unfinished
+discovery or a completed shadow lab prevent a stale story follow-up. The shadow
+lab is now an explicitly allowed early-age return target; the real router consumes
+and opens that link. Email bodies use the actual escaped recommendation instead
+of a generic promise of new content.
+
+Phone notification setup no longer silently enables email. Prior explicit email
+consent is retained when adding a phone. Empty/invalid reminder times disable
+both choices. A thrown PIN check clears busy state and supports retry. The dialog
+focuses its heading, contains Tab/Shift-Tab, supports Escape/dismissal, restores
+focus and hides away from home. Copy describes an optional next visit and recurring
+email preferences rather than promising a new clue tomorrow.
+
+The full router test also exposed a repeated Next scene click failure with the
+pointer left on the control. Observed hover translation was the cause; story
+button hover now changes colour without moving the target, including reduced
+motion. Returning from the story also exposed the old screen's scroll position
+being retained; early-age navigation now starts the destination at the top.
+Real story completion -> home -> parent invitation passes without adding
+a session. 637 unit tests, production build, full story/return browser flow and
+mobile visual verification pass. Publication is being completed. Tests use synthetic profiles, blocked voice/API
+requests and mocked push subscription; no notifications/emails were sent.
+
+Next: audit return links in a multi-child account (the target currently has no
+recipient profile binding), while retaining age and account ownership gates.
+Physical-device delivery, fresh family return uptake, email sending quotas/retry
+idempotency and premature inactivity copy remain unverified/follow-ups. Goal
+stays active; shipping this is not proof of retention improvement.
+
 ## Public story handoff and safe guest import - 2026-12-02
 
 Reviewed the current first-visit home/story at mobile size. The public story had

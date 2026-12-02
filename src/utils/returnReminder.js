@@ -1,11 +1,12 @@
 import { formatLocalDate } from './date.js'
 import { normalizePushSubscription } from './pushSubscription.js'
+import { normalizeStoryAdventure } from './storyAdventure.js'
 
 export const DEFAULT_RETURN_REMINDER_TIME = '18:00'
 
 const SETUP_STATUSES = new Set(['', 'dismissed', 'email', 'push'])
 
-function validTime(value) {
+export function isValidReminderTime(value) {
   return /^([01]\d|2[0-3]):([0-5]\d)$/.test(String(value || ''))
 }
 
@@ -16,7 +17,7 @@ export function normalizeReturnReminder(value = {}) {
     enabled: source.enabled === true,
     pushEnabled: source.pushEnabled === true && Boolean(normalizePushSubscription(source.pushSubscription)),
     pushSubscription: normalizePushSubscription(source.pushSubscription),
-    time: validTime(source.time) ? source.time : DEFAULT_RETURN_REMINDER_TIME,
+    time: isValidReminderTime(source.time) ? source.time : DEFAULT_RETURN_REMINDER_TIME,
     timezone: String(source.timezone || 'UTC').slice(0, 80),
     lastSentDate: String(source.lastSentDate || ''),
     setupStatus: SETUP_STATUSES.has(setupStatus) ? setupStatus : '',
@@ -34,7 +35,7 @@ export function hasCompletedFirstMission(progress = {}) {
 }
 
 export function shouldOfferFirstMissionReturnSetup(progress = {}, { classroomMode = false } = {}) {
-  if (classroomMode || !hasCompletedFirstMission(progress)) return false
+  if (classroomMode || (!hasCompletedFirstMission(progress) && !normalizeStoryAdventure(progress.storyAdventure).report)) return false
   const reminder = normalizeReturnReminder(progress.returnReminder)
   return !reminder.enabled && !reminder.pushEnabled && !reminder.setupStatus
 }

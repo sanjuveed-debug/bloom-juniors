@@ -1,9 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { canEnablePush, subscribeToPush } from '../utils/webPush.js'
 import {
   getBrowserTimezone,
   normalizeReturnReminder,
+  isValidReminderTime,
   shouldOfferFirstMissionReturnSetup,
 } from '../utils/returnReminder.js'
 import { buildPersonalizedReminder } from '../utils/personalizedReminder.js'
@@ -52,6 +53,8 @@ export default function RetentionSetup({
   const [time, setTime] = useState(reminder.time)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
+  const dialogRef = useRef(null)
+  const timeValid = isValidReminderTime(time)
 
   const recommendation = useMemo(() => buildPersonalizedReminder({
     profile: { id: profileId, name: profileName, age_group: profileAgeGroup },
@@ -71,6 +74,14 @@ export default function RetentionSetup({
     }, 700)
     return () => clearTimeout(timer)
   }, [active, eligible, profileAgeGroup, profileId, recommendation.target])
+
+  useEffect(() => {
+    if (!visible || !active) return
+    const previous = document.activeElement
+    const heading = dialogRef.current?.querySelector('h2')
+    heading?.focus()
+    return () => { if (previous?.isConnected) previous.focus() }
+  }, [visible, active])
 
   const persistSetup = useCallback((patch, status) => {
     const now = Date.now()
@@ -97,21 +108,26 @@ export default function RetentionSetup({
     if (pin.length !== 4 || busy) return
     setBusy(true)
     setPinError(false)
-    const valid = verifyParentPin
-      ? await verifyParentPin(pin)
-      : pin === String(parentPin || '')
-    setBusy(false)
-    if (!valid) {
+    setMessage('')
+    try {
+      const valid = verifyParentPin ? await verifyParentPin(pin) : pin === String(parentPin || '')
+      if (valid) {
+        setUnlocked(true)
+        setMessage('')
+        trackEvent('first_mission_return_parent_unlocked', { age_group: profileAgeGroup })
+        return
+      }
       setPin('')
       setPinError(true)
-      return
+    } catch {
+      setMessage('The parent check could not finish. Check your connection and try again.')
+    } finally {
+      setBusy(false)
     }
-    setUnlocked(true)
-    trackEvent('first_mission_return_parent_unlocked', { age_group: profileAgeGroup })
   }, [busy, parentPin, pin, profileAgeGroup, verifyParentPin])
 
   const enableEmail = useCallback(() => {
-    if (!guardianEmail || busy) return
+    if (!guardianEmail || busy || !timeValid) return
     persistSetup({ enabled: true, time }, 'email')
     setMessage(`Email reminder set for ${time}. It only sends if there has been no visit.`)
     trackEvent('first_mission_return_email_enabled', {
@@ -120,10 +136,10 @@ export default function RetentionSetup({
       reminder_time: time,
     })
     setTimeout(() => setVisible(false), 1800)
-  }, [busy, guardianEmail, persistSetup, profileAgeGroup, recommendation.target, time])
+  }, [busy, guardianEmail, persistSetup, profileAgeGroup, recommendation.target, time, timeValid])
 
   const enablePush = useCallback(async () => {
-    if (busy) return
+    if (busy || !timeValid) return
     setBusy(true)
     setMessage('Allow notifications when your phone asks.')
     try {
@@ -137,7 +153,7 @@ export default function RetentionSetup({
         return
       }
       persistSetup({
-        enabled: Boolean(guardianEmail),
+        enabled: reminder.enabled,
         pushEnabled: true,
         pushSubscription: subscription.subscription,
         time,
@@ -154,11 +170,11 @@ export default function RetentionSetup({
     } finally {
       setBusy(false)
     }
-  }, [busy, guardianEmail, persistSetup, profileAgeGroup, recommendation.target, time])
+  }, [busy, guardianEmail, persistSetup, profileAgeGroup, recommendation.target, reminder.enabled, time, timeValid])
 
   return (
     <AnimatePresence>
-      {visible && (
+      {visible && active && (
         <motion.div
           className="fixed inset-0 z-[450] flex items-end justify-center bg-black/60 p-3 sm:items-center"
           initial={{ opacity: 0 }}
@@ -168,6 +184,18 @@ export default function RetentionSetup({
           aria-modal="true"
           aria-labelledby="first-mission-return-title"
           data-testid="first-mission-return-prompt"
+          ref={dialogRef}
+          onKeyDown={event => {
+            if (event.key === 'Escape') { event.preventDefault(); dismiss(); return }
+            if (event.key !== 'Tab') return
+            const controls = [...event.currentTarget.querySelectorAll('button:not(:disabled), input:not(:disabled)')]
+            const first = controls[0], last = controls.at(-1)
+            if (event.shiftKey && (document.activeElement === first || document.activeElement === event.currentTarget.querySelector('h2'))) {
+              event.preventDefault(); last?.focus()
+            } else if (!event.shiftKey && document.activeElement === last) {
+              event.preventDefault(); first?.focus()
+            }
+          }}
         >
           <motion.section
             initial={{ y: 48, opacity: 0 }}
@@ -185,11 +213,11 @@ export default function RetentionSetup({
               />
               <div className="min-w-0 flex-1">
                 <p className="font-round text-[10px] font-black uppercase text-orange-700">For grown-ups</p>
-                <h2 id="first-mission-return-title" className="font-bubble text-xl leading-tight text-[#422006]">
+                <h2 id="first-mission-return-title" tabIndex={-1} className="font-bubble text-xl leading-tight text-[#422006]">
                   Save {profileName || 'your child'}&apos;s next adventure
                 </h2>
                 <p className="mt-1 font-round text-xs font-bold leading-relaxed text-[#422006]/65">
-                  Today&apos;s first mission is complete. Tomorrow, {recommendation.moduleLabel} will have the next clue.
+                  A discovery is worth coming back to. Next time, try {recommendation.moduleLabel} when you are ready.
                 </p>
               </div>
               <button
@@ -223,6 +251,7 @@ export default function RetentionSetup({
                   className="mt-4 min-h-12 w-full rounded-lg border-2 border-orange-200 bg-orange-50 px-4 text-center font-round text-xl font-black text-[#422006]"
                 />
                 {pinError && <p className="mt-2 font-round text-xs font-black text-red-600">That PIN did not match. Try again.</p>}
+                {message && <p role="alert" className="mt-2 font-round text-xs font-black text-red-600">{message}</p>}
                 <button
                   type="button"
                   disabled={busy || pin.length !== 4}
@@ -247,6 +276,7 @@ export default function RetentionSetup({
                     className="mt-3 min-h-12 w-full rounded-lg border border-orange-200 bg-orange-50 px-3 font-round text-base font-black text-[#422006]"
                   />
                 </label>
+                {!timeValid && <p role="alert" className="mt-2 font-round text-xs font-bold text-red-600">Choose a reminder time.</p>}
 
                 {message && (
                   <p className="mt-4 rounded-lg bg-orange-50 px-3 py-2.5 font-round text-xs font-bold text-[#7c2d12]">
@@ -257,17 +287,17 @@ export default function RetentionSetup({
                 {guardianEmail && (
                   <button
                     type="button"
-                    disabled={busy}
+                    disabled={busy || !timeValid}
                     onClick={enableEmail}
                     className="mt-5 min-h-12 w-full rounded-lg bg-[#C2410C] px-4 font-bubble text-base text-white disabled:opacity-45"
                   >
-                    Email me tomorrow at {formatTimeLabel(time)}
+                    Email reminders at {formatTimeLabel(time)}
                   </button>
                 )}
 
                 <button
                   type="button"
-                  disabled={busy || !canEnablePush()}
+                  disabled={busy || !timeValid || !canEnablePush()}
                   onClick={enablePush}
                   className="mt-2 min-h-11 w-full rounded-lg border-2 border-[#C2410C]/25 bg-white px-4 font-round text-sm font-black text-[#9A3412] disabled:opacity-40"
                 >

@@ -21,7 +21,7 @@ try {
   const dialog = page.getByRole('dialog')
   await dialog.waitFor({ timeout: 5000 })
   assert.equal(await page.getByText("Save Ava's next adventure", { exact: true }).count(), 1)
-  assert.match(await dialog.textContent(), /Tomorrow, .+ will have the next clue/)
+  assert.match(await dialog.textContent(), /Next time, try .+ when you are ready/)
   await page.getByLabel('Parent PIN').fill('1111')
   await page.getByRole('button', { name: 'Choose reminder' }).click()
   assert.equal(await page.getByText('That PIN did not match. Try again.', { exact: true }).count(), 1)
@@ -33,7 +33,7 @@ try {
     true,
   )
   await page.screenshot({ path: 'tests/first-mission-return-mobile.png', fullPage: true })
-  await page.getByRole('button', { name: 'Email me tomorrow at 6:00 PM' }).click()
+  await page.getByRole('button', { name: 'Email reminders at 6:00 PM' }).click()
   await page.waitForFunction(() => {
     const value = document.querySelector('[data-testid="reminder-state"]')?.textContent || ''
     return value.includes('"enabled":true') && value.includes('"setupStatus":"email"')

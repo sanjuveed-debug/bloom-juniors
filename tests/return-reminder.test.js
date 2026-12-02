@@ -9,8 +9,10 @@ import {
   shouldOfferFirstMissionReturnSetup,
   shouldSendReturnReminder,
 } from '../src/utils/returnReminder.js'
-import { onRequestPost } from '../functions/api/daily-reminders.js'
+import { onRequestPost, reminderHtml } from '../functions/api/daily-reminders.js'
 import { recordActivationTelemetry } from '../src/utils/retentionTelemetry.js'
+import { applyStoryAdventure } from '../src/utils/storyAdventure.js'
+import { buildPersonalizedReminder } from '../src/utils/personalizedReminder.js'
 
 const dueProgress = {
   lastLoginDate: '2026-07-24',
@@ -92,6 +94,32 @@ test('normalizes and cloud-merges first-mission setup state', () => {
   )
   assert.equal(merged.setupStatus, 'email')
   assert.equal(merged.setupUpdatedAt, 200)
+})
+
+test('a completed story qualifies for a parent return invitation without becoming a scored mission', () => {
+  let story = applyStoryAdventure({}, { type: 'START', mode: 'watch' }, 10)
+  assert.equal(shouldOfferFirstMissionReturnSetup(story), false)
+  for (let beat = 0; beat < 8; beat++) story = applyStoryAdventure(story, { type: 'NEXT' }, beat + 11)
+  assert.equal(hasCompletedFirstMission(story), false, 'listening does not change the existing session activation definition')
+  assert.equal(shouldOfferFirstMissionReturnSetup(story), true)
+  assert.equal(shouldOfferFirstMissionReturnSetup(story, { classroomMode: true }), false)
+  assert.equal(shouldOfferFirstMissionReturnSetup({ ...story, returnReminder: { setupStatus: 'dismissed' } }), false)
+  assert.equal(shouldOfferFirstMissionReturnSetup({ storyAdventure: { complete: true, beat: 7 } }), false, 'requires a valid saved completion report')
+  assert.equal(shouldOfferFirstMissionReturnSetup(applyStoryAdventure(story, { type: 'REPLAY' }, 30)), true, 'first completion survives replay')
+})
+
+test('reminder email carries the actual saved-story invitation, with escaped text and a valid return link', () => {
+  let progress = applyStoryAdventure({}, { type: 'START', mode: 'watch' }, 100)
+  progress = applyStoryAdventure(progress, { type: 'NEXT' }, 101)
+  const recommendation = buildPersonalizedReminder({ progress, profile: { age_group: 'early' } })
+  const html = reminderHtml({ recommendation })
+  assert.ok(html.includes('Bumi kept your place'))
+  assert.ok(html.includes('scene 2 of 8'))
+  assert.ok(html.includes('target=story'))
+  assert.equal(html.includes('A new adventure is ready'), false)
+  const unsafe = reminderHtml({ recommendation: { ...recommendation, title: '<img src=x>', body: '<script>bad</script>' } })
+  assert.ok(unsafe.includes('&lt;img src=x&gt;'))
+  assert.equal(unsafe.includes('<script>'), false)
 })
 
 test('sends only after the selected local time when there was no visit today', () => {

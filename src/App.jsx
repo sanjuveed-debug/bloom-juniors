@@ -386,7 +386,10 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
   const classroomLessonRef = useRef(classroomLesson)
 
   useEffect(() => { progressRef.current = progress }, [progress])
-  useEffect(() => { screenRef.current = screen }, [screen])
+  useEffect(() => {
+    screenRef.current = screen
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [screen])
   useEffect(() => {
     if (!returnTarget) return
     screenEntryRef.current = Date.now()

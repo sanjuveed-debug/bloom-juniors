@@ -2,6 +2,9 @@ import { getWeeklyBloomAdventureView } from './weeklyBloomAdventure.js'
 import { isValidReturnTarget } from './returnDeepLink.js'
 import { getFoundationSeasonMapState } from './wonderWhy.js'
 import { getFoundationSeasonWeekByLesson } from '../data/foundationSeasonCurriculum.js'
+import { normalizeStoryAdventure, STORY_BEATS } from './storyAdventure.js'
+import { normalizeShadowDiscovery } from './shadowDiscovery.js'
+import { resumeDiscovery } from './resumeDiscovery.js'
 
 const FALLBACK_MODULES = {
   toddler: [
@@ -58,6 +61,21 @@ export function buildPersonalizedReminder({ progress = {}, profile = {}, now = n
       moduleLabel: 'Foundation Season',
       content: `foundation_${ageGroup}_week${nextMeta.weekNumber}_day${nextMeta.dayNumber}`,
       chapter: nextMeta.title,
+    }
+  }
+  if (ageGroup === 'early') {
+    const story = normalizeStoryAdventure(progress.storyAdventure)
+    const shadow = normalizeShadowDiscovery(progress.shadowDiscovery)
+    const resume = resumeDiscovery(progress)
+    const lastSession = (Array.isArray(progress.sessions) ? progress.sessions : []).reduce((last, session) => Math.max(last, Number(session?.date) || 0), 0)
+    if (resume?.id === 'story' && story.updatedAt >= lastSession) return {
+      title: 'Bumi kept your place', body: `Continue Bumi's shadow story at scene ${story.beat + 1} of ${STORY_BEATS.length}, when you are ready.`,
+      target: 'story', moduleLabel: 'Bumi’s shadow story', content: 'resume_early_giant_shadow', chapter: '',
+    }
+    if (story.report && (!resume || resume.id === 'shadow-discovery') && shadow.phase !== 'complete'
+      && Math.max(story.updatedAt, shadow.updatedAt) >= lastSession) return {
+      title: 'A little light. Another discovery.', body: 'Can a little paper shape make a giant shadow? Try the torch with Bumi.',
+      target: 'shadow-discovery', moduleLabel: 'Change a shadow', content: 'story_to_shadow_early', chapter: '',
     }
   }
   const weekly = getWeeklyBloomAdventureView(progress, ageGroup, now.getTime())

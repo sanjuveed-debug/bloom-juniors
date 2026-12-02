@@ -24,8 +24,7 @@ function escapeHtml(value) {
     .replace(/"/g, '&quot;')
 }
 
-function reminderHtml({ childName, recommendation }) {
-  const name = escapeHtml(childName || 'your child')
+export function reminderHtml({ recommendation }) {
   const activity = escapeHtml(recommendation.moduleLabel)
   const chapterLine = recommendation.chapter
     ? `${escapeHtml(recommendation.chapter)} is the next chapter.`
@@ -36,10 +35,10 @@ function reminderHtml({ childName, recommendation }) {
     <div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;background:#fff7ed;border:1px solid #fed7aa;border-radius:16px;overflow:hidden">
       <div style="background:#1e3a5f;padding:28px;text-align:center">
         <div style="font-size:44px;margin-bottom:8px">🌟</div>
-        <h1 style="color:#fff;font-size:24px;margin:0">A new adventure is ready</h1>
+        <h1 style="color:#fff;font-size:24px;margin:0">${escapeHtml(recommendation.title)}</h1>
       </div>
       <div style="padding:28px;text-align:center;color:#422006">
-        <p style="font-size:17px;line-height:1.6;margin:0 0 8px">${name} can continue in ${activity}.</p>
+        <p style="font-size:17px;line-height:1.6;margin:0 0 8px">${escapeHtml(recommendation.body)}</p>
         <p style="font-size:15px;line-height:1.6;margin:0 0 24px;color:#6b4b32">${chapterLine}</p>
         <a href="${link}"
           style="display:inline-block;background:#c2410c;color:#fff;text-decoration:none;padding:13px 28px;border-radius:8px;font-weight:700">
@@ -86,7 +85,6 @@ async function sendEmail(apiKey, from, recipient, child, recommendation) {
       to: [recipient],
       subject: recommendation.title,
       html: reminderHtml({
-        childName: child.name,
         recommendation,
       }),
     }),
