@@ -36,7 +36,8 @@ import { stopAllSpeech } from './lib/speechController.js'
 import { CLASS_SESSION_KEY, loadCloudClassLesson } from './services/cloudStore.js'
 import { getAssistant } from './assistants'
 import { recordInterestComplete, recordInterestExit, recordInterestStart } from './utils/childInterest.js'
-import { consumeReturnDeepLinkTarget } from './utils/returnDeepLink.js'
+import { bindReturnDeepLinkProfile, clearReturnDeepLink, consumeReturnDeepLinkTarget, getReturnDeepLinkTarget, getReturnLinkRequest, needsReturnProfileChoice } from './utils/returnDeepLink.js'
+import ReturnProfileChoice from './components/ReturnProfileChoice.jsx'
 import { awardBloomCoin, canEarnBloomCoin } from './utils/avatarWorkshop.js'
 import { hasCompletedFirstMission } from './utils/returnReminder.js'
 import { getGuidedStarterMission, getStarterPathCompletion, getStarterPathState } from './utils/starterPath.js'
@@ -316,7 +317,8 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
   const { progress, update, addStars, logSession, tickChallenge,
           ensureDailyChallenges, setAvatar, addSticker, setDailyChallenge, resetProgress } = useProgress(profileId)
 
-  const [returnTarget] = useState(() => consumeReturnDeepLinkTarget(profileAgeGroup || 'early'))
+  const [returnTarget] = useState(() => getReturnDeepLinkTarget(profileAgeGroup || 'early', window.location.search, profileId))
+  useEffect(() => { if (returnTarget) consumeReturnDeepLinkTarget(profileAgeGroup || 'early', profileId) }, [returnTarget, profileAgeGroup, profileId])
   const [screen, setScreen] = useState(returnTarget || 'splash')
   const [moduleArrival, setModuleArrival] = useState(returnTarget || null)
   const [newMonster, setNewMonster] = useState(null)
@@ -1653,6 +1655,22 @@ export default function App() {
         />
       </React.Suspense>
     )
+  }
+
+  if (needsReturnProfileChoice(profiles, activeId, guardian?.classroomMode)) {
+    return <ReturnProfileChoice profiles={profiles} request={getReturnLinkRequest()} classroomMode={guardian?.classroomMode}
+      onChoose={id => {
+        const profile = profiles.find(item => item.id === id)
+        if (!profile) return
+        bindReturnDeepLinkProfile(id)
+        setAgeGroup(profile.ageGroup || 'early')
+        handleSelectProfile(id)
+      }}
+      onCancel={() => {
+        clearReturnDeepLink()
+        if (guardian?.classroomMode) window.location.reload()
+        else handleBackToLanding()
+      }} onLogout={handleLogout} />
   }
 
   // Classroom mode: show full class roster instead of age-group picker

@@ -38,7 +38,7 @@ import { hasCompletedFirstMission } from '../utils/returnReminder.js'
 import { getStarterPathCompletion, getStarterPathState } from '../utils/starterPath.js'
 import ToddlerChoiceAdventure from '../components/ToddlerChoiceAdventure.jsx'
 import { recordInterestComplete, recordInterestExit, recordInterestStart } from '../utils/childInterest.js'
-import { consumeReturnDeepLinkTarget } from '../utils/returnDeepLink.js'
+import { consumeReturnDeepLinkTarget, getReturnDeepLinkTarget } from '../utils/returnDeepLink.js'
 import { getFoundationDailyPath } from '../utils/foundationRecommendations.js'
 import WonderWhy from '../modules/WonderWhy.jsx'
 import AvatarWorkshop, { AvatarWorkshopButton } from '../components/AvatarWorkshop.jsx'
@@ -1346,7 +1346,8 @@ export default function ToddlerApp({ profileId, profileName, profileAgeGroup, on
   const todayKey = todayStamp()
   const moodLog = progress.moodLog || []
   const moodLoggedToday = moodLog.some(entry => entry.date === todayKey)
-  const [returnTarget] = useState(() => consumeReturnDeepLinkTarget('toddler'))
+  const [returnTarget] = useState(() => getReturnDeepLinkTarget('toddler', window.location.search, profileId))
+  useEffect(() => { if (returnTarget) consumeReturnDeepLinkTarget('toddler', profileId) }, [returnTarget, profileId])
   const [screen, setScreen] = useState(returnTarget || 'home')
   const [moduleArrival, setModuleArrival] = useState(returnTarget || null)
   const [rewardInfo, setRewardInfo] = useState(null)

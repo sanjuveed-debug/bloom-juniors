@@ -48,10 +48,22 @@
 
     <!-- Google Analytics GA4 -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-WW37FRMED7"></script>
-    <script>
+    <script id="bloom-analytics">
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
+      function bloomAnalyticsUrl(value) {
+        try {
+          const url = new URL(value);
+          url.searchParams.delete('profile');
+          url.hash = '';
+          return url.href;
+        } catch { return ''; }
+      }
+      gtag('set', {
+        page_location: bloomAnalyticsUrl(window.location.href),
+        page_referrer: bloomAnalyticsUrl(document.referrer)
+      });
       gtag('config', 'G-WW37FRMED7');
     </script>
 

@@ -235,6 +235,7 @@ test('daily reminder endpoint emails due families and records delivery', async (
     const email = JSON.parse(emailCall.options.body)
     assert.match(email.subject, /Story Leaf|Story Room|Ava|clue/i)
     assert.match(email.html, /target=story/)
+    assert.match(email.html, /profile=child-1/)
     assert.match(email.html, /utm_content=weekly_early_v\d_story/)
     assert.ok(calls.some(call => call.options.method === 'PATCH'))
   } finally {

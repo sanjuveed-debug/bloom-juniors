@@ -49,7 +49,7 @@ import { stopAllSpeech } from '../lib/speechController.js'
 import HighFiveDelivery from '../components/HighFiveDelivery.jsx'
 import BloomAdventureHome from '../components/BloomAdventureHome.jsx'
 import { recordInterestComplete, recordInterestExit, recordInterestStart } from '../utils/childInterest.js'
-import { consumeReturnDeepLinkTarget } from '../utils/returnDeepLink.js'
+import { consumeReturnDeepLinkTarget, getReturnDeepLinkTarget } from '../utils/returnDeepLink.js'
 import { getFoundationDailyPath } from '../utils/foundationRecommendations.js'
 import WonderWhy from '../modules/WonderWhy.jsx'
 import HomeToWorld from '../modules/HomeToWorld.jsx'
@@ -612,7 +612,8 @@ export default function KS2App({ profileId, profileName, profileAgeGroup, onSwit
   , [classroomMode, guardianId])
   const moodLog = progress.moodLog || []
   const moodLoggedToday = moodLog.some(entry => entry.date === todayKey)
-  const [returnTarget] = useState(() => consumeReturnDeepLinkTarget('junior'))
+  const [returnTarget] = useState(() => getReturnDeepLinkTarget('junior', window.location.search, profileId))
+  useEffect(() => { if (returnTarget) consumeReturnDeepLinkTarget('junior', profileId) }, [returnTarget, profileId])
   const [screen, setScreen] = useState(returnTarget || 'home')
   const [lockedModule, setLockedModule] = useState(null)
   const [moduleArrival, setModuleArrival] = useState(returnTarget || null)

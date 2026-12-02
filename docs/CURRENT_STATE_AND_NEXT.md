@@ -1,5 +1,43 @@
 # Bloom Juniors: Current State and Next
 
+## Recipient-bound return links - 2026-12-02
+
+Reproduced a target link for child A being accepted by active child B. New
+personalized recommendation links carry an opaque `profile` ID (not a name),
+including daily email, push, test-push and the existing reactivation builder.
+The signed-in root router checks only its own account profile list before mounting
+an age app. A different intended child requires an explicit Continue choice;
+unknown/deleted/unavailable or wrong-age recipients stay out of child activities.
+There is a normal-home exit and an account-switch option; logging out preserves
+the request for a later sign-in. No profile metadata is fetched by URL-supplied ID.
+
+Older links without a child binding always ask who they are for, even if only one
+cached profile is currently loaded. Choices are limited to profiles whose age
+supports the activity. Classroom links never switch pupils; cancellation reloads
+the normal app with the existing active pupil retained, so normal classroom gates
+still apply. Target/profile fields are removed only after the matching age app
+commits; campaign attribution stays available. This also fixes URL mutation in
+state initializers, which lost the target under React StrictMode replay.
+
+The main analytics bootstrap overrides page/referrer URLs with copies that omit
+the profile parameter and URL fragment. It leaves the actual URL intact for
+routing and preserves campaign fields. Reference for these standard fields:
+https://developers.google.com/analytics/devguides/collection/ga4/reference/config
+This verifies the configured bootstrap values, not a third-party analytics audit.
+
+642 unit tests, production build and mobile visual review pass. The actual root
+router browser check runs in StrictMode with synthetic auth/profile lists and
+blocked APIs: no wrong-child mount, refresh before choice, own-child selection,
+other account, legacy choice, active match, wrong-age rejection, all three age
+apps, and classroom no-switch. Existing account-cache isolation was verified in
+earlier releases. No real accounts or reminder messages were created/sent.
+Publication/live artifact verification follows; goal remains active.
+
+Next: daily/automatic email reminder recipient validation, durable sending quota
+and retry idempotency, plus inactivity copy based on incomplete hydration or a
+story-only visit. Physical-device delivery and fresh family activation/return
+uptake remain unproven; these fixes are not evidence of product-market fit.
+
 ## Story-aware return invitation and separate reminder consent - 2026-12-02
 
 A valid saved story completion now qualifies for the existing grown-up return
