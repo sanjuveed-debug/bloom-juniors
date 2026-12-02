@@ -83,7 +83,7 @@ export default function SessionTimer({ sessionMinutes = 30, profileName, onTimeU
 
       {/* Time's up overlay */}
       <AnimatePresence>
-        {expired && (
+        {expired && !onTimeUp && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -104,7 +104,7 @@ export default function SessionTimer({ sessionMinutes = 30, profileName, onTimeU
                 Wow, {profileName || 'superstar'}!
               </p>
               <p className="font-round text-sm mb-6 opacity-70" style={{ color: '#6B7280' }}>
-                You've been learning for {sessionMinutes} whole minutes. That's amazing. Time for a little break!
+                Bloom has been open for {sessionMinutes} minutes. Time for a little break!
               </p>
               <motion.button
                 whileTap={{ scale: 0.92 }}

@@ -1,11 +1,40 @@
 # Bloom Juniors: Current State and Next
 
+## Live aggregate review and break/update fixes - 2026-12-02
+
+Account isolation release is live: source `221247e` pushed to the existing feature
+branch; deployment https://5e23b03d.bloom-juniors.pages.dev and custom domain
+https://bloomjuniors.com/. Production cloud settings and live account chunk
+matched the built artifact; zero-row database read passed. Actual guest story
+voice returned HTTP 200 and advanced to scene two. 616 unit tests passed.
+
+The native Edge browser had an existing approved founder session. Read the
+aggregate dashboard at `/founder`; no credentials were entered, family identifiers
+exported, emails sent or reactivation button used. Its small historical cohort
+shows material loss before the first completed activity and weak later returns.
+The private numeric snapshot is local only:
+`tmp/founder-aggregate-observation-20261202.md` (not source-controlled). Older
+histories and adult testing can affect these numbers; they do not measure the
+effect of today's new releases. Connected Supabase staging is still unrelated.
+
+Observed stacked Time's Up and parent Break Time dialogs in an older open child
+tab. Fixed `SessionTimer` to defer its own overlay when the parent supplies the
+expiry handler. The real parent PIN lock remains, now a named dialog with heading
+focus, disabled blank keypad cell and named delete key. Standalone timer copy
+says Bloom was open, not that all elapsed time was learning.
+
+Founder dashboard now mounts the existing app-update notice, previously available
+only on public/parent pages. Updating remains an explicit grown-up action; no
+automatic activity reload. `verify-break-and-updates.mjs` passes: one focused
+break dialog, incorrect PIN stays locked, correct PIN resets, update/defer/failure
+states. These last UI fixes are awaiting their final build/publication.
+
 ## Account isolation follow-up - 2026-12-02
 
 Ongoing audit reproduced a shared-cache defect: signing into a different account
 whose cloud child list was empty could show the previous family's cached list.
 The parent cache could also be paired with another account during a failed or
-late restore. The fixes below are in verification, not yet published.
+late restore. These fixes are published in `221247e` (release above).
 
 - Child-list/active-child caches now use the authenticated account ID. Initial
   SDK session, sign-in/sign-out, same-account refocus and verified local offline
@@ -36,7 +65,7 @@ late restore. The fixes below are in verification, not yet published.
   `verify-parent-cache.mjs`, `verify-progress-restore.mjs`. All use synthetic
   accounts and mocked cloud boundaries; no real sign-in/signup or family record
   was used. Site-design/all age home checks also passed. 616 unit tests passed;
-  the production-configured build and deployment are recorded after final checks.
+  the production-configured build and live verification passed (release above).
 
 Prior reliability batch is live at https://678a512e.bloom-juniors.pages.dev;
 source `f281971` pushed. Live account chunk matched the production-configured

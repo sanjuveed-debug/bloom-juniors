@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
+import AppUpdateNotice from '../components/AppUpdateNotice.jsx'
 
 const AGE_LABELS = { toddler: 'Ages 3-4', early: 'Ages 4-6', junior: 'Ages 7-9' }
 const MODULE_LABELS = {
@@ -192,6 +193,7 @@ export default function FounderDashboard({ onBack, onLogout, initialData = null,
   const summary = data?.summary || {}
   return (
     <main className="min-h-screen bg-slate-100 text-slate-950" data-testid="founder-retention-dashboard">
+      <AppUpdateNotice />
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:px-6">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
           <div className="min-w-0 flex-1">

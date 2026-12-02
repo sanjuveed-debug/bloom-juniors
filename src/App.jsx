@@ -326,6 +326,8 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
   const [lockPinInput, setLockPinInput] = useState('')
   const [lockPinError, setLockPinError] = useState(false)
   const [sessionTimerKey, setSessionTimerKey] = useState(0)
+  const sessionLockHeadingRef = useRef(null)
+  useEffect(() => { if (sessionLocked) sessionLockHeadingRef.current?.focus() }, [sessionLocked])
   const [lockedModule, setLockedModule] = useState(null)
   const { speak } = useSpeech()
   const { resume } = useSound()
@@ -1092,6 +1094,7 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-[300] flex items-center justify-center bg-black/70 p-6"
+            role="dialog" aria-modal="true" aria-labelledby="bloom-session-break-title"
           >
             <motion.div
               initial={{ scale: 0.8, y: 30 }}
@@ -1100,7 +1103,7 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
               className="bg-white rounded-3xl p-8 mx-2 text-center shadow-2xl max-w-xs w-full"
             >
               <div className="text-6xl mb-3">⏸️</div>
-              <h2 className="font-bubble text-2xl mb-1" style={{ color: theme.primary }}>
+              <h2 id="bloom-session-break-title" ref={sessionLockHeadingRef} tabIndex={-1} className="font-bubble text-2xl mb-1" style={{ color: theme.primary }}>
                 Break Time!
               </h2>
               <p className="font-round text-sm mb-5 opacity-70 text-gray-600">
@@ -1115,6 +1118,9 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
               <div className="grid grid-cols-3 gap-2 mb-3">
                 {['1','2','3','4','5','6','7','8','9','','0','⌫'].map((k, i) => (
                   <motion.button key={i} whileTap={{ scale: 0.88 }}
+                    disabled={k === ''}
+                    aria-hidden={k === '' ? true : undefined}
+                    aria-label={k === '⌫' ? 'Delete last PIN digit' : undefined}
                     onClick={() => {
                       if (k === '') return
                       if (k === '⌫') { setLockPinInput(p => p.slice(0, -1)); setLockPinError(false); return }
