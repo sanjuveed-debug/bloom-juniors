@@ -152,8 +152,8 @@ function makeQuestions(level = 1) {
 // ── Tower challenge ───────────────────────────────────────────────────────────
 // Which shapes are best for the bottom of a tower? Stackable ones!
 const TOWER_QUESTION = {
-  question: 'Help build a stable tower! Tap shapes that can go at the BOTTOM.',
-  hint: 'The bottom shape needs to be flat and stable.',
+  question: 'Choose all the shapes we can stack upright, with a flat bottom and a flat top.',
+  hint: 'We need a flat bottom to stand on and a flat top to hold the next block.',
   answer: SHAPES.filter(s => s.stacks).map(s => s.name),
 }
 
@@ -174,6 +174,7 @@ export default function ShapeWorld({ avatar, progress, onAddStars, onBack, profi
   const [towerPicks, setTowerPicks] = useState(new Set())
   const [towerChecked, setTowerChecked] = useState(false)
   const [towerFeedback, setTowerFeedback] = useState('')
+  const towerAttemptsRef = useRef(0)
 
   const { reaction: yaagviReaction, react: reactYaagvi } = useYaagviReactions({
     activityKey: `${mode}-${qIdx}-${currentShape}-${towerPicks.size}`,
@@ -185,7 +186,7 @@ export default function ShapeWorld({ avatar, progress, onAddStars, onBack, profi
   const question = questions[qIdx]
   const lockedRef = useRef(false)
   const completedRef = useRef(false)
-  const { track } = useVisibilityTimers()
+  const { track, clearAll } = useVisibilityTimers()
 
   // ── Speak on learn mode shape change ──
   useEffect(() => {
@@ -213,6 +214,9 @@ export default function ShapeWorld({ avatar, progress, onAddStars, onBack, profi
   }, [mode])
 
   const enterMode = useCallback((nextMode) => {
+    clearAll()
+    lockedRef.current = false
+    completedRef.current = false
     if (nextMode === 'learn') {
       setCurrentShape(0)
     }
@@ -228,13 +232,16 @@ export default function ShapeWorld({ avatar, progress, onAddStars, onBack, profi
       strugglesRef.current = []
     }
     if (nextMode === 'tower') {
+      towerAttemptsRef.current = 0
       setTowerPicks(new Set())
       setTowerChecked(false)
       setTowerFeedback('')
     }
     setMode(nextMode)
     reactYaagvi(nextMode === 'tower' ? 'build' : nextMode === 'learn' ? 'shape' : 'start')
-  }, [reactYaagvi, quizLevel])
+  }, [reactYaagvi, quizLevel, clearAll])
+
+  const leave = () => { clearAll(); onBack() }
 
   const handleAnswer = useCallback((opt) => {
     if (lockedRef.current || completedRef.current) return
@@ -270,32 +277,35 @@ export default function ShapeWorld({ avatar, progress, onAddStars, onBack, profi
         completedRef.current = true
         const total = questions.length
         speak(
-          `Amazing ${profileName || 'superstar'}! You got ${nextCorrect} out of ${total}. You know your shapes!`,
+          `You explored every shape, ${profileName || 'superstar'}! ${nextCorrect} on your first try${total > nextCorrect ? ` and ${total - nextCorrect} after another look` : ''}. Keep noticing shapes around you!`,
           { mood: 'celebrate' }
         )
         confetti({ particleCount: 100, spread: 100, origin: { x: 0.5, y: 0.5 } })
         reactYaagvi('complete')
-        onAddStars('shapes', Math.max(1, Math.ceil(nextCorrect / 3)), { total, correct: nextCorrect, struggles: strugglesRef.current, quiz: true })
+        onAddStars('shapes', Math.max(1, Math.ceil(nextCorrect / 3)), { total, correct: nextCorrect, firstTryCorrect: nextCorrect, supportedCorrect: total - nextCorrect, completedCorrect: total, struggles: strugglesRef.current, quiz: true })
         setQIdx(total) // trigger isLast result screen
       }
     }, 1400)
   }, [correct, questionMisses, qIdx, questions, speak, profileName, onAddStars, question, track, reactYaagvi])
 
   const checkTower = useCallback(() => {
+    if (completedRef.current || towerPicks.size === 0) return
+    const firstTry = towerAttemptsRef.current++ === 0
     const correctAnswers = new Set(TOWER_QUESTION.answer)
     const allCorrect = [...correctAnswers].every(a => towerPicks.has(a))
       && [...towerPicks].every(p => correctAnswers.has(p))
     setTowerChecked(true)
     if (allCorrect) {
+      completedRef.current = true
       reactYaagvi('complete')
-      speak('Brilliant! Those flat shapes make the best base for a tower.', { mood: 'celebrate' })
+      speak('You found them! Their flat bottoms and flat tops let us stack another block above.', { mood: 'celebrate' })
       confetti({ particleCount: 80, spread: 80 })
-      onAddStars('shapes', 2, { total: TOWER_QUESTION.answer.length, correct: TOWER_QUESTION.answer.length, struggles: [] })
+      onAddStars('shapes', 2, { total: 1, correct: firstTry ? 1 : 0, firstTryCorrect: firstTry ? 1 : 0, supportedCorrect: firstTry ? 0 : 1, completedCorrect: 1, struggles: firstTry ? [] : [TOWER_QUESTION.question] })
     } else {
       setTowerChecked(false)
-      setTowerFeedback('That tower wobbled. Choose shapes with a flat bottom and try again!')
+      setTowerFeedback('Look for a flat bottom AND a flat top, so another block can sit above. Try again!')
       reactYaagvi('hint')
-      speak('Not quite. Think about which shapes have flat bottoms and can balance.', { mood: 'instruct' })
+      speak('Look for a flat bottom and a flat top. A pointed top cannot hold our next block. Try again!', { mood: 'instruct' })
     }
   }, [towerPicks, speak, onAddStars, reactYaagvi])
 
@@ -304,7 +314,7 @@ export default function ShapeWorld({ avatar, progress, onAddStars, onBack, profi
     return (
       <div className="min-h-screen pb-8 flex flex-col" style={{ background: `linear-gradient(160deg, ${theme.bg}, ${theme.card})` }}>
         <div className="flex items-center px-4 pt-safe pb-4">
-          <motion.button whileTap={{ scale: 0.9 }} onClick={onBack}
+          <motion.button whileTap={{ scale: 0.9 }} onClick={leave}
             className="w-10 h-10 rounded-full flex items-center justify-center shadow mr-3"
             style={{ background: theme.card, color: theme.text }}>←</motion.button>
           <div>
@@ -363,7 +373,7 @@ export default function ShapeWorld({ avatar, progress, onAddStars, onBack, profi
     return (
       <div className="min-h-screen flex flex-col" style={{ background: `linear-gradient(160deg, ${theme.bg}, ${theme.card})` }}>
         <div className="flex items-center justify-between px-4 pt-safe pb-3">
-          <motion.button whileTap={{ scale: 0.9 }} onClick={() => setMode('menu')}
+          <motion.button whileTap={{ scale: 0.9 }} onClick={() => enterMode('menu')}
             className="w-10 h-10 rounded-full flex items-center justify-center shadow"
             style={{ background: theme.card, color: theme.text }}>←</motion.button>
           <p className="font-bubble text-lg shimmer-text">{currentShape + 1} / {SHAPES.length}</p>
@@ -443,7 +453,7 @@ export default function ShapeWorld({ avatar, progress, onAddStars, onBack, profi
           <motion.button whileTap={{ scale: 0.9 }}
             onClick={() => {
               if (currentShape < SHAPES.length - 1) setCurrentShape(i => i + 1)
-              else setMode('menu')
+              else enterMode('menu')
             }}
             className="flex-1 py-3 rounded-2xl font-bubble text-white"
             style={{ background: `linear-gradient(135deg, ${theme.primary}, ${theme.accent})` }}>
@@ -463,12 +473,12 @@ export default function ShapeWorld({ avatar, progress, onAddStars, onBack, profi
           style={{ background: `linear-gradient(160deg, ${theme.bg}, ${theme.card})` }}>
           <div className="text-8xl mb-4">🏆</div>
           <InteractiveYaagvi reaction={yaagviReaction} placement="inline" />
-          <h2 className="font-bubble text-4xl shimmer-text mb-2">Shape Expert!</h2>
+          <h2 className="font-bubble text-4xl shimmer-text mb-2">Shape Explorer!</h2>
           <p className="font-round text-lg text-center mb-6" style={{ color: theme.text }}>
-            {correct} / {questions.length} correct
+            {correct} on your first try · {questions.length - correct} after another look
           </p>
           <AdventureCompleteBanner icon="🔷" />
-          <motion.button whileTap={{ scale: 0.9 }} onClick={onBack}
+          <motion.button whileTap={{ scale: 0.9 }} onClick={leave}
             className="px-10 py-4 rounded-2xl font-bubble text-white text-xl shadow-lg"
             style={{ background: `linear-gradient(135deg, ${theme.primary}, ${theme.accent})` }}>
             Return to Treasure Map →
@@ -480,12 +490,12 @@ export default function ShapeWorld({ avatar, progress, onAddStars, onBack, profi
     return (
       <div className="min-h-screen flex flex-col" style={{ background: `linear-gradient(160deg, ${theme.bg}, ${theme.card})` }}>
         <div className="flex items-center justify-between px-4 pt-safe pb-3">
-          <motion.button whileTap={{ scale: 0.9 }} onClick={() => setMode('menu')}
+          <motion.button aria-label="Back to shape menu" whileTap={{ scale: 0.9 }} onClick={() => enterMode('menu')}
             className="w-10 h-10 rounded-full flex items-center justify-center shadow"
             style={{ background: theme.card, color: theme.text }}>←</motion.button>
           <div className="text-center">
             <p className="font-bubble text-base" style={{ color: theme.primary }}>{qIdx + 1} / {questions.length}</p>
-            <p className="font-round text-xs opacity-60" style={{ color: theme.text }}>✅ {correct} correct</p>
+            <p className="font-round text-xs opacity-60" style={{ color: theme.text }}>✅ {correct} first try</p>
           </div>
           <div className="text-2xl">{question.shape.emoji}</div>
         </div>
@@ -555,7 +565,7 @@ export default function ShapeWorld({ avatar, progress, onAddStars, onBack, profi
     return (
       <div className="min-h-screen flex flex-col" style={{ background: `linear-gradient(160deg, ${theme.bg}, ${theme.card})` }}>
         <div className="flex items-center px-4 pt-safe pb-3">
-          <motion.button whileTap={{ scale: 0.9 }} onClick={() => setMode('menu')}
+          <motion.button aria-label="Back to shape menu" whileTap={{ scale: 0.9 }} onClick={() => enterMode('menu')}
             className="w-10 h-10 rounded-full flex items-center justify-center shadow"
             style={{ background: theme.card, color: theme.text }}>←</motion.button>
           <h2 className="font-bubble text-2xl shimmer-text ml-3">Tower Challenge 🏗️</h2>
@@ -662,11 +672,11 @@ export default function ShapeWorld({ avatar, progress, onAddStars, onBack, profi
                   : '💡 The flat-bottomed shapes make the best base!'}
               </p>
               <p className="font-round text-sm opacity-70 mt-1" style={{ color: theme.text }}>
-                Best for the bottom: {TOWER_QUESTION.answer.join(', ')} — they have flat bases!
+                {TOWER_QUESTION.answer.join(', ')} — flat bottoms and flat tops help us stack!
               </p>
             </div>
             {towerPerfect && <AdventureCompleteBanner icon="🏗️" />}
-            <motion.button whileTap={{ scale: 0.9 }} onClick={towerPerfect ? onBack : () => setMode('menu')}
+            <motion.button whileTap={{ scale: 0.9 }} onClick={towerPerfect ? leave : () => enterMode('menu')}
               className="py-4 rounded-2xl font-bubble text-white text-lg shadow-lg"
               style={{ background: `linear-gradient(135deg, ${theme.primary}, ${theme.accent})` }}>
               {towerPerfect ? 'Return to Treasure Map →' : 'Back to Menu 🏠'}

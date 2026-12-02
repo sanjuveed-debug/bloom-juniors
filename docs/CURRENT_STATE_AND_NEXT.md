@@ -1,5 +1,37 @@
 # Bloom Juniors: Current State and Next
 
+## Shape World retry evidence and clear tower task - 2026-12-02
+
+The tower task asked only for a flat bottom while rejecting cones/pyramids with
+flat bases. It now explicitly asks for upright shapes with flat bottoms and flat
+tops to support the next block; hints and the ending use the same rule. This is
+Bloom's task design, informed by Oak National Academy's distinction between
+standing on a flat face and rolling on a curved surface:
+https://www.thenational.academy/teachers/programmes/maths-primary-ks1/units/recognise-compose-decompose-and-manipulate-2d-and-3d-shapes/lessons/identify-2d-shapes-within-3d-shapes
+No lesson artwork or text was copied.
+
+Tower completion remains two stars, but represents one combined decision, not
+three fabricated independent trials. A successful retry records supported
+completion with zero first-try credit. A ref guard prevents duplicate rewards;
+new visits reset attempts. The quiz already counted first-try answers correctly;
+it now preserves supported/completed evidence too and celebrates exploration
+rather than claiming expertise after a fully supported run. Parent history
+displays the same independent/support distinction used for Number World.
+Changing modes or leaving also cancels pending quiz feedback and late awards.
+Historical shape sessions are preserved; their unknown prior assistance cannot
+be reconstructed from old records.
+
+696 unit tests and production build pass. Four new tests execute actual tower,
+quiz and mode/exit handlers, covering empty/duplicate checks, retries, fresh
+visits, first-try versus supported evidence and cancelled feedback. The synthetic
+mobile real-router check passes tower retry/reward, a full nine-question quiz
+with one supported answer, saved parent recap, and cancelling the pending final
+quiz result before returning to the menu. Speech/cloud are mocked. The initial
+verifier assumed six rounds; it now reads the displayed question count. Release
+and live checks follow below. No physical child session, actual learning gain or
+retention improvement is established.
+Goal remains active.
+
 ## Coding-maze route cancellation and visibility - 2026-12-02
 
 Puzzle Quest's asynchronous runner used an uncancelled timeout, checked its

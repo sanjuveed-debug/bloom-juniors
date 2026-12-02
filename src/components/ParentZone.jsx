@@ -946,7 +946,7 @@ export default function ParentZone({ avatar, progress, progressReady = true, pro
                           <p className="font-round opacity-60 leading-none" style={{ fontSize: 10, color: theme.text }}>
                             {fmtDate(s.date)} · {fmtTime(s.date)} · {fmtDuration(s.duration)}
                           </p>
-                          {s.module === 'math' && Number(s.supportedCorrect) > 0 && (
+                          {['math', 'shapes'].includes(s.module) && Number(s.supportedCorrect) > 0 && (
                             <p className="font-round mt-1 leading-none" style={{ fontSize: 10, color: theme.text }}>
                               {Number(s.firstTryCorrect) || 0} independently | {Number(s.supportedCorrect)} after support
                             </p>
