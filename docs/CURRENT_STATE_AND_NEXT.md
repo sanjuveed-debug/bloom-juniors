@@ -1,5 +1,35 @@
 # Bloom Juniors: Current State and Next
 
+## Bounded reminder scanning and visible job failures - 2026-12-02
+
+The reminder endpoint now reads 20 ordered progress rows at a time and only their
+related profiles/guardians. A composite account/profile keyset cursor advances
+after the last examined row, including disabled, visited, school and failed
+recipients. Each invocation attempts at most eight due profiles (at most 35 direct
+external requests with both channels); database and push calls have timeouts.
+It no longer silently stops at the Data API's default 1,000-row response window.
+
+The existing 15-minute scheduler follows pages for up to 40 requests and starts no
+new page after two minutes. It saves the last successful cursor in a dedicated
+Worker KV binding, including when a later page fails, and resumes there next run.
+HTTP errors, invalid/stalled responses and delivery failures reject the scheduled
+job instead of disappearing in an unread fetch response. Logs contain aggregate
+counts, not recipient IDs or email addresses. KV is eventually consistent and is
+not a lock or sending quota; existing progress/provider safeguards remain needed.
+Large cohorts may still have delayed reminders while the full scan cycles.
+
+Tests scan 1,105 synthetic records, including a failed delivery and bounded page
+boundaries, with no skipped records. Scheduler tests cover completion, stored
+continuation, HTTP/JSON/stalled-cursor failures, delivery failures and time/request
+bounds. Production accepts the ordered/quoted keyset and related-row filters in
+zero-row public-key reads; this is parser/schema evidence, not a live family scan.
+No manual live cron or message send is used for verification. The Worker bundle
+passes a local dry run with its new KV binding. Release verification is pending.
+
+Next: durable per-account email quotas. Provider acceptance and synthetic batch
+checks do not prove inbox delivery, physical-device behaviour or improved returns.
+Goal remains active.
+
 ## Verified reminder recipients and truthful reports - 2026-12-02
 
 Daily email resolves the current confirmed account address through server-side

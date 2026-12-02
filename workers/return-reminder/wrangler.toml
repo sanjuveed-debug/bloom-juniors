@@ -2,5 +2,9 @@ name = "bloom-juniors-return-reminder"
 main = "index.js"
 compatibility_date = "2026-07-25"
 
+[[kv_namespaces]]
+binding = "REMINDER_CURSOR"
+id = "619dd068acf04b8d8e74a5dc19d797e9"
+
 [triggers]
 crons = ["*/15 * * * *"]

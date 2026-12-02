@@ -53,10 +53,15 @@ export function reminderHtml({ recommendation }) {
   `
 }
 
-async function readRows(url, serviceKey, table, select) {
+const PAGE_SIZE = 20
+const DELIVERY_LIMIT = 8
+const quote = value => `"${String(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`
+
+async function readRows(url, serviceKey, table, select, filters = {}) {
+  const query = new URLSearchParams({ select, ...filters })
   const response = await fetch(
-    `${url}/rest/v1/${table}?select=${encodeURIComponent(select)}`,
-    { headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` } },
+    `${url}/rest/v1/${table}?${query}`,
+    { headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` }, signal: AbortSignal.timeout(8000) },
   )
   if (!response.ok) throw new Error(`Could not read ${table}: ${response.status}`)
   return response.json()
@@ -72,6 +77,7 @@ async function saveProgress(url, serviceKey, row, progress) {
       'Content-Type': 'application/json',
       Prefer: 'return=representation',
     },
+    signal: AbortSignal.timeout(8000),
     body: JSON.stringify({ progress, updated_at: new Date().toISOString() }),
   })
   if (!response.ok) throw new Error(`Could not update reminder state: ${response.status}`)
@@ -96,11 +102,19 @@ export async function onRequestPost({ request, env }) {
     return json({ error: 'Reminder service is not configured' }, 503)
   }
 
-  const [progressRows, profiles, guardians] = await Promise.all([
-    readRows(supabaseUrl, serviceKey, 'child_progress', 'user_id,profile_id,progress,updated_at'),
-    readRows(supabaseUrl, serviceKey, 'child_profiles', 'id,user_id,name,age_group'),
-    readRows(supabaseUrl, serviceKey, 'guardian_profiles', 'user_id,email,school_id'),
-  ])
+  const filters = { order: 'user_id.asc,profile_id.asc', limit: String(PAGE_SIZE) }
+  const cursor = new URL(request.url).searchParams.get('cursor')
+  if (cursor) {
+    let pair
+    try { pair = JSON.parse(cursor) } catch { return json({ error: 'Invalid cursor' }, 400) }
+    if (!Array.isArray(pair) || pair.length !== 2 || !/^[\da-f-]{36}$/i.test(pair[0]) || typeof pair[1] !== 'string' || pair[1].length > 512) return json({ error: 'Invalid cursor' }, 400)
+    filters.or = `(user_id.gt.${pair[0]},and(user_id.eq.${pair[0]},profile_id.gt.${quote(pair[1])}))`
+  }
+  const progressRows = await readRows(supabaseUrl, serviceKey, 'child_progress', 'user_id,profile_id,progress,updated_at', filters)
+  const [profiles, guardians] = progressRows.length ? await Promise.all([
+    readRows(supabaseUrl, serviceKey, 'child_profiles', 'id,user_id,name,age_group', { id: `in.(${progressRows.map(row => quote(row.profile_id)).join(',')})`, limit: String(PAGE_SIZE) }),
+    readRows(supabaseUrl, serviceKey, 'guardian_profiles', 'user_id,school_id', { user_id: `in.(${[...new Set(progressRows.map(row => row.user_id))].join(',')})`, limit: String(PAGE_SIZE) }),
+  ]) : [[], []]
 
   const profileByKey = new Map(profiles.map(profile => [`${profile.user_id}:${profile.id}`, profile]))
   const guardianByUser = new Map(guardians.map(guardian => [guardian.user_id, guardian]))
@@ -111,6 +125,7 @@ export async function onRequestPost({ request, env }) {
   let emailSent = 0
   let pushSent = 0
   let failed = 0
+  let checked = 0
   const eligibility = {
     emailEnabled: 0,
     pushEnabled: 0,
@@ -121,6 +136,9 @@ export async function onRequestPost({ request, env }) {
   }
 
   for (const row of progressRows) {
+    // Eight deliveries keep this invocation below 50 external requests, even with both channels.
+    if (due >= DELIVERY_LIMIT) break
+    checked += 1
     const reminder = normalizeReturnReminder(row.progress?.returnReminder)
     if (reminder.enabled) eligibility.emailEnabled += 1
     if (reminder.pushEnabled) eligibility.pushEnabled += 1
@@ -188,5 +206,8 @@ export async function onRequestPost({ request, env }) {
     }
   }
 
-  return json({ ok: true, checked: progressRows.length, due, sent, emailSent, pushSent, failed, eligibility })
+  const last = progressRows[checked - 1]
+  const nextCursor = last && (checked < progressRows.length || progressRows.length === PAGE_SIZE)
+    ? JSON.stringify([last.user_id, last.profile_id]) : null
+  return json({ ok: true, checked, due, sent, emailSent, pushSent, failed, eligibility, nextCursor })
 }

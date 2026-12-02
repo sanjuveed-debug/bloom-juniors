@@ -123,6 +123,7 @@ export async function sendWebPush(subscription, payload, env) {
       Urgency: 'normal',
     },
     body,
+    signal: AbortSignal.timeout(8000),
   })
   return {
     ok: response.ok,

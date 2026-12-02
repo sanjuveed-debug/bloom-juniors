@@ -223,6 +223,7 @@ test('daily reminder endpoint emails due families and records delivery', async (
       emailSent: 1,
       pushSent: 0,
       failed: 0,
+      nextCursor: null,
       eligibility: {
         emailEnabled: 1,
         pushEnabled: 0,
