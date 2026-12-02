@@ -184,7 +184,7 @@ export default function AdventureModuleFrame({ moduleId, ageGroup='early', progr
   }
   return <div className="game-experience min-h-screen bg-[#fff3df]" data-age={ageGroup} data-module={moduleId}>
     <header className="sticky top-0 z-[190] border-b-2 border-[#a85b2a]/25 bg-[#fff1d2]/95 px-3 py-2 shadow-md backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl items-center gap-3">
+      <div className="adventure-frame-nav mx-auto flex max-w-6xl items-center gap-3">
         <motion.button whileTap={{scale:.9}} onClick={onMap} className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-[#7a3818]/15 bg-white/80 text-xl" aria-label="Back to adventure map">🗺️</motion.button>
         <motion.button whileTap={{scale:.9}} onClick={hearCurrentScreen} className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-[#7a3818]/15 bg-white/80 text-xl" aria-label={speaking?'Speaking instructions':'Hear this screen'}>{speaking?'🔊':'🔈'}</motion.button>
         <div className="min-w-0 flex-1"><p className="font-round text-[10px] font-black uppercase tracking-[.18em] text-[#a34820]">{toddler?'Today’s little adventure':junior?'Expedition mission':'Bumi’s discovery trail'}</p><p className="truncate font-bubble text-lg text-[#351407]">{icon} {place}</p></div>

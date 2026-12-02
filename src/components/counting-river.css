@@ -1,0 +1,18 @@
+.counting-river{width:100%;text-align:center;color:#264f53}
+.counting-river-instruction{font-size:.875rem;font-weight:800;line-height:1.5;margin:0 0 10px}
+.counting-river-stage{position:relative;isolation:isolate;overflow:hidden;border-radius:20px;background:#d6eced;padding:20px 10px 14px}
+.counting-river-landscape{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.counting-river-objects{display:grid;grid-template-columns:repeat(var(--count-columns),minmax(44px,1fr));gap:12px 8px;max-width:260px;margin:auto}
+.counting-river-object{position:relative;display:grid;place-items:center;width:100%;min-height:50px;border:2px solid #779b97;border-radius:18px;background:#fffdf2;color:#264f53;box-shadow:0 5px 0 #5a8275;cursor:pointer;padding:4px 6px}
+.counting-river-picture{display:block;font-size:32px;line-height:1.2}
+.counting-river[data-pointer-motion=true] .counting-river-picture{transition:transform 160ms cubic-bezier(.23,1,.32,1)}
+.counting-river[data-pointer-motion=true] .counting-river-flow{transition:transform 200ms cubic-bezier(.23,1,.32,1)}
+.counting-river[data-pointer-motion=true] .counting-river-object[aria-pressed=true] .counting-river-picture{transform:translateY(-4px)}
+.counting-river-object[aria-pressed=true]{border-color:#225c63;background:#eaf6ea;box-shadow:0 5px 0 #315e56}
+.counting-river-object[data-new=true]{border:3px dashed #a86a0b;outline:2px solid #fff1b5;outline-offset:1px}
+.counting-river-number{position:absolute;right:-5px;top:-10px;display:grid;place-items:center;min-width:27px;min-height:27px;border-radius:50%;background:#225c63;color:white;font-size:.9375rem;font-weight:900;padding:2px}
+.counting-river-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px;font-size:.875rem;font-weight:800;line-height:1.5}
+.counting-river-tools button{min-height:44px;border:1px solid #779b97;border-radius:14px;background:#fffdf2;color:#264f53;font:inherit;padding:8px 12px;cursor:pointer}
+.counting-river button:disabled{cursor:default;opacity:.65}
+@media(min-width:600px){.counting-river-objects{grid-template-columns:repeat(var(--count-columns-wide),minmax(44px,1fr));max-width:350px}.counting-river-picture{font-size:40px}.counting-river-object{min-height:64px}}
+@media(prefers-reduced-motion:reduce){.counting-river .counting-river-picture,.counting-river .counting-river-flow{transform:none!important;transition:none!important}}

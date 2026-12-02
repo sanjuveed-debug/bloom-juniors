@@ -1,5 +1,49 @@
 # Bloom Juniors: Current State and Next
 
+## Counting Falls becomes a responsive counting scene - 2026-12-03
+
+The Tiny number picture counter previously toggled counted objects off on a
+second tap and renumbered the remaining markers. It now counts each picture
+once in the order chosen, with a visible Start again action for recounting.
+Repeated/rapid taps do not change an existing count or replay a companion cue.
+The extracted CountingRiver reuses the real question-bank pictures and quantities
+(including the distinct one-more picture), in an original illustrated waterfall
+scene. Every new pointer count moves the water briefly, lifts that picture and
+directs the selected family companion toward it. The water uses a finite 200ms
+transform transition that retargets on successive taps; there is no ambient loop.
+
+Keyboard and reduced-motion counting keep all quantities, markers and controls
+with static feedback. Live reduced-motion changes also stop the picture/water
+transforms. Hidden/feedback-disabled interactions cannot change the count. The
+gold-edged new picture is identified in its accessible label as well. Counters
+remain an optional scaffold: a child may answer without touching every picture.
+Touches/recounts do not award stars, complete a question or alter first-response
+scoring. Existing first-choice/retry metadata and saved reward rules are preserved.
+
+The number activity uses a more compact phone layout so its ten-object question
+and answer choices fit at 390x844 from the top of the page. At 320px and enlarged
+text the content remains vertically scrollable without horizontal overflow or
+single-letter instruction columns. Testing found the shared frame's icon/badge
+row could overflow with enlarged text; it now wraps. Correct-answer confetti in
+Tiny choice games is shorter so it clears sooner during the next question.
+
+735 unit tests pass, including four actual counter-handler tests. The real Tiny
+router/answer handlers are checked with real bank questions selected for 1/5/10
+and one-more boundaries. Browser checks verify a genuinely running then finished
+native water transition, repeat taps/reset, keyboard/live reduced motion, both
+selected companions, gold/accessible new-picture indication, answer-feedback
+locking, phone fit, 200% text and 44px+ targets at 320/390/1366px. All four answers
+still save exactly four first choices/four stars and no supported retries;
+counting itself saves no session. Screenshots were inspected. Existing Tiny
+hidden-feedback/parent recap, full Star Catch, real Tiny/Junior four/six-star
+reward checks and the shared game-feel regression (27/27) pass. Tests use
+synthetic local profiles, controlled speech and blocked external/cloud calls.
+Production build and public account-config preflight pass.
+
+Release verification pending. This improves the counting interaction and its
+animation; real-child preference, physical-device feel and actual activation,
+completion/return gains remain unverified. Goal stays active.
+
 ## First-session measurement follows the current homes - 2026-12-03
 
 The current family homes and direct Explore routes bypassed the legacy first-

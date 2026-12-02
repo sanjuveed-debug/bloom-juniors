@@ -103,7 +103,7 @@ try {
       await expect(object).toHaveAttribute('aria-pressed', 'true')
       await page.screenshot({ path: 'tmp/tiny-counting-normal-motion.png', fullPage: true })
       await page.emulateMedia({ reducedMotion: 'reduce' })
-      await expect.poll(() => object.evaluate(el => getComputedStyle(el).transform)).toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/)
+      await expect.poll(() => object.locator('.counting-river-picture').evaluate(el => getComputedStyle(el).transform)).toBe('none')
       await page.emulateMedia({ reducedMotion: 'no-preference' })
     }
     if (title === 'Rainbow Garden') await page.screenshot({ path: 'tmp/tiny-colours-calm.png', fullPage: true })

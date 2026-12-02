@@ -487,6 +487,8 @@ button, [role="button"], a {
 }
 
 /* Shared tactile and accessibility polish for every game, ages 3–9. */
+.adventure-frame-nav { flex-wrap: wrap; }
+.adventure-frame-nav > div { max-width: 100%; }
 .game-experience main button:not(:disabled) {
   touch-action: manipulation;
   transition: transform 160ms ease, filter 160ms ease, box-shadow 160ms ease;

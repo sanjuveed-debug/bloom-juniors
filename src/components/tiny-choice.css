@@ -1,5 +1,15 @@
 .tiny-choice button:focus-visible{outline:3px solid #243f35;outline-offset:3px}
+@media(max-width:600px){
+  .tiny-choice-counting>header{padding-block:4px;flex-wrap:wrap;gap:8px}
+  .tiny-choice-counting>main{padding:12px}
+  .tiny-choice-counting .tiny-choice-kicker{display:none}
+  .tiny-choice-counting .tiny-choice-intro-row{flex-wrap:wrap}
+  .tiny-choice-counting .tiny-choice-intro{flex-basis:8rem;min-width:min(100%,8rem)}
+  .tiny-choice-counting .tiny-choice-intro p{white-space:normal;overflow-wrap:anywhere}
+  .tiny-choice-counting section{margin-top:12px}
+  .tiny-choice-counting section>div:first-child{padding:10px}
+  .tiny-choice-counting section h2{margin-top:8px}
+}
 @media(prefers-reduced-motion:reduce){
-  .tiny-choice [data-testid="toddler-counting-scene"] button{transform:none!important;transition:none!important}
   .tiny-choice section{opacity:1!important}
 }

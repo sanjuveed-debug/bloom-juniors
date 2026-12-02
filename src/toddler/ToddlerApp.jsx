@@ -1,8 +1,9 @@
+import CountingRiver from '../components/CountingRiver.jsx'
 import { applyCollectionAction } from '../utils/collectionAdventure.js'
 import TinyPicnic, { TinyHome } from './TinyPicnic.jsx'
 import YaagviCharacter from '../components/YaagviCharacter'
 import React, { useState, useCallback, useEffect, useRef } from 'react'
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
 import confetti from '../lib/celebrate.js'
 import { useProgress } from '../hooks/useProgress'
 import JarvisOrb from '../components/JarvisOrb'
@@ -1210,47 +1211,6 @@ const SHAPE_GLYPHS = {
   Oval: '⬭', Diamond: '◆', Rectangle: '▬',
 }
 
-function CountingObjectScene({ question }) {
-  const [counted, setCounted] = useState([])
-  const [animateObject, setAnimateObject] = useState(false)
-  const reduced = useReducedMotion()
-  const toggleObject = index => {
-    setCounted(current => current.includes(index)
-      ? current.filter(item => item !== index)
-      : [...current, index])
-  }
-
-  return (
-    <div className="w-full" data-testid="toddler-counting-scene">
-      <p className="mb-3 font-round text-xs font-black text-[#17637a]">{question.extra ? 'Count them all. The new one has a gold edge.' : 'Tap each picture as you count it.'}</p>
-      <div className="mx-auto flex max-w-sm flex-wrap justify-center gap-2.5 [perspective:700px]">
-        {Array.from({ length: question.count + (question.extra || 0) }, (_, index) => {
-          const moved = counted.includes(index)
-          const isNew = index >= question.count
-          const countOrder = counted.indexOf(index) + 1
-          return (
-            <motion.button
-              key={index}
-              type="button"
-              aria-label={`${moved ? 'Counted' : 'Count'} ${question.emoji} ${index + 1}`}
-              aria-pressed={moved}
-              onClick={event => { setAnimateObject(event.detail !== 0); toggleObject(index) }}
-              animate={{ transform: moved && !reduced && animateObject ? 'translateY(-7px)' : 'none' }}
-              transition={{ duration: reduced ? 0 : .16, ease: [.23, 1, .32, 1] }}
-              data-new={isNew ? 'true' : undefined}
-              className={`relative grid h-16 w-16 place-items-center rounded-2xl bg-white text-4xl ${isNew ? 'border-4 border-dashed border-[#f59e0b]' : 'border-2 border-[#76c9d8]'}`}
-              style={{ boxShadow: moved ? '0 10px 0 #1686a0, 0 16px 24px rgba(20,91,110,.2)' : '0 7px 0 #83cbd8, 0 12px 20px rgba(20,91,110,.15)', transformStyle: 'preserve-3d' }}
-            >
-              {question.emoji}
-              {moved && <span className="absolute -right-1.5 -top-1.5 grid h-7 w-7 place-items-center rounded-full bg-[#0f7890] font-bubble text-sm text-white shadow">{countOrder}</span>}
-            </motion.button>
-          )
-        })}
-      </div>
-    </div>
-  )
-}
-
 const SHAPE_SVG = Object.fromEntries(SHAPE_QUESTIONS.map(question => [question.shape, question.svg]))
 
 function PictureOption({ picture, word }) {
@@ -1274,7 +1234,7 @@ function ListenCard({ icon, word }) {
 }
 
 // Draws the picture above a question from its plain description in tinyGameContent.js.
-function TinyVisual({ visual }) {
+function TinyVisual({ visual, interaction }) {
   if (visual.type === 'listen') return <ListenCard icon={visual.icon} word={visual.word} />
   if (visual.type === 'picture') return (
     <div className="flex flex-col items-center gap-2">
@@ -1293,7 +1253,7 @@ function TinyVisual({ visual }) {
       <svg viewBox="0 0 100 100" className="h-36 w-36" fill={visual.fill}>{SHAPE_SVG[visual.shape]}</svg>
     </div>
   )
-  if (visual.type === 'count') return <CountingObjectScene key={`${visual.emoji}-${visual.count}-${visual.extra || 0}`} question={visual} />
+  if (visual.type === 'count') return <CountingRiver {...interaction} key={`${visual.emoji}-${visual.count}-${visual.extra || 0}`} question={visual} />
   if (visual.type === 'letter') return (
     <div className="flex flex-col items-center">
       <span className="font-bubble text-8xl text-[#7c3aed]">{visual.letter}{visual.letter.toLowerCase()}</span>
@@ -1338,7 +1298,7 @@ export function ToddlerChoiceModule({ moduleId, played = 0, onBack, onDone }) {
       speechOf={question => question.speech}
       hintOf={question => question.hint}
       correctSpeechOf={question => question.correctSpeech}
-      renderVisual={question => <TinyVisual visual={question.visual} />}
+      renderVisual={(question, interaction) => <TinyVisual visual={question.visual} interaction={interaction} />}
       renderOption={(option, question) => <TinyOption optionStyle={question.optionStyle} option={option} />}
       onBack={onBack}
       onDone={onDone}
