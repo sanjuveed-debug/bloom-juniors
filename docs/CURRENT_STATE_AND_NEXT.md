@@ -27,9 +27,16 @@ visits, first-try versus supported evidence and cancelled feedback. The syntheti
 mobile real-router check passes tower retry/reward, a full nine-question quiz
 with one supported answer, saved parent recap, and cancelling the pending final
 quiz result before returning to the menu. Speech/cloud are mocked. The initial
-verifier assumed six rounds; it now reads the displayed question count. Release
-and live checks follow below. No physical child session, actual learning gain or
-retention improvement is established.
+verifier assumed six rounds; it now reads the displayed question count.
+Published source `a765162` on the existing feature branch to
+https://8b3d31be.bloom-juniors.pages.dev / https://bloomjuniors.com/.
+Live Shape World, Parent Zone, entry/account/guest modules and service worker
+match the tested build; fixtures remain excluded. Public mobile story ending,
+account/free-activity links, reload/replay and fit pass. No real family record,
+email or campaign was used. Positive signed-in production shape play and
+physical-device behaviour remain unverified. First-try evidence cannot prove
+that no adult helped. No actual learning gain or retention improvement is
+established.
 Goal remains active.
 
 ## Coding-maze route cancellation and visibility - 2026-12-02
