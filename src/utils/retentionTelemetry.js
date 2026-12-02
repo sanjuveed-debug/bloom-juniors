@@ -34,7 +34,11 @@ export function normalizeRetentionTelemetry(value = {}) {
     ? value.events.map(cleanEvent).filter(Boolean)
     : []
   const unique = new Map()
-  events.forEach(event => unique.set(event.id, event))
+  events.forEach(event => {
+    const previous = unique.get(event.id)
+    if (ACTIVATION_EVENT_TYPES.has(event.type) && previous && previous.at <= event.at) return
+    unique.set(event.id, event)
+  })
   return {
     version: 1,
     events: [...unique.values()]
@@ -129,6 +133,7 @@ export function recordActivationTelemetry(value, {
   if (!ACTIVATION_EVENT_TYPES.has(cleanType) || !/^\d{4}-\d{2}-\d{2}$/.test(cleanDate)) {
     return current
   }
+  if (current.events.some(event => event.type === cleanType)) return current
   const event = cleanEvent({
     id: `activation:${cleanType}`,
     type: cleanType,

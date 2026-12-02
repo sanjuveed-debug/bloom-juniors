@@ -23,6 +23,8 @@ import { sendAutoDigest } from '../utils/weeklyDigest.js'
 import { useSpeech } from '../hooks/useSpeech'
 import { VoiceContext } from '../contexts/VoiceContext'
 import ActivityLibrary from '../components/ActivityLibrary.jsx'
+import ActivityReady from '../components/ActivityReady.jsx'
+import { useFirstSessionFunnel } from '../hooks/useFirstSessionFunnel.js'
 import { trackActivityComplete, trackEvent, trackRetentionOpen } from '../utils/analytics.js'
 import { recordActivationTelemetry, recordRetentionOpen } from '../utils/retentionTelemetry.js'
 import { dailySeedFor, seededShuffle, getToddlerLevel, getToddlerSessionSize } from '../utils/seededRandom'
@@ -1352,6 +1354,7 @@ export default function ToddlerApp({ profileId, profileName, profileAgeGroup, on
   const [returnTarget] = useState(() => getReturnDeepLinkTarget('toddler', window.location.search, profileId))
   useEffect(() => { if (returnTarget) consumeReturnDeepLinkTarget('toddler', profileId) }, [returnTarget, profileId])
   const [screen, setScreen] = useState(returnTarget || 'home')
+  const { activityTapped, activityStarted } = useFirstSessionFunnel({ profileId, ageGroup: 'toddler', progress, ready: progressReady, update, homeVisible: screen === 'home', classroomMode })
   const [moduleArrival, setModuleArrival] = useState(returnTarget || null)
   const [rewardInfo, setRewardInfo] = useState(null)
   const rewardTimerRef = useRef(null)
@@ -1385,6 +1388,7 @@ export default function ToddlerApp({ profileId, profileName, profileAgeGroup, on
   }, [])
 
   const openModule = useCallback((to, interestSource = 'choice') => {
+    if (to === 'tiny-picnic' || TODDLER_MODULES.some(module => module.id === to)) activityTapped(to)
     stopAllSpeech('navigation')
     if (['colours','shapes','numbers','animals','fruits','bodyparts','alphabet','quizshow'].includes(to)) {
       update(p => ({ ...p, childInterest: recordInterestStart(p.childInterest, to, { source: interestSource }) }))
@@ -1393,7 +1397,7 @@ export default function ToddlerApp({ profileId, profileName, profileAgeGroup, on
     let skipArrival = false
     try { skipArrival = sessionStorage.getItem('bloom_living_launch') === to; if (skipArrival) sessionStorage.removeItem('bloom_living_launch') } catch {}
     if (!skipArrival && !['first-mission', 'starter-path', 'library'].includes(interestSource) && ['colours','shapes','numbers','animals','fruits','bodyparts','alphabet','quizshow'].includes(to)) setModuleArrival(to)
-  }, [update])
+  }, [update, activityTapped])
 
   // Auto-assign default buddy on first visit so child skips the buddy picker
   useEffect(() => {
@@ -1509,7 +1513,7 @@ export default function ToddlerApp({ profileId, profileName, profileAgeGroup, on
   }, [update, logSession, progress, profileId])
 
   if (!classroomMode && screen === 'tiny-picnic') {
-    return <VoiceContext.Provider value="en-US-AnaNeural"><TinyPicnic progress={progress} update={update} onExplore={() => openModule('library')} onBack={() => openModule('home')} /></VoiceContext.Provider>
+    return <VoiceContext.Provider value="en-US-AnaNeural"><ActivityReady moduleId="tiny-picnic" onReady={activityStarted}><TinyPicnic progress={progress} update={update} onExplore={() => openModule('library')} onBack={() => openModule('home')} /></ActivityReady></VoiceContext.Provider>
   }
   if (!classroomMode && screen === 'library') return <VoiceContext.Provider value="en-US-AnaNeural"><ActivityLibrary ageGroup="toddler" progress={progress}
     onLaunch={id => openModule(id, 'library')} onHome={() => openModule('home')} onGuided={() => openModule('journey')}
@@ -1600,7 +1604,7 @@ export default function ToddlerApp({ profileId, profileName, profileAgeGroup, on
     return (
       <ScreenEnter key={screen}>
         <VoiceContext.Provider value="en-US-AnaNeural">
-          <AdventureModuleFrame moduleId={screen} ageGroup="toddler" progress={progress} onUpdateProgress={update} next={nextGame} onMap={() => { setModuleArrival(null); goHome() }}>{moduleMap[screen]}</AdventureModuleFrame>
+          <ActivityReady moduleId={screen} onReady={moduleArrival === screen ? undefined : activityStarted}><AdventureModuleFrame moduleId={screen} ageGroup="toddler" progress={progress} onUpdateProgress={update} next={nextGame} onMap={() => { setModuleArrival(null); goHome() }}>{moduleMap[screen]}</AdventureModuleFrame></ActivityReady>
           <AnimatePresence>
             {moduleArrival === screen && <ModuleArrival ageGroup="toddler" moduleId={screen} profileName={profileName} onStart={() => setModuleArrival(null)} onBack={() => { setModuleArrival(null); goHome() }} />}
           </AnimatePresence>

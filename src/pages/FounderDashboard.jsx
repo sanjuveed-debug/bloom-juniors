@@ -296,9 +296,11 @@ export default function FounderDashboard({ onBack, onLogout, initialData = null,
                   <p className="mt-1 font-round text-[10px] font-bold text-slate-500">
                     {index === 0 ? 'New tracked profiles' : `${rate(step.rate)} from previous step`}
                   </p>
+                  {Number.isFinite(step.observedCount) && <p className="mt-1 font-round text-[10px] text-slate-600">{step.observedCount} observed · {step.inferredCount} inferred from completion</p>}
                 </div>
               ))}
             </div>
+            <p className="mt-2 font-round text-xs text-slate-600">Older completions can imply missing home, tap and start steps. Story endings count as participation, without measuring reading ability.</p>
           </Section>
         </div>
 

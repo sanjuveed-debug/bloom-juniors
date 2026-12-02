@@ -28,6 +28,8 @@ import GamesModule       from './modules/GamesModule'
 import PiggyBankGame     from '../modules/PiggyBankGame'
 import { VoiceContext }  from '../contexts/VoiceContext'
 import ActivityLibrary from '../components/ActivityLibrary.jsx'
+import ActivityReady from '../components/ActivityReady.jsx'
+import { useFirstSessionFunnel } from '../hooks/useFirstSessionFunnel.js'
 import { PREMIUM_GATING_ENABLED, PREMIUM_KS2_MODULES } from '../config/premiumContent.js'
 import { usePremium } from '../hooks/usePremium'
 import PremiumLockModal from '../components/PremiumLockModal'
@@ -616,6 +618,7 @@ export default function KS2App({ profileId, profileName, profileAgeGroup, onSwit
   const [returnTarget] = useState(() => getReturnDeepLinkTarget('junior', window.location.search, profileId))
   useEffect(() => { if (returnTarget) consumeReturnDeepLinkTarget('junior', profileId) }, [returnTarget, profileId])
   const [screen, setScreen] = useState(returnTarget || 'home')
+  const { activityTapped, activityStarted } = useFirstSessionFunnel({ profileId, ageGroup: 'junior', progress, ready: progressReady, update, homeVisible: screen === 'home', classroomMode })
   const [lockedModule, setLockedModule] = useState(null)
   const [moduleArrival, setModuleArrival] = useState(returnTarget || null)
   const [showCountryLibrary, setShowCountryLibrary] = useState(false)
@@ -647,6 +650,7 @@ export default function KS2App({ profileId, profileName, profileAgeGroup, onSwit
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   const gatedNavigate = useCallback((to, interestSource = 'choice') => {
+    if (to === 'market' || SECTIONS.some(section => section.modules.some(module => module.id === to))) activityTapped(to)
     if (!hasAllAccess && PREMIUM_KS2_MODULES.has(to)) { setLockedModule(to); return }
     stopAllSpeech('navigation')
     if (DAILY_STUDY_MODULES.includes(to) || ['piggybank','games','exercise'].includes(to)) {
@@ -656,7 +660,7 @@ export default function KS2App({ profileId, profileName, profileAgeGroup, onSwit
     let skipArrival = false
     try { skipArrival = sessionStorage.getItem('bloom_living_launch') === to; if (skipArrival) sessionStorage.removeItem('bloom_living_launch') } catch {}
     if (!skipArrival && !['first-mission', 'starter-path', 'library'].includes(interestSource) && ['timestables','fractions','reading','spelling','wordproblems','piggybank','grammar','science','worldmap','spirituality','games','exercise'].includes(to)) setModuleArrival(to)
-  }, [hasAllAccess, update])
+  }, [hasAllAccess, update, activityTapped])
   // Per-session idempotency guard: moduleId:date → only one completion per module per day
 
   // Auto-assign default hero on first visit so child skips the hero picker
@@ -824,7 +828,7 @@ export default function KS2App({ profileId, profileName, profileAgeGroup, onSwit
   }, [update, todayKey, profileId, progress])
 
   if (!classroomMode && screen === 'market') {
-    return <VoiceContext.Provider value="en-GB-SoniaNeural"><MarketMission progress={progress} update={update} onExplore={() => gatedNavigate('library')} onBack={() => gatedNavigate('home')} /></VoiceContext.Provider>
+    return <VoiceContext.Provider value="en-GB-SoniaNeural"><ActivityReady moduleId="market" onReady={activityStarted}><MarketMission progress={progress} update={update} onExplore={() => gatedNavigate('library')} onBack={() => gatedNavigate('home')} /></ActivityReady></VoiceContext.Provider>
   }
   if (!classroomMode && screen === 'library') return <VoiceContext.Provider value="en-GB-SoniaNeural"><ActivityLibrary ageGroup="junior" progress={progress}
     onLaunch={id => gatedNavigate(id, 'library')} onHome={() => gatedNavigate('home')} onGuided={() => gatedNavigate('journey')}
@@ -937,7 +941,7 @@ export default function KS2App({ profileId, profileName, profileAgeGroup, onSwit
     return (
       <ScreenEnter key={screen}>
         <VoiceContext.Provider value="en-GB-SoniaNeural">
-          <AdventureModuleFrame moduleId={screen} ageGroup="junior" progress={progress} onUpdateProgress={update} next={nextActivity} onMap={() => { setModuleArrival(null); goHome() }}>{moduleMap[screen]}</AdventureModuleFrame>
+          <ActivityReady moduleId={screen} onReady={moduleArrival === screen ? undefined : activityStarted}><AdventureModuleFrame moduleId={screen} ageGroup="junior" progress={progress} onUpdateProgress={update} next={nextActivity} onMap={() => { setModuleArrival(null); goHome() }}>{moduleMap[screen]}</AdventureModuleFrame></ActivityReady>
           <AnimatePresence>
             {moduleArrival === screen && <ModuleArrival ageGroup="junior" moduleId={screen} profileName={profileName} onStart={() => setModuleArrival(null)} onBack={() => { setModuleArrival(null); goHome() }} />}
           </AnimatePresence>

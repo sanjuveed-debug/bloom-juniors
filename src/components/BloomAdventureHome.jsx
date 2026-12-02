@@ -13,7 +13,7 @@ import { getFoundationSeasonMapState } from '../utils/wonderWhy.js'
 import { getAgeFoundationLesson } from '../data/foundationAdventureAges.js'
 import { formatLocalDate } from '../utils/date.js'
 import { trackEvent, trackEventOnce } from '../utils/analytics.js'
-import { recordActivationTelemetry, recordJourneyTelemetry } from '../utils/retentionTelemetry.js'
+import { recordJourneyTelemetry } from '../utils/retentionTelemetry.js'
 import { hasCompletedFirstMission } from '../utils/returnReminder.js'
 import { getStarterPathState } from '../utils/starterPath.js'
 
@@ -125,20 +125,6 @@ export default function BloomAdventureHome({
   }, [age, dailyRequired, journey.learning.completed, season.completedToday, weekly.status])
 
   useEffect(() => {
-    if (!firstMission || !onUpdateProgress) return
-    const nextTelemetry = recordActivationTelemetry(progress.retentionTelemetry, {
-      type: 'activation_dashboard_view',
-      date: formatLocalDate(),
-      at: Date.now(),
-      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
-    })
-    if (JSON.stringify(nextTelemetry) !== JSON.stringify(progress.retentionTelemetry)) {
-      onUpdateProgress({ retentionTelemetry: nextTelemetry })
-      trackEvent('activation_dashboard_view', { age_group: age })
-    }
-  }, [age, firstMission, onUpdateProgress, progress.retentionTelemetry])
-
-  useEffect(() => {
     if (!journey.complete) return
     trackEventOnce(`daily-journey-complete:${age}:${formatLocalDate()}`, 'daily_journey_complete', {
       age_group: age,
@@ -242,15 +228,8 @@ export default function BloomAdventureHome({
       module: moduleId,
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
     }
-    let telemetry = progress.retentionTelemetry
-    if (firstMission) {
-      telemetry = recordActivationTelemetry(telemetry, {
-        ...shared,
-        type: 'activation_primary_tap',
-        at: now,
-      })
-    } else {
-      telemetry = recordJourneyTelemetry(telemetry, {
+    if (!firstMission) {
+      const telemetry = recordJourneyTelemetry(progress.retentionTelemetry, {
         type: 'starter_path_action',
         date: shared.date,
         action: `step_${starterPath.step}`,
@@ -258,10 +237,7 @@ export default function BloomAdventureHome({
         at: now,
         timezone: shared.timezone,
       })
-    }
-    onUpdateProgress?.({ retentionTelemetry: telemetry })
-    if (firstMission) {
-      trackEvent('activation_primary_tap', { age_group: age, module: moduleId })
+      onUpdateProgress?.({ retentionTelemetry: telemetry })
     }
     trackEvent('starter_path_primary_tap', { age_group: age, module: moduleId, step: starterPath.step })
     onNavigate?.(moduleId, firstMission ? 'first-mission' : 'starter-path')

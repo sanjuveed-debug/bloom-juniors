@@ -59,6 +59,7 @@ test('first-session activation events are durable and idempotent', () => {
     at: 300,
   })
   assert.equal(telemetry.events.length, 2)
+  assert.equal(telemetry.events.find(event => event.type === 'activation_dashboard_view').at, 100)
   assert.deepEqual(telemetry.events.map(event => event.type), [
     'activation_dashboard_view',
     'activation_primary_tap',

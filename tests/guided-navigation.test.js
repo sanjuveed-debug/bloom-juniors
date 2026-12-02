@@ -39,7 +39,7 @@ function launch(moduleId, source, { locked = false, premium = false } = {}) {
     fullAccess: !premium, isDailyPathDone: false,
     dailyAccess: { availableIds: new Set(['tricky']), nextId: 'tricky' },
     setPremiumMod: () => blocked.push('premium'), setLockedModule: () => blocked.push('premium'),
-    stopAllSpeech: noop, resume: noop, triggerHaptic: noop,
+    stopAllSpeech: noop, resume: noop, triggerHaptic: noop, activityTapped: noop,
     screenRef: { current: 'home' }, screenEntryRef: { current: 0 },
     GAME_SCREENS: ['math', 'science', 'tricky'], GATE_FREE_SCREENS: new Set(['math', 'tricky']),
     sessionLocked: locked, hasAllAccessRef: { current: !premium }, PREMIUM_FS2_MODULES: new Set(['science']),

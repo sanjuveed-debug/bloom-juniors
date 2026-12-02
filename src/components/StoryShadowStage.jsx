@@ -45,7 +45,8 @@ export default function StoryShadowStage({ position = 0, off = false, pose = 'id
   }, [shot, actorTransform, paused, preview, reduced])
   useEffect(() => {
     const look = () => {
-      const rect = stage.current.getBoundingClientRect()
+      const rect = stage.current?.getBoundingClientRect()
+      if (!rect) return
       setAttentionTarget(preview || shot.look === 'audience' ? null : {
         x: rect.left + rect.width * (shot.look === 'paper' ? .54 : .84),
         y: rect.top + rect.height * .45,

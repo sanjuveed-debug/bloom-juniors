@@ -338,21 +338,26 @@ export function buildFounderRetentionReport({
   )
   const activationCohort = children.filter(child => child.createdDate >= FIRST_SESSION_TRACKING_START)
   const hasActivationEvent = (child, type) => child.telemetry.events.some(event => event.type === type)
+  const hasActivityCompletion = child => child.sessions.length > 0 || Boolean(normalizeStoryAdventure(child.progress.storyAdventure).report)
+  const activationEvidence = (members, type) => {
+    const observedCount = members.filter(child => hasActivationEvent(child, type)).length
+    return { observedCount, inferredCount: members.length - observedCount }
+  }
   const dashboardViewed = activationCohort.filter(child =>
-    hasActivationEvent(child, 'activation_dashboard_view') || child.sessions.length > 0
+    hasActivationEvent(child, 'activation_dashboard_view') || hasActivityCompletion(child)
   )
   const primaryTapped = dashboardViewed.filter(child =>
-    hasActivationEvent(child, 'activation_primary_tap') || child.sessions.length > 0
+    hasActivationEvent(child, 'activation_primary_tap') || hasActivityCompletion(child)
   )
   const activityStarted = primaryTapped.filter(child =>
-    hasActivationEvent(child, 'activation_activity_started') || child.sessions.length > 0
+    hasActivationEvent(child, 'activation_activity_started') || hasActivityCompletion(child)
   )
-  const firstActivityCompleted = activityStarted.filter(child => child.sessions.length > 0)
+  const firstActivityCompleted = activityStarted.filter(hasActivityCompletion)
   const firstSessionFunnel = [
     { id: 'profile_created', label: 'Child profile created', count: activationCohort.length, rate: activationCohort.length ? 100 : null },
-    { id: 'dashboard_viewed', label: 'First dashboard shown', count: dashboardViewed.length, rate: percent(dashboardViewed.length, activationCohort.length) },
-    { id: 'primary_tapped', label: 'First activity tapped', count: primaryTapped.length, rate: percent(primaryTapped.length, dashboardViewed.length) },
-    { id: 'activity_started', label: 'Activity started', count: activityStarted.length, rate: percent(activityStarted.length, primaryTapped.length) },
+    { id: 'dashboard_viewed', label: 'First home shown', count: dashboardViewed.length, rate: percent(dashboardViewed.length, activationCohort.length), ...activationEvidence(dashboardViewed, 'activation_dashboard_view') },
+    { id: 'primary_tapped', label: 'First activity tapped', count: primaryTapped.length, rate: percent(primaryTapped.length, dashboardViewed.length), ...activationEvidence(primaryTapped, 'activation_primary_tap') },
+    { id: 'activity_started', label: 'Activity started', count: activityStarted.length, rate: percent(activityStarted.length, primaryTapped.length), ...activationEvidence(activityStarted, 'activation_activity_started') },
     { id: 'activity_completed', label: 'Activity completed', count: firstActivityCompleted.length, rate: percent(firstActivityCompleted.length, activityStarted.length) },
   ]
   const starterCohort = children.filter(child => child.createdDate >= STARTER_PATH_TRACKING_START)

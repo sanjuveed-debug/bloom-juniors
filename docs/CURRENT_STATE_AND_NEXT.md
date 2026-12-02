@@ -1,5 +1,54 @@
 # Bloom Juniors: Current State and Next
 
+## First-session measurement follows the current homes - 2026-12-03
+
+The current family homes and direct Explore routes bypassed the legacy first-
+session tracking. A child could open the new home, tap an activity and leave
+without any of those activation steps being recorded. Shared first-session
+tracking now covers all three actual family routers: first home shown, first
+activity tapped and first activity rendered. The readiness marker sits inside
+the activity Suspense boundary and waits for arrival dismissal. Custom early
+discovery/story/practice screens, the Tiny picnic and Junior market use the same
+path. Home/Parents/Explore browsing, loading and blocked premium prompts cannot
+claim a start. Classroom and completed historical profiles are excluded from
+new first-session events. Existing reward/session/learning-completion rules stay intact.
+
+Activation events retain their first saved timestamp/module. Repeated renders,
+taps and reloads cannot overwrite or re-emit a known step; cross-device merges
+keep the earliest observation. The old dashboard/frame instrumentation was
+removed to avoid duplicate delivery and the legacy home effect repeatedly
+rewriting its timestamp. Events carry age group/module, without child names or
+profile IDs in analytics parameters. These are first-session milestones, not
+per-run start denominators or evidence of analytics-server receipt.
+
+The founder first-session funnel now shows observed versus inferred counts for
+home/tap/start. Existing completion-based history is explicitly labeled inferred.
+A valid saved animated-story ending also counts as a first activity completion,
+including Watch participation; it does not invent a session, accuracy or reading
+mastery. Other session-based retention/return-loop cohorts are unchanged. The
+separate story play/finish/return metrics remain available.
+
+731 unit tests pass, including five new first-session/merge/report tests and the
+existing timestamp check. A new real-router browser check covers all three ages,
+Explore-only browsing, lazy loading, arrival gating, first timestamps, one emitted
+event per step, reload, no reward/session on start, and custom picnic/market/story
+starts. GA calls are captured with external/cloud traffic blocked. The checks
+also exposed a late story-stage scroll/resize callback reading a cleared ref;
+it now safely ignores the unmounted stage and the router check passes.
+
+Founder desktop/mobile/privacy/feedback UAT, guided five-round phonics/math at
+390/1440px plus rendered-start deduplication, direct Explore/classroom/premium/
+family settings, and real Tiny/Junior four/six-star completion checks pass.
+The founder UAT respects a disabled one-time-send control when its synthetic
+fixture has no eligible families; it never contacts email providers. UAT images
+now go to ignored tmp output rather than overwrite protected prior screenshots.
+The guided activation fixture uses the shared readiness path. Production build
+and public cloud-config preflight pass.
+
+Release verification pending. No fresh real-family engagement or retention
+counts were available. Physical-device feel, positive live authenticated play
+and actual analytics receipt remain unverified. Goal stays active.
+
 ## Calmer Tiny Stars practice and reliable feedback - 2026-12-03
 
 A real-router regression reproduced a Tiny choice game moving to question two

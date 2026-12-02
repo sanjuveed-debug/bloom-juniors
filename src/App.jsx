@@ -3,6 +3,8 @@ import CollectionAdventure from './modules/CollectionAdventure.jsx'
 import { ADVENTURE_PATH, nextAdventure } from './utils/collectionAdventure.js'
 import { clearGuestDiscoveries, importGuestDiscoveries, isGuestImportSkipped, readGuestDiscoveries, skipGuestImport } from './utils/guestDiscoveries.js'
 import SimpleChildHome, { CHILD_ACTIVITIES } from './components/SimpleChildHome.jsx'
+import ActivityReady from './components/ActivityReady.jsx'
+import { useFirstSessionFunnel } from './hooks/useFirstSessionFunnel.js'
 import { pickNextEarly } from './utils/earlyNext.js'
 import ProfilePicnic from './components/ProfilePicnic.jsx'
 import React, { useState, useEffect, useCallback, useRef } from 'react'
@@ -144,7 +146,7 @@ function FloatingParticles({ avatar }) {
   )
 }
 
-function Screen({ id, current, children, onMap, progress, onUpdateProgress, next = null }) {
+function Screen({ id, current, children, onMap, progress, onUpdateProgress, next = null, onActivityReady }) {
   return (
     <AnimatePresence mode="wait">
       {current === id && (
@@ -155,9 +157,9 @@ function Screen({ id, current, children, onMap, progress, onUpdateProgress, next
           exit={{ opacity: 0, transition: { duration: 0.08 } }}
           className="relative z-10 min-h-screen"
         >
-          <React.Suspense fallback={<LoadingSpinner/>}>{GAME_SCREENS.includes(id) && !PRACTICE_IDS.includes(id) && !['picnic-sharing','float-discovery','shadow-discovery','mixing-lab','story'].includes(id) && !ADVENTURE_PATH.includes(id)
+          <React.Suspense fallback={<LoadingSpinner/>}><ActivityReady moduleId={id} onReady={GAME_SCREENS.includes(id) ? onActivityReady : undefined}>{GAME_SCREENS.includes(id) && !PRACTICE_IDS.includes(id) && !['picnic-sharing','float-discovery','shadow-discovery','mixing-lab','story'].includes(id) && !ADVENTURE_PATH.includes(id)
             ? <AdventureModuleFrame moduleId={id} ageGroup="early" progress={progress} onUpdateProgress={onUpdateProgress} onMap={onMap} next={next}>{children}</AdventureModuleFrame>
-            : children}</React.Suspense>
+            : children}</ActivityReady></React.Suspense>
         </motion.div>
       )}
     </AnimatePresence>
@@ -321,6 +323,7 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
   const [returnTarget] = useState(() => getReturnDeepLinkTarget(profileAgeGroup || 'early', window.location.search, profileId))
   useEffect(() => { if (returnTarget) consumeReturnDeepLinkTarget(profileAgeGroup || 'early', profileId) }, [returnTarget, profileAgeGroup, profileId])
   const [screen, setScreen] = useState(returnTarget || 'splash')
+  const { activityTapped, activityStarted } = useFirstSessionFunnel({ profileId, ageGroup: 'early', progress, ready: progressReady, update, homeVisible: screen === 'home', classroomMode })
   const [moduleArrival, setModuleArrival] = useState(returnTarget || null)
   const [newMonster, setNewMonster] = useState(null)
   const [celebrating, setCelebrating] = useState(false)
@@ -527,6 +530,7 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
   const GATE_FREE_SCREENS = new Set([...PRACTICE_IDS, 'picnic-sharing', 'shadow-discovery', 'float-discovery', 'mixing-lab', 'basket', 'snacks', 'picnic', 'phonics', 'math', 'story', 'tricky', 'shapes', 'logic'])
 
   const navigate = useCallback((to, interestSource = 'choice') => {
+    if (GAME_SCREENS.includes(to)) activityTapped(to)
     stopAllSpeech('navigation')
     resume()
     triggerHaptic('tap')
@@ -557,7 +561,7 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
       setModuleArrival(null)
     }
     setScreen(to)
-  }, [resume, progress, sessionLocked, update])
+  }, [resume, progress, sessionLocked, update, activityTapped])
 
   const nextAfter = id => {
     if (classroomMode) return null
@@ -836,7 +840,7 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
         )}
       </AnimatePresence>
 
-      <Screen id="avatar" current={screen}>
+      <Screen id="avatar" current={screen} onActivityReady={moduleArrival === screen ? undefined : activityStarted}>
         <AvatarSelector currentAvatar={progress.avatar} onSelect={handleAvatarSelect} profileName={profileName} />
       </Screen>
 
@@ -844,7 +848,7 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
         <MoodCheckIn avatar={progress.avatar} profileName={profileName} onComplete={handleMoodComplete} onSkip={() => handleMoodComplete({ key: 'skipped', emoji: '⏭️' })} />
       )}
 
-      <Screen id="home" current={screen}>
+      <Screen id="home" current={screen} onActivityReady={moduleArrival === screen ? undefined : activityStarted}>
         {classroomMode ? <Dashboard avatar={progress.avatar} progress={progress} profileName={profileName}
           onNavigate={navigate} onLongPress={() => navigate('parent')} onSwitchProfiles={onSwitchProfiles}
           onQuickSwitch={onQuickSwitch} onAddStars={handleAddStars} onUpdateProgress={handleUpdateProgress}
@@ -855,18 +859,18 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
             onSwitchProfiles={onSwitchProfiles} onMoreActivities={() => navigate('library')}
             guestDiscoveries={guestFound} guestImportStatus={guestImportStatus} onKeepGuest={acceptGuestImport} onSkipGuest={skipGuest} />}
       </Screen>
-      <Screen id="float-discovery" current={screen}><FloatDiscovery progress={progress} update={update} onNext={() => navigate('shadow-discovery')} onBack={() => navigate('home')} /></Screen>
-      <Screen id="shadow-discovery" current={screen}><React.Suspense fallback={<LoadingSpinner/>}><ShadowDiscovery progress={progress} update={update} onBack={() => navigate('home')} {...finishNext('shadow-discovery')} /></React.Suspense></Screen>
-      <Screen id="mixing-lab" current={screen}><React.Suspense fallback={<LoadingSpinner/>}><MixingLab progress={progress} update={update} onBack={() => navigate('home')} {...finishNext('mixing-lab')} /></React.Suspense></Screen>
-      {PRACTICE_IDS.map(id => <Screen key={id} id={id} current={screen}><React.Suspense fallback={<LoadingSpinner/>}><FoundationPractice id={id} progress={progress} update={update} onBack={() => navigate('home')} {...finishNext(id)}/></React.Suspense></Screen>)}
-      <Screen id="picnic" current={screen}>
+      <Screen id="float-discovery" current={screen} onActivityReady={moduleArrival === screen ? undefined : activityStarted}><FloatDiscovery progress={progress} update={update} onNext={() => navigate('shadow-discovery')} onBack={() => navigate('home')} /></Screen>
+      <Screen id="shadow-discovery" current={screen} onActivityReady={moduleArrival === screen ? undefined : activityStarted}><React.Suspense fallback={<LoadingSpinner/>}><ShadowDiscovery progress={progress} update={update} onBack={() => navigate('home')} {...finishNext('shadow-discovery')} /></React.Suspense></Screen>
+      <Screen id="mixing-lab" current={screen} onActivityReady={moduleArrival === screen ? undefined : activityStarted}><React.Suspense fallback={<LoadingSpinner/>}><MixingLab progress={progress} update={update} onBack={() => navigate('home')} {...finishNext('mixing-lab')} /></React.Suspense></Screen>
+      {PRACTICE_IDS.map(id => <Screen key={id} id={id} current={screen} onActivityReady={moduleArrival === screen ? undefined : activityStarted}><React.Suspense fallback={<LoadingSpinner/>}><FoundationPractice id={id} progress={progress} update={update} onBack={() => navigate('home')} {...finishNext(id)}/></React.Suspense></Screen>)}
+      <Screen id="picnic" current={screen} onActivityReady={moduleArrival === screen ? undefined : activityStarted}>
         <ProfilePicnic progress={progress} update={update} onBack={() => navigate('home')} onNext={() => navigate('basket')} />
       </Screen>
-      {['basket', 'snacks', 'picnic-sharing'].map(id => <Screen id={id} current={screen} key={id}>
+      {['basket', 'snacks', 'picnic-sharing'].map(id => <Screen id={id} current={screen} onActivityReady={moduleArrival === screen ? undefined : activityStarted} key={id}>
         <CollectionAdventure id={id} progress={progress} update={update} onBack={() => navigate('home')}
           onNext={() => navigate(id === 'basket' ? 'snacks' : 'phonics')} />
       </Screen>)}
-      <Screen id="library" current={screen}>
+      <Screen id="library" current={screen} onActivityReady={moduleArrival === screen ? undefined : activityStarted}>
         <button className="relative z-20 rounded-xl bg-white px-5 py-3 m-3 font-bold text-green-900" onClick={() => navigate('home')}>Back to my home</button>
         <Dashboard
           avatar={progress.avatar} progress={progress}
@@ -883,27 +887,27 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
       </Screen>
 
       <React.Suspense fallback={<LoadingSpinner />}>
-      <Screen id="phonics" current={screen} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')} next={nextAfter('phonics')}>
+      <Screen id="phonics" current={screen} onActivityReady={moduleArrival === screen ? undefined : activityStarted} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')} next={nextAfter('phonics')}>
         <SoundPop avatar={progress.avatar} progress={progress}
           starterMission={getGuidedStarterMission(progress, 'phonics', progress.childInterest?.active?.source)}
           profileName={profileName}
           onAddStars={handleAddStars} onBack={() => navigate('home')} />
       </Screen>
 
-      <Screen id="math" current={screen} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')} next={nextAfter('math')}>
+      <Screen id="math" current={screen} onActivityReady={moduleArrival === screen ? undefined : activityStarted} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')} next={nextAfter('math')}>
         <NumberWorld avatar={progress.avatar} progress={progress}
           starterMission={getGuidedStarterMission(progress, 'math', progress.childInterest?.active?.source)}
           profileName={profileName}
           onAddStars={handleAddStars} onBack={() => navigate('home')} />
       </Screen>
 
-      <Screen id="tricky" current={screen} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')}>
+      <Screen id="tricky" current={screen} onActivityReady={moduleArrival === screen ? undefined : activityStarted} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')}>
         <StarCatch avatar={progress.avatar} progress={progress}
           profileName={profileName}
           onAddStars={handleAddStars} onBack={() => navigate('home')} />
       </Screen>
 
-      <Screen id="story" current={screen} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')} next={nextAfter('story')}>
+      <Screen id="story" current={screen} onActivityReady={moduleArrival === screen ? undefined : activityStarted} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')} next={nextAfter('story')}>
         <StoryRoom avatar={progress.avatar} progress={progress}
           profileName={profileName}
           onExplore={() => navigate('shadow-discovery')}
@@ -911,20 +915,20 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
           onUpdateProgress={handleUpdateProgress} />
       </Screen>
 
-      <Screen id="logic" current={screen} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')} next={nextAfter('logic')}>
+      <Screen id="logic" current={screen} onActivityReady={moduleArrival === screen ? undefined : activityStarted} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')} next={nextAfter('logic')}>
         <DirectionalPuzzle avatar={progress.avatar} progress={progress}
           profileName={profileName}
           onAddStars={handleAddStars} onBack={() => navigate('home')} />
       </Screen>
 
-      <Screen id="shop" current={screen} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')}>
+      <Screen id="shop" current={screen} onActivityReady={moduleArrival === screen ? undefined : activityStarted} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')}>
         <ShopGame avatar={progress.avatar} progress={progress}
           profileName={profileName}
           onAddStars={handleAddStars} onBack={() => navigate('home')}
           onUpdateProgress={handleUpdateProgress} />
       </Screen>
 
-      <Screen id="piggybank" current={screen} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')}>
+      <Screen id="piggybank" current={screen} onActivityReady={moduleArrival === screen ? undefined : activityStarted} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')}>
         <PiggyBankGame
           ageGroup="early"
           avatar={progress.avatar}
@@ -938,13 +942,13 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
         />
       </Screen>
 
-      <Screen id="shapes" current={screen} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')} next={nextAfter('shapes')}>
+      <Screen id="shapes" current={screen} onActivityReady={moduleArrival === screen ? undefined : activityStarted} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')} next={nextAfter('shapes')}>
         <ShapeWorld avatar={progress.avatar} progress={progress}
           profileName={profileName}
           onAddStars={handleAddStars} onBack={() => navigate('home')} />
       </Screen>
 
-      <Screen id="davinci" current={screen} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')}>
+      <Screen id="davinci" current={screen} onActivityReady={moduleArrival === screen ? undefined : activityStarted} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')}>
         <LittleDaVinci avatar={progress.avatar} progress={progress}
           profileName={profileName}
           onAddStars={handleAddStars}
@@ -952,13 +956,13 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
           onBack={() => navigate('home')} />
       </Screen>
 
-      <Screen id="anatomy" current={screen} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')}>
+      <Screen id="anatomy" current={screen} onActivityReady={moduleArrival === screen ? undefined : activityStarted} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')}>
         <BodyParts avatar={progress.avatar}
           profileName={profileName}
           onAddStars={handleAddStars} onBack={() => navigate('home')} />
       </Screen>
 
-      <Screen id="science" current={screen} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')}>
+      <Screen id="science" current={screen} onActivityReady={moduleArrival === screen ? undefined : activityStarted} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')}>
         <CuriousScience avatar={progress.avatar}
           profileName={profileName}
           progress={progress}
@@ -966,7 +970,7 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
           onAddStars={handleAddStars} onBack={() => navigate('home')} />
       </Screen>
 
-      <Screen id="wonderwhy" current={screen} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')}>
+      <Screen id="wonderwhy" current={screen} onActivityReady={moduleArrival === screen ? undefined : activityStarted} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')}>
         <WonderWhy
           profileName={profileName}
           progress={progress}
@@ -976,7 +980,7 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
         />
       </Screen>
 
-      <Screen id="worldgk" current={screen} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')}>
+      <Screen id="worldgk" current={screen} onActivityReady={moduleArrival === screen ? undefined : activityStarted} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')}>
         <WorldGK avatar={progress.avatar}
           profileName={profileName}
           ageGroup={profileAgeGroup || 'early'}
@@ -985,19 +989,19 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
           onAddStars={handleAddStars} onBack={() => navigate('home')} />
       </Screen>
 
-      <Screen id="exercise" current={screen} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')}>
+      <Screen id="exercise" current={screen} onActivityReady={moduleArrival === screen ? undefined : activityStarted} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')}>
         <FunExercise avatar={progress.avatar}
           profileName={profileName}
           onAddStars={handleAddStars} onBack={() => navigate('home')} />
       </Screen>
 
-      <Screen id="planets" current={screen} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')}>
+      <Screen id="planets" current={screen} onActivityReady={moduleArrival === screen ? undefined : activityStarted} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')}>
         <PlanetWorld avatar={progress.avatar}
           profileName={profileName}
           onAddStars={handleAddStars} onBack={() => navigate('home')} />
       </Screen>
 
-      <Screen id="arcade" current={screen} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')}>
+      <Screen id="arcade" current={screen} onActivityReady={moduleArrival === screen ? undefined : activityStarted} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')}>
         <GameArcade avatar={progress.avatar} progress={progress}
           profileName={profileName}
           onAddStars={handleAddStars} onBack={() => navigate('home')}
@@ -1005,7 +1009,7 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
           onUpdateProgress={handleUpdateProgress} />
       </Screen>
 
-      <Screen id="sacred" current={screen} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')}>
+      <Screen id="sacred" current={screen} onActivityReady={moduleArrival === screen ? undefined : activityStarted} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')}>
         <SacredStories avatar={progress.avatar}
           profileName={profileName}
           profileId={profileId}
@@ -1015,12 +1019,12 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
           onAddStars={handleAddStars} onBack={() => navigate('home')} />
       </Screen>
 
-      <Screen id="wonderworld" current={screen}>
+      <Screen id="wonderworld" current={screen} onActivityReady={moduleArrival === screen ? undefined : activityStarted}>
         <WonderWorld ageGroup="early" progress={progress} profileName={profileName} onUpdateProgress={handleUpdateProgress} onBack={() => navigate('home')} />
       </Screen>
       </React.Suspense>
 
-      <Screen id="parent" current={screen}>
+      <Screen id="parent" current={screen} onActivityReady={moduleArrival === screen ? undefined : activityStarted}>
         <ParentZone
           progressReady={progressReady}
           avatar={progress.avatar} progress={progress}
