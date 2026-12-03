@@ -9,6 +9,12 @@ import './simple-child-home.css'
 import './activity-library.css'
 
 const IDEAS = {
+  phonics: 'Listen and find a sound.', math: 'Count a little collection.',
+  tricky: 'Match a word. Light your sky.', story: 'Watch, listen, and help Bumi explore.',
+  logic: 'Plan a path. Try it out.', worldgk: 'Explore places around the world.',
+  planets: 'Discover our solar system.', anatomy: 'Explore how your body works.',
+  sacred: 'Discover beliefs and traditions.', davinci: 'Explore pictures and patterns.',
+  shop: 'Choose what to buy and count your coins.',
   alphabet: 'Listen and find a letter.', numbers: 'Count a little collection.',
   shapes: 'Find the matching shape.', colours: 'Spot colours all around you.',
   animals: 'Meet an animal. Find its name.', fruits: 'Discover what grows on trees.',

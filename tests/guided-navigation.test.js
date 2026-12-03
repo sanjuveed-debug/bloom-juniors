@@ -62,7 +62,7 @@ function launch(moduleId, source, { locked = false, premium = false } = {}) {
   return { screens, blocked }
 }
 
-for (const source of ['first-mission', 'starter-path', 'weekly-chapter']) {
+for (const source of ['first-mission', 'starter-path', 'weekly-chapter', 'library']) {
   for (const moduleId of ['math', 'science']) {
     test(`${source} preserves ${moduleId} through both daily gates`, () => {
       assert.deepEqual(launch(moduleId, source), { screens: [moduleId], blocked: [] })
@@ -75,6 +75,6 @@ for (const source of ['first-mission', 'starter-path', 'weekly-chapter']) {
     assert.deepEqual(launch('science', source, { premium: true }), { screens: [], blocked: ['premium'] })
   })
 }
-test('ordinary library choice retains the existing daily gate', () => {
+test('ordinary guided-map choice retains the existing daily gate', () => {
   assert.deepEqual(launch('science', 'choice').screens, ['tricky'])
 })

@@ -1,5 +1,40 @@
 # Bloom Juniors: Current State and Next
 
+## Little Stars all-activities uses the direct picture library - 2026-12-03
+
+Previous goal turn made verified production progress (5b8724a/aa8a7734). The
+follow-up audit found Little Stars still sent All Bloom activities into the old
+Dashboard, unlike the other ages. A real-router regression failed to find the
+picture library and reached tour/guide controls instead. The old daily gates
+could also silently replace a selected foundation activity with today's step.
+
+Early now lazily reuses ActivityLibrary with its age catalog. Pictures have a
+plain description and Hear; missing Early descriptions and artwork aliases were
+added, plus a static ringed-planet illustration. The legacy map remains behind
+the explicit Guided adventures choice (journey screen), with classroom Home
+unchanged. The floating guide stays on that optional map. Source library now
+preserves the explicitly selected activity through both daily gates and skips
+the redundant arrival overlay. Existing session limits, premium access and
+faith hide/pause/preview route checks remain in front of access. The existing
+AdventureModuleFrame library start event is reused; no new progress or reward.
+
+Visual inspection found the global countdown badge covering the library Parents
+button. hidePill now includes Early library, leaving SessionTimer mounted. The
+browser check uses a controlled clock to prove the 30-minute break dialog still
+appears and receives focus while the pill is hidden.
+
+verify-early-library.mjs exercises actual Early account routing at 320/390/1366:
+every catalog card/description, subject artwork, Hear text, no floating guide,
+no timer badge, direct science map and exactly one start event, return Home,
+zero new scores/sessions and clock expiry. Synthetic local progress, speech
+mocked, external/API traffic blocked. The family-content check now also checks
+the picture library before following Guided adventures through its existing
+hide/pause/preview, stale route and mid-activity pause checks. It passes.
+Four library source/access cases bring the passing unit suite to 763; guided
+map choices still keep their original daily gating. Child Home navigation also
+passes. Device playback, actual child engagement and cohort outcomes remain
+unproven; goal stays active. Final lazy-build/release verification follows.
+
 ## Child feedback: bored and lost; simplify the story player - 2026-12-03
 
 The parent reports his daughter dislikes the current Bumi story, gets lost about

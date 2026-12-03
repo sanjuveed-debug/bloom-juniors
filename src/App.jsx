@@ -11,6 +11,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react'
 const ShadowDiscovery = React.lazy(() => import('./modules/ShadowDiscovery.jsx'))
 const MixingLab = React.lazy(() => import('./modules/MixingLab.jsx'))
 const FoundationPractice = React.lazy(() => import('./modules/FoundationPractice.jsx'))
+const ActivityLibrary = React.lazy(() => import('./components/ActivityLibrary.jsx'))
 import { PRACTICE_IDS } from './utils/foundationPractice.js'
 import { preservesGuidedDestination } from './utils/guidedNavigation.js'
 import { isFaithContentAvailable } from './utils/foundationProfile.js'
@@ -559,7 +560,7 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
       update(p => ({ ...p, childInterest: recordInterestStart(p.childInterest, to, { source: interestSource }) }))
       let skipArrival = false
       try { skipArrival = sessionStorage.getItem('bloom_living_launch') === to; if (skipArrival) sessionStorage.removeItem('bloom_living_launch') } catch {}
-      setModuleArrival(PRACTICE_IDS.includes(to) || ADVENTURE_PATH.includes(to) || ['picnic-sharing','float-discovery','shadow-discovery','mixing-lab','story'].includes(to) || skipArrival || ['first-mission', 'starter-path'].includes(interestSource) ? null : to)
+      setModuleArrival(PRACTICE_IDS.includes(to) || ADVENTURE_PATH.includes(to) || ['picnic-sharing','float-discovery','shadow-discovery','mixing-lab','story'].includes(to) || skipArrival || ['first-mission', 'starter-path', 'library'].includes(interestSource) ? null : to)
     } else {
       setModuleArrival(null)
     }
@@ -804,8 +805,8 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
     })
   }, [update])
 
-  // JarvisOrb only shown on home — prevents blocking game answer buttons on mobile
-  const showJarvis = screen === 'library'
+  // Keep the floating guide on the optional guided dashboard.
+  const showJarvis = screen === 'journey'
   const showTimer  = !['splash', 'avatar'].includes(screen) && progress.avatar
 
   return (
@@ -878,6 +879,11 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
           onNext={() => navigate(id === 'basket' ? 'snacks' : 'phonics')} />
       </Screen>)}
       <Screen id="library" current={screen} onActivityReady={moduleArrival === screen ? undefined : activityStarted}>
+        <ActivityLibrary ageGroup="early" progress={progress}
+          onLaunch={id => navigate(id, 'library')} onHome={() => navigate('home')}
+          onGuided={() => navigate('journey')} onParents={() => navigate('parent')} />
+      </Screen>
+      <Screen id="journey" current={screen} onActivityReady={moduleArrival === screen ? undefined : activityStarted}>
         <button className="relative z-20 rounded-xl bg-white px-5 py-3 m-3 font-bold text-green-900" onClick={() => navigate('home')}>Back to my home</button>
         <Dashboard
           avatar={progress.avatar} progress={progress}
@@ -1110,7 +1116,7 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
 
       {showTimer && (
         <SessionTimer
-          hidePill={!classroomMode && ['home', 'story', 'shadow-discovery', 'float-discovery', 'mixing-lab', 'picnic', 'basket', 'snacks', 'parent'].includes(screen)}
+          hidePill={!classroomMode && ['home', 'library', 'story', 'shadow-discovery', 'float-discovery', 'mixing-lab', 'picnic', 'basket', 'snacks', 'parent'].includes(screen)}
           key={sessionTimerKey}
           sessionMinutes={progress.sessionMinutes || 30}
           profileName={profileName}
