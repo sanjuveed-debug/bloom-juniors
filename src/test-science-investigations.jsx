@@ -10,9 +10,11 @@ function ScienceHarness() {
   })
 
   const update = patch => {
-    const next = { ...progress, ...patch }
-    setProgress(next)
-    window.__scienceProgress = next
+    setProgress(current => {
+      const next = { ...current, ...(typeof patch === 'function' ? patch(current) : patch) }
+      window.__scienceProgress = next
+      return next
+    })
   }
 
   return (

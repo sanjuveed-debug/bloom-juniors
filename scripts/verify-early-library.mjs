@@ -39,7 +39,7 @@ try {
   await expect(page.getByRole('button', { name: /Let.s explore/ })).toHaveCount(0)
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('yaagvi_progress_v1'))?.childInterest?.active?.moduleId)).toBe('science')
   await expect.poll(() => page.evaluate(() => window.reviewStarts)).toEqual(['science'])
-  await page.getByRole('button', { name: 'Back to adventure map', exact: true }).first().click()
+  await page.locator('.adventure-frame-nav').getByRole('button', { name: 'Home', exact: true }).click()
   await expect(page.getByRole('region', { name: 'Your next activity' })).toBeVisible()
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('yaagvi_progress_v1')))
   assert.equal(saved.totalStars, 0)

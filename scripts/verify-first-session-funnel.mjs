@@ -47,10 +47,7 @@ try {
       await expect.poll(() => requested).toBe(true)
       assert.deepEqual(await types(), ['activation_dashboard_view', 'activation_primary_tap'])
       released = true; releaseModule()
-      await page.getByRole('button', { name: /Let.*explore/ }).waitFor()
-      await page.waitForTimeout(250)
-      assert.deepEqual(await types(), ['activation_dashboard_view', 'activation_primary_tap'])
-      await page.getByRole('button', { name: /Let.*explore/ }).click()
+      await expect(page.getByRole('button', { name: /Let.*explore/ })).toHaveCount(0)
     }
     await expect.poll(types).toEqual(['activation_dashboard_view', 'activation_primary_tap', 'activation_activity_started'])
     assert.equal((await activation())[2].module, module)
@@ -74,5 +71,5 @@ try {
     assert.deepEqual(errors, [])
     await page.close()
   }
-  console.log('PASS: three actual age routers record first home/tap/rendered start once, Explore alone does not start, lazy loading/arrival wait, reload preserves original evidence, no sessions/rewards and no GA transmission.')
+  console.log('PASS: three actual age routers record first home/tap/rendered start once, Explore alone does not start, lazy loading waits then direct entry, reload preserves original evidence, no sessions/rewards and no GA transmission.')
 } finally { await browser.close() }

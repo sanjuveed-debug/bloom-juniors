@@ -26,7 +26,7 @@ try {
     await page.goto(`${origin}/test-picnic-profile.html?profile=${profile}`)
     await page.getByRole('navigation', { name: 'Child navigation' }).getByRole('button', { name: 'Explore' }).click()
     await page.locator('.child-library').getByRole('button', { name: /Number World/ }).click()
-    await page.getByRole('button', { name: 'Let’s explore →', exact: true }).click()
+    await expect(page.getByRole('button', { name: 'Let’s explore →', exact: true })).toHaveCount(0)
     await page.getByRole('button', { name: new RegExp(name) }).click()
   }
   await open('Counting')

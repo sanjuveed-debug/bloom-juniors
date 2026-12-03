@@ -6,6 +6,17 @@ import { applyShadowDiscovery } from '../src/utils/shadowDiscovery.js'
 import { applyPicnicAction } from '../src/utils/picnicProgress.js'
 import { mergeProgress } from '../src/services/cloudStore.js'
 import { applyStoryAdventure } from '../src/utils/storyAdventure.js'
+import { saveScienceDraft, completeScienceInvestigation } from '../src/utils/scienceInvestigations.js'
+
+test('unfinished Wonder Lab is a home continuation until it is completed or newer work takes priority', () => {
+  const progress = { scienceInvestigations: saveScienceDraft({}, 'science-sky-blue', { prediction: 'model', step: 1 }, 100) }
+  assert.match(resumeDiscovery(progress).note, /^Continue: Why does/)
+  assert.equal(resumeDiscovery(progress).id, 'science')
+  assert.equal(resumeDiscovery(mergeProgress({}, progress)).id, 'science')
+  assert.equal(resumeDiscovery(applyStoryAdventure(progress, { type: 'START', mode: 'watch' }, 200)).id, 'story')
+  progress.scienceInvestigations = completeScienceInvestigation(progress.scienceInvestigations, 'science-sky-blue', { completedAt: 300 }).state
+  assert.equal(resumeDiscovery(progress), null)
+})
 
 test('a first visit has no unfinished discovery', () => {
   assert.equal(resumeDiscovery(), null)

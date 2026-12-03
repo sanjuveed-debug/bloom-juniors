@@ -30,7 +30,6 @@ import { STUDY_MODULES, getArcadeUnlockStatus, getTodayStudySessions, getTodayAd
 import { PREMIUM_GATING_ENABLED, PREMIUM_FS2_MODULES } from './config/premiumContent.js'
 import { usePremium } from './hooks/usePremium'
 import PremiumLockModal from './components/PremiumLockModal'
-import RetentionSetup from './components/RetentionSetup'
 import { formatLocalDate, formatYesterdayLocalDate } from './utils/date.js'
 import { sendAutoDigest } from './utils/weeklyDigest.js'
 import { getClassroomLesson, setClassroomLesson, clearClassroomLesson } from './utils/classroomLesson.js'
@@ -863,7 +862,7 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
           profiles={profiles} activeProfileId={profileId} classroomLesson={classroomLesson} /> :
           <SimpleChildHome profileName={profileName} connected sessions={progress.sessions || []}
             progress={progress} nextId={nextAdventure(progress)} hasPicnic={Boolean(progress.picnic?.state?.report)}
-            onLaunch={id => navigate(id)} onParents={() => navigate('parent')}
+            onLaunch={id => navigate(id, 'library')} onParents={() => navigate('parent')}
             onSwitchProfiles={onSwitchProfiles} onMoreActivities={() => navigate('library')}
             guestDiscoveries={guestFound} guestImportStatus={guestImportStatus} onKeepGuest={acceptGuestImport} onSkipGuest={skipGuest} />}
       </Screen>
@@ -1197,18 +1196,6 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
         )}
       </AnimatePresence>
 
-      <RetentionSetup
-        active={screen === 'home'}
-        profileId={profileId}
-        profileName={profileName}
-        profileAgeGroup={profileAgeGroup}
-        guardianEmail={guardianEmail}
-        parentPin={parentPin}
-        verifyParentPin={verifyParentPin}
-        progress={progress}
-        onUpdateProgress={handleUpdateProgress}
-        classroomMode={classroomMode}
-      />
 
     </div>
   )

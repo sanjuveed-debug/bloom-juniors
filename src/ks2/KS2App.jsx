@@ -33,7 +33,6 @@ import { useFirstSessionFunnel } from '../hooks/useFirstSessionFunnel.js'
 import { PREMIUM_GATING_ENABLED, PREMIUM_KS2_MODULES } from '../config/premiumContent.js'
 import { usePremium } from '../hooks/usePremium'
 import PremiumLockModal from '../components/PremiumLockModal'
-import RetentionSetup from '../components/RetentionSetup.jsx'
 import { hasCompletedFirstMission } from '../utils/returnReminder.js'
 import { getStarterPathCompletion, getStarterPathState } from '../utils/starterPath.js'
 import { questionSignature, recordAdaptiveSession } from '../utils/adaptiveLearning.js'
@@ -973,17 +972,6 @@ export default function KS2App({ profileId, profileName, profileAgeGroup, onSwit
         classroomLesson={classroomLesson}
         fullAccess={hasAllAccess}
         onUpdateProgress={(patch) => update(p => ({ ...p, ...patch }))}
-      />
-      <RetentionSetup
-        profileId={profileId}
-        profileName={profileName}
-        profileAgeGroup={profileAgeGroup}
-        guardianEmail={guardianEmail}
-        parentPin={parentPin}
-        verifyParentPin={verifyParentPin}
-        progress={progress}
-        onUpdateProgress={(patch) => update(p => ({ ...p, ...patch }))}
-        classroomMode={classroomMode}
       />
       <PremiumLockModal
         show={Boolean(lockedModule)}

@@ -13,13 +13,34 @@ export const SCIENCE_FIELD_JOURNAL_ARTIFACT = {
 }
 
 export function normalizeScienceInvestigations(value = {}) {
+  const draft = value?.draft
+  const lesson = getScienceLesson(draft?.lessonId)
+  const trail = SCIENCE_INVESTIGATION_TRAILS.find(item => item.id === lesson?.trailId)
+  const unlocked = lesson && (trail.lessonIds.indexOf(lesson.id) === 0 || value?.completed?.[trail.lessonIds[trail.lessonIds.indexOf(lesson.id) - 1]])
+  const prediction = lesson?.predictionOptions.some(item => item.id === draft?.prediction) ? draft.prediction : ''
+  const evidence = lesson ? lesson.evidence.filter(item => Array.isArray(draft?.evidence) && draft.evidence.includes(item.id)).map(item => item.id) : []
+  const maxStep = !prediction ? 0 : evidence.length === lesson.evidence.length ? 3 : 2
   return {
     version: 1,
     completed: value?.completed && typeof value.completed === 'object' ? value.completed : {},
     trailBadges: value?.trailBadges && typeof value.trailBadges === 'object' ? value.trailBadges : {},
     artifact: value?.artifact?.id === SCIENCE_FIELD_JOURNAL_ARTIFACT.id ? value.artifact : null,
     updatedAt: Math.max(0, Number(value?.updatedAt) || 0),
+    draft: unlocked && Number.isFinite(draft?.updatedAt) && draft.updatedAt > 0 ? {
+      lessonId: lesson.id,
+      step: Math.min(maxStep, Number.isInteger(draft.step) ? Math.max(0, Math.min(3, draft.step)) : 0),
+      prediction, evidence,
+      reflection: ['matched', 'changed', 'question'].includes(draft.reflection) ? draft.reflection : '',
+      updatedAt: draft.updatedAt,
+    } : null,
   }
+}
+
+export function saveScienceDraft(value, lessonId, patch = {}, now = Date.now()) {
+  const current = normalizeScienceInvestigations(value)
+  if (!isScienceLessonUnlocked(current, lessonId) || !Number.isFinite(now) || now <= 0) return current
+  return normalizeScienceInvestigations({ ...current, updatedAt: Math.max(current.updatedAt, now),
+    draft: { ...(current.draft?.lessonId === lessonId ? current.draft : {}), ...patch, lessonId, updatedAt: now } })
 }
 
 export function isScienceLessonUnlocked(value = {}, lessonId) {
@@ -66,6 +87,7 @@ export function completeScienceInvestigation(value = {}, lessonId, {
     state: {
       ...current,
       completed,
+      draft: current.draft?.lessonId === lessonId ? null : current.draft,
       trailBadges: trailCompleted
         ? {
             ...current.trailBadges,
@@ -149,5 +171,6 @@ export function mergeScienceInvestigations(local = {}, cloud = {}) {
       ? (leftArtifact.earnedAt <= rightArtifact.earnedAt ? leftArtifact : rightArtifact)
       : leftArtifact || rightArtifact,
     updatedAt: Math.max(left.updatedAt, right.updatedAt),
+    draft: left.updatedAt === right.updatedAt && (!left.draft || !right.draft) ? null : left.updatedAt >= right.updatedAt ? left.draft : right.draft,
   }
 }

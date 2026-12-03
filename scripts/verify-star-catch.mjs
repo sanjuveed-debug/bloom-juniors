@@ -26,7 +26,6 @@ try {
     await page.goto(`${origin}/test-picnic-profile.html?profile=${profile}`)
     await page.getByRole('navigation', { name: 'Child navigation' }).getByRole('button', { name: 'Explore' }).click()
     await page.locator('.child-library').getByRole('button', { name: /Tricky Words|Star Catch/ }).click()
-    await page.getByRole('button', { name: /Let.*explore/ }).click()
     await expect(page.getByRole('button', { name: /Let.*explore/ })).toHaveCount(0)
   }
   const correct = page.locator('[data-companion-answer="correct"]')

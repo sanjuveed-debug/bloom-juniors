@@ -20,7 +20,7 @@ try {
     await page.goto(`${origin}/test-picnic-profile.html?profile=${profile}`)
     await page.getByRole('navigation', { name: 'Child navigation' }).getByRole('button', { name: 'Explore' }).click()
     await page.locator('.child-library').getByRole('button', { name: /Puzzle Quest/ }).click()
-    await page.getByRole('button', { name: 'Let’s explore →', exact: true }).click()
+    await expect(page.getByRole('button', { name: 'Let’s explore →', exact: true })).toHaveCount(0)
     await expect(page.getByText('Level 1: Easy Island', { exact: true })).toBeVisible()
     for (const name of ['Right', 'Right', 'Right', 'Down', 'Down', 'Down']) await page.getByRole('button', { name, exact: true }).click()
     await page.getByRole('button', { name: '▶ Go!', exact: true }).click()

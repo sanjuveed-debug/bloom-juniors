@@ -37,7 +37,6 @@ import { stopAllSpeech } from '../lib/speechController.js'
 import HighFiveDelivery from '../components/HighFiveDelivery.jsx'
 import BloomAdventureHome from '../components/BloomAdventureHome.jsx'
 import BloomQuizShow from '../components/BloomQuizShow.jsx'
-import RetentionSetup from '../components/RetentionSetup.jsx'
 import { hasCompletedFirstMission } from '../utils/returnReminder.js'
 import { getStarterPathCompletion, getStarterPathState } from '../utils/starterPath.js'
 import ToddlerChoiceAdventure from '../components/ToddlerChoiceAdventure.jsx'
@@ -1587,17 +1586,6 @@ export default function ToddlerApp({ profileId, profileName, profileAgeGroup, on
         onParent={parentPin ? () => setScreen('parent') : undefined}
         onUpdateProgress={(patch) => update(p => ({ ...p, ...patch }))}
         onWonderWorld={() => setScreen('wonderworld')}
-      />
-      <RetentionSetup
-        profileId={profileId}
-        profileName={profileName}
-        profileAgeGroup={profileAgeGroup}
-        guardianEmail={guardianEmail}
-        parentPin={parentPin}
-        verifyParentPin={verifyParentPin}
-        progress={progress}
-        onUpdateProgress={(patch) => update(p => ({ ...p, ...patch }))}
-        classroomMode={classroomMode}
       />
       <AnimatePresence>
         {rewardInfo && (

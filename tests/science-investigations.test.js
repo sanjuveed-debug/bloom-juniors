@@ -12,8 +12,57 @@ import {
   isScienceLessonUnlocked,
   mergeScienceInvestigations,
   normalizeScienceInvestigations,
+  saveScienceDraft,
 } from '../src/utils/scienceInvestigations.js'
 import { mergeProgress } from '../src/services/cloudStore.js'
+
+test('unfinished science saves only validated choices and cannot skip prediction or evidence', () => {
+  let state = saveScienceDraft({}, 'science-sky-blue', { step: 3, prediction: 'unknown', evidence: ['unknown'], reflection: 'unknown' }, 100)
+  assert.deepEqual(state.draft, { lessonId: 'science-sky-blue', step: 0, prediction: '', evidence: [], reflection: '', updatedAt: 100 })
+  state = saveScienceDraft(state, 'science-sky-blue', { prediction: 'alternative-1', step: 3, evidence: ['evidence-1', 'evidence-1', 'junk'] }, 200)
+  assert.equal(state.draft.step, 2)
+  assert.deepEqual(state.draft.evidence, ['evidence-1'])
+  state = saveScienceDraft(state, 'science-sky-blue', { step: 3, evidence: ['evidence-1', 'evidence-2', 'evidence-3'], reflection: 'changed' }, 300)
+  assert.equal(state.draft.step, 3)
+  assert.equal(state.draft.reflection, 'changed')
+  assert.deepEqual(state.completed, {})
+  assert.deepEqual(state.trailBadges, {})
+  assert.equal(state.artifact, null)
+})
+
+test('unknown/locked lessons and invalid timestamps cannot create a science draft', () => {
+  for (const id of ['bad-id', 'science-rainbow']) assert.equal(saveScienceDraft({}, id, {}, 100).draft, null)
+  for (const updatedAt of [0, -1, NaN, Infinity, '100']) {
+    assert.equal(saveScienceDraft({}, 'science-sky-blue', {}, updatedAt).draft, null)
+    assert.equal(normalizeScienceInvestigations({ draft: { lessonId: 'science-sky-blue', updatedAt } }).draft, null)
+  }
+})
+
+test('newer science draft survives cloud hydration while completion clears stale drafts in both merge orders', () => {
+  const draft = saveScienceDraft({}, 'science-sky-blue', { prediction: 'model', step: 1 }, 100)
+  assert.deepEqual(mergeProgress({}, { scienceInvestigations: draft }).scienceInvestigations.draft, draft.draft)
+  const done = completeScienceInvestigation(draft, 'science-sky-blue', { prediction: 'model', completedAt: 200 }).state
+  assert.equal(done.draft, null)
+  for (const [a, b] of [[draft, done], [done, draft]]) {
+    const merged = mergeScienceInvestigations(a, b)
+    assert.equal(merged.draft, null)
+    assert.equal(merged.completed['science-sky-blue'].completedAt, 200)
+  }
+  const replay = saveScienceDraft(done, 'science-sky-blue', { step: 0 }, 300)
+  assert.equal(mergeScienceInvestigations(done, replay).draft.lessonId, 'science-sky-blue')
+  assert.equal(completeScienceInvestigation(replay, 'science-sky-blue', { completedAt: 400 }).firstCompletion, false)
+  const tied = completeScienceInvestigation(draft, 'science-sky-blue', { completedAt: 100 }).state
+  assert.equal(mergeScienceInvestigations(draft, tied).draft, null)
+  assert.equal(mergeScienceInvestigations(tied, draft).draft, null)
+})
+
+test('starting a different investigation replaces only the unfinished draft', () => {
+  const first = saveScienceDraft({}, 'science-sky-blue', { prediction: 'model', step: 1 }, 100)
+  const second = saveScienceDraft(first, 'science-seed-tree', {}, 200)
+  assert.equal(second.draft.lessonId, 'science-seed-tree')
+  assert.equal(second.draft.prediction, '')
+  assert.equal(first.draft.lessonId, 'science-sky-blue')
+})
 
 test('science curriculum contains four connected trails of four unique investigations', () => {
   assert.equal(SCIENCE_INVESTIGATION_TRAILS.length, 4)

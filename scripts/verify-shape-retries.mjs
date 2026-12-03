@@ -21,7 +21,7 @@ try {
     await page.goto(`${origin}/test-picnic-profile.html?profile=${profile}`)
     await page.getByRole('navigation', { name: 'Child navigation' }).getByRole('button', { name: 'Explore' }).click()
     await page.locator('.child-library').getByRole('button', { name: /Shape World/ }).click()
-    await page.getByRole('button', { name: 'Let’s explore →', exact: true }).click()
+    await expect(page.getByRole('button', { name: 'Let’s explore →', exact: true })).toHaveCount(0)
     const choice = page.getByRole('button', { name: new RegExp(mode) })
     const rounds = Number((await choice.innerText()).match(/Answer (\d+) questions/)?.[1])
     await choice.click()

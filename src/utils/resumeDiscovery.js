@@ -5,6 +5,8 @@ import { normalizePicnicProgress } from './picnicProgress.js'
 import { normalizeCollection } from './collectionAdventure.js'
 import { PRACTICE_ACTIVITIES, normalizePractice } from './foundationPractice.js'
 import { normalizeStoryAdventure, STORY_BEATS } from './storyAdventure.js'
+import { normalizeScienceInvestigations } from './scienceInvestigations.js'
+import { getScienceLesson } from '../data/scienceInvestigationCurriculum.js'
 
 // Choose from saved activity state, not app-level timestamps such as login.
 // No new record is needed: the same choice can be made after cloud hydration.
@@ -14,7 +16,9 @@ export function resumeDiscovery(progress = {}) {
   const mix = normalizeMixingLab(progress.mixingLab)
   const picnic = normalizePicnicProgress(progress.picnic)
   const story = normalizeStoryAdventure(progress.storyAdventure)
+  const science = normalizeScienceInvestigations(progress.scienceInvestigations).draft
   const candidates = [
+    ...(science ? [{ id: 'science', state: { phase: 'active' }, updatedAt: science.updatedAt, note: `Continue: ${getScienceLesson(science.lessonId).question}` }] : []),
     { id: 'story', state: { phase: story.complete ? 'complete' : 'active' }, updatedAt: story.updatedAt, note: `Pick up at scene ${story.beat + 1} of ${STORY_BEATS.length}.` },
     ...Object.entries(PRACTICE_ACTIVITIES).map(([id, config]) => {
       const state = normalizePractice(progress.foundationPractice?.[id], id)

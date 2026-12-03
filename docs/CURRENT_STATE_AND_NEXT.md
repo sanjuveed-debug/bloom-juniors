@@ -1,5 +1,59 @@
 # Bloom Juniors: Current State and Next
 
+## Preserve unfinished science and remove child-menu interruptions - 2026-12-03
+
+Previous goal turn made verified production progress (3ddf892/8181e1cd). The
+next route audit reproduced Wonder Lab dropping an unfinished investigation on
+Home/reload: its prediction, clues and step lived only in the player component,
+so Home offered the Picnic. Science now keeps one current validated draft in
+scienceInvestigations, via the existing device/cloud progress path. It records
+only lesson ID, step, known choice/clue/reflection IDs and update time. Unknown
+or locked lessons and non-finite timestamps are rejected; steps cannot skip a
+missing prediction/evidence. Draft writes grant no completion, badge or reward.
+Completion clears that draft. Explicit replay creates a new draft while keeping
+the original completion time and first reward. Cloud merge uses latest science
+state; a cleared draft wins equal-time ties to avoid resurrecting stale work.
+
+Home recognizes the current science draft and shows its question with Continue.
+CuriousScience reopens that exact player step on return. The first browser
+attempt exposed another daily redirect: Home's newly offered science still
+used source choice and went to Number World. All explicit SimpleChildHome card
+choices now use the existing direct library source, respecting session/premium/
+faith checks while avoiding daily substitution and the extra arrival screen.
+The shared activity frame now says Home with a house icon rather than an
+ambiguous map symbol. Existing lifecycle scripts now expect direct entry.
+
+Those checks also reproduced a parent reminder signup dialog blocking Explore
+after a prior completion. Automatic RetentionSetup was removed from all three
+age app child surfaces. Existing PIN-protected ParentZone reminder controls,
+consent, subscriptions and delivery are unchanged. No reminder was sent or
+enabled. A late library start signal also reset DirectionalPuzzle's already
+entered route; reset now follows the level, and start-signal narration is a
+separate effect. This preserves quick child input instead of delaying tests.
+
+verify-science-resume.mjs passes real Early routing at 320/390: Home and reload
+preserve clues and reflection, completion clears the draft, and replay keeps
+original completion/no duplicate session or reward. Screenshot inspected. Five
+new unit cases bring the suite to 768. The standalone science fixture now accepts
+functional updates like the production caller. All testing uses synthetic local
+progress and controlled speech; production sync/device behavior and actual
+child engagement remain unverified. Final broader checks/release follow.
+
+The final route checks pass for direct library/Home, phonics hidden feedback and
+blending, Sound Pop retry/ten rounds, number hidden feedback/Flash Count,
+shape retry/support evidence, puzzle exit/hidden resume, and Star Catch's full
+first-response/retry run. verify-child-parent-boundary.mjs proves all three age
+profiles with previous completions can Explore without the signup popup and
+still reach reminder settings through the parent PIN; no consent/subscription
+change. verify-first-session-funnel.mjs still proves Explore itself records no
+start, a blocked lazy module has only its tap, loaded direct entry records its
+start once, and original evidence survives reload for all three age routers.
+
+Next evidence issue noticed during this audit: CuriousScience's existing first
+completion sends total:1/correct:1 regardless of prediction/reflection. This
+predates the draft work and is not evidence of assessed understanding. Audit
+its session/adaptive/parent consumers before making science accuracy claims.
+
 ## Little Stars all-activities uses the direct picture library - 2026-12-03
 
 Previous goal turn made verified production progress (5b8724a/aa8a7734). The

@@ -12,6 +12,7 @@ import {
   getScienceInvestigationView,
   isScienceLessonUnlocked,
   normalizeScienceInvestigations,
+  saveScienceDraft,
 } from '../utils/scienceInvestigations.js'
 import { trackEvent } from '../utils/analytics.js'
 
@@ -254,19 +255,24 @@ function ScienceMap({ progress, profileName, onBack, onOpenLesson, onOpenLibrary
 
 function InvestigationPlayer({ lesson, progress, profileName, onUpdateProgress, onAddStars, onBack }) {
   const saved = normalizeScienceInvestigations(progress.scienceInvestigations).completed[lesson.id]
-  const [step, setStep] = useState(saved ? 4 : 0)
-  const [prediction, setPrediction] = useState(saved?.prediction || '')
-  const [evidence, setEvidence] = useState(saved?.evidence || [])
-  const [reflection, setReflection] = useState(saved?.reflection || '')
+  const draft = normalizeScienceInvestigations(progress.scienceInvestigations).draft
+  const resuming = draft?.lessonId === lesson.id
+  const initial = resuming ? draft : saved
+  const [step, setStep] = useState(resuming ? draft.step : saved ? 4 : 0)
+  const [prediction, setPrediction] = useState(initial?.prediction || '')
+  const [evidence, setEvidence] = useState(initial?.evidence || [])
+  const [reflection, setReflection] = useState(initial?.reflection || '')
   const { speak, speaking } = useSpeech()
   const trail = SCIENCE_INVESTIGATION_TRAILS.find(item => item.id === lesson.trailId)
   const stages = ['Predict', 'Model', 'Evidence', 'Explain', 'Connect']
+  const save = patch => onUpdateProgress?.(current => ({ scienceInvestigations: saveScienceDraft(current.scienceInvestigations, lesson.id, patch) }))
 
   useEffect(() => {
     trackEvent('science_investigation_open', { lesson_id: lesson.id, trail_id: lesson.trailId })
   }, [lesson.id, lesson.trailId])
 
   const go = next => {
+    if (next < 4) save({ step: next })
     setStep(next)
     const narration = [
       `${lesson.question} What do you predict?`,
@@ -332,7 +338,7 @@ function InvestigationPlayer({ lesson, progress, profileName, onUpdateProgress, 
                 <h2 className="mt-2 font-bubble text-4xl leading-tight sm:text-5xl">{lesson.question}</h2>
                 <div className="mt-6 grid gap-3 sm:grid-cols-3">
                   {lesson.predictionOptions.map(option => (
-                    <button key={option.id} type="button" onClick={() => { setPrediction(option.id); speak(option.label) }} className="min-h-28 rounded-lg border-2 bg-white p-4 shadow-sm" style={{ borderColor: prediction === option.id ? lesson.colour : '#d2ccd4' }}>
+                    <button key={option.id} type="button" onClick={() => { setPrediction(option.id); save({ prediction: option.id }); speak(option.label) }} aria-pressed={prediction === option.id} className="min-h-28 rounded-lg border-2 bg-white p-4 shadow-sm" style={{ borderColor: prediction === option.id ? lesson.colour : '#d2ccd4' }}>
                       <span className="block text-3xl">{option.symbol}</span>
                       <span className="mt-2 block font-round text-sm font-black">{option.label}</span>
                     </button>
@@ -362,7 +368,7 @@ function InvestigationPlayer({ lesson, progress, profileName, onUpdateProgress, 
                   {lesson.evidence.map(item => {
                     const found = evidence.includes(item.id)
                     return (
-                      <button key={item.id} type="button" onClick={() => { setEvidence(current => [...new Set([...current, item.id])]); speak(item.label) }} className="min-h-36 rounded-lg border-2 bg-white p-3 shadow-sm" style={{ borderColor: found ? lesson.colour : '#d2ccd4' }}>
+                      <button key={item.id} type="button" onClick={() => { const next = [...new Set([...evidence, item.id])]; setEvidence(next); save({ evidence: next }); speak(item.label) }} aria-pressed={found} className="min-h-36 rounded-lg border-2 bg-white p-3 shadow-sm" style={{ borderColor: found ? lesson.colour : '#d2ccd4' }}>
                         <span className="block text-5xl">{item.symbol}</span>
                         <span className="mt-3 block font-round text-sm font-black">{found ? 'Found: ' : ''}{item.label}</span>
                       </button>
@@ -385,7 +391,7 @@ function InvestigationPlayer({ lesson, progress, profileName, onUpdateProgress, 
                     ['changed', 'Evidence changed my mind'],
                     ['question', 'I have another question'],
                   ].map(([id, label]) => (
-                    <button key={id} type="button" onClick={() => setReflection(id)} className="min-h-12 rounded-lg border-2 bg-white px-3 font-round text-sm font-black" style={{ borderColor: reflection === id ? lesson.colour : '#d2ccd4' }}>{label}</button>
+                    <button key={id} type="button" onClick={() => { setReflection(id); save({ reflection: id }) }} aria-pressed={reflection === id} className="min-h-12 rounded-lg border-2 bg-white px-3 font-round text-sm font-black" style={{ borderColor: reflection === id ? lesson.colour : '#d2ccd4' }}>{label}</button>
                   ))}
                 </div>
                 <button type="button" disabled={!reflection} onClick={finish} className="mt-6 min-h-12 rounded-lg px-7 font-bubble text-white disabled:opacity-40" style={{ background: lesson.colour }}>Save to my Field Journal</button>
@@ -404,7 +410,7 @@ function InvestigationPlayer({ lesson, progress, profileName, onUpdateProgress, 
                   <p className="mt-3 border-t pt-3 font-round text-sm font-bold text-[#665f69]">Talk together: {lesson.parentPrompt}</p>
                 </div>
                 <div className="mt-6 flex flex-wrap justify-center gap-3">
-                  <button type="button" onClick={() => { setStep(0); setEvidence([]); setPrediction(''); setReflection('') }} className="min-h-12 rounded-lg border-2 bg-white px-5 font-bubble" style={{ borderColor: lesson.colour, color: lesson.colour }}>Investigate again</button>
+                  <button type="button" onClick={() => { setStep(0); setEvidence([]); setPrediction(''); setReflection(''); save({ step: 0, evidence: [], prediction: '', reflection: '' }) }} className="min-h-12 rounded-lg border-2 bg-white px-5 font-bubble" style={{ borderColor: lesson.colour, color: lesson.colour }}>Investigate again</button>
                   <button type="button" onClick={onBack} className="min-h-12 rounded-lg px-6 font-bubble text-white" style={{ background: lesson.colour }}>Back to science trails</button>
                 </div>
               </div>
@@ -462,12 +468,13 @@ export default function CuriousScience({
   const theme = THEMES[avatar] || THEMES.rumi
   const { speak } = useSpeech()
   const startSignal = useModuleStart('science')
-  const [screen, setScreen] = useState('map')
-  const [lessonId, setLessonId] = useState('')
+  const state = normalizeScienceInvestigations(progress.scienceInvestigations)
+  const [screen, setScreen] = useState(state.draft ? 'lesson' : 'map')
+  const [lessonId, setLessonId] = useState(state.draft?.lessonId || '')
 
   useEffect(() => {
     if (!startSignal) return
-    speak(`Welcome to Wonder Lab, ${profileName || 'scientist'}. Choose a science trail, make a prediction, and test the evidence.`, { mood: 'celebrate' })
+    speak(state.draft ? `Continue your investigation. ${getScienceLesson(state.draft.lessonId).question}` : `Welcome to Wonder Lab, ${profileName || 'scientist'}. Choose a science trail, make a prediction, and test the evidence.`, { mood: 'celebrate' })
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [startSignal])
 
@@ -476,5 +483,8 @@ export default function CuriousScience({
     return <InvestigationPlayer lesson={activeLesson} progress={progress} profileName={profileName} onUpdateProgress={onUpdateProgress} onAddStars={onAddStars} onBack={() => setScreen('map')} />
   }
   if (screen === 'library') return <QuestionLibrary theme={theme} speak={speak} onBack={() => setScreen('map')} />
-  return <ScienceMap progress={progress} profileName={profileName} onBack={onBack} onOpenLesson={id => { setLessonId(id); setScreen('lesson') }} onOpenLibrary={() => setScreen('library')} />
+  return <ScienceMap progress={progress} profileName={profileName} onBack={onBack} onOpenLesson={id => {
+    if (!state.completed[id] && state.draft?.lessonId !== id) onUpdateProgress?.(current => ({ scienceInvestigations: saveScienceDraft(current.scienceInvestigations, id, { step: 0, prediction: '', evidence: [], reflection: '' }) }))
+    setLessonId(id); setScreen('lesson')
+  }} onOpenLibrary={() => setScreen('library')} />
 }

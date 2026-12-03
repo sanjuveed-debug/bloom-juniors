@@ -90,10 +90,14 @@ export default function DirectionalPuzzle({ avatar, progress, onAddStars, onBack
     setSequence([])
     setTrail([])
     setStatus('idle')
-    if (startSignal) speak(`Level ${level.id}: ${level.name}. Help get to the goal. Add your moves, then press Go`, { mood: 'instruct' })
     return () => { runRef.current = null; clearAll() }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [levelIndex, startSignal, clearAll])
+  }, [levelIndex, clearAll])
+
+  useEffect(() => {
+    if (startSignal) speak(`Level ${level.id}: ${level.name}. Help get to the goal. Add your moves, then press Go`, { mood: 'instruct' })
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [levelIndex, startSignal, speak])
 
   const addMove = useCallback((dir) => {
     if (running) return
