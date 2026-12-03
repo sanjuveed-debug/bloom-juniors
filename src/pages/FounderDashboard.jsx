@@ -71,7 +71,7 @@ function ActivityChart({ daily = [] }) {
       <div className="mt-2 flex flex-wrap gap-4 font-round text-xs font-bold text-slate-600">
         <span><span className="mr-1 inline-block h-2 w-2 bg-sky-500" />Registered families</span>
         <span><span className="mr-1 inline-block h-2 w-2 bg-emerald-600" />Active profiles</span>
-        <span><span className="mr-1 inline-block h-2 w-2 bg-indigo-500" />Completed activities</span>
+        <span><span className="mr-1 inline-block h-2 w-2 bg-indigo-500" />Completed sessions</span>
       </div>
     </div>
   )
@@ -239,7 +239,7 @@ export default function FounderDashboard({ onBack, onLogout, initialData = null,
         <div className="border-y border-slate-200 bg-white sm:grid sm:grid-cols-2 sm:border lg:grid-cols-7">
           <Metric label="Registered today" value={summary.registeredToday || 0} note={`${summary.totalFamilyAccounts || 0} saved families`} />
           <Metric label="Child profiles" value={summary.totalProfiles || 0} note={`${summary.newToday || 0} created today`} />
-          <Metric label="Active today" value={summary.activeToday || 0} note="Opened or completed learning" />
+          <Metric label="Active today" value={summary.activeToday || 0} note="Recorded open, story participation or session" />
           <Metric label="First mission" value={rate(summary.firstMissionRate)} note={`${summary.firstMission || 0} profiles activated`} />
           <Metric label="Day 1 return" value={rate(summary.d1?.rate)} note={`${summary.d1?.retained || 0}/${summary.d1?.eligible || 0} eligible`} />
           <Metric label="Day 3 return" value={rate(summary.d3?.rate)} note={`${summary.d3?.retained || 0}/${summary.d3?.eligible || 0} eligible`} />
@@ -248,7 +248,7 @@ export default function FounderDashboard({ onBack, onLogout, initialData = null,
           <Metric label="Day 30 return" value={rate(summary.d30?.rate)} note={`${summary.d30?.retained || 0}/${summary.d30?.eligible || 0} eligible`} />
         </div>
 
-        <p className="px-4 py-2 font-round text-xs text-slate-600">Return rates use exact calendar days after the earliest recorded open or completed activity. Profiles without recorded activity are not yet eligible. Older histories may be incomplete; compare cohorts using the same definition.</p>
+        <p className="px-4 py-2 font-round text-xs text-slate-600">Return rates use exact calendar days after the earliest recorded open, story participation or completed session. Story starts and endings count as activity; they do not add scored sessions. Profiles without recorded activity are not yet eligible. Older histories may be incomplete; compare cohorts using the same definition.</p>
 
         {Number(summary.incompleteAuthAccounts) > 0 && (
           <div className="mt-3 border border-amber-300 bg-amber-50 px-4 py-3 font-round text-xs font-bold text-amber-950">

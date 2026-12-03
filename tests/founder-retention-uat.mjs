@@ -5,12 +5,21 @@ await mkdir('tmp', { recursive: true })
 
 const baseUrl = process.env.UAT_BASE_URL || 'http://127.0.0.1:5173'
 const browser = await chromium.launch({ headless: true })
+const isolate = page => page.route('**/*', route => {
+  const url = new URL(route.request().url())
+  return url.origin === new URL(baseUrl).origin && !url.pathname.startsWith('/api/') ? route.continue() : route.abort()
+})
 try {
   const desktop = await browser.newPage({ viewport: { width: 1440, height: 1000 } })
+  await isolate(desktop)
   await desktop.goto(`${baseUrl}/test-founder-dashboard.html`, { waitUntil: 'networkidle' })
   const dashboard = desktop.getByTestId('founder-retention-dashboard')
   await dashboard.waitFor()
   assert.match(await dashboard.textContent(), /Day 1 return/)
+  const activeMetric = dashboard.getByText('Active today', { exact: true }).locator('..')
+  assert.equal(await activeMetric.locator('p').nth(1).textContent(), '5', 'the story-only return day counts alongside four other active profiles')
+  assert.match(await dashboard.textContent(), /Story starts and endings count as activity; they do not add scored sessions/)
+  assert.match(await dashboard.textContent(), /Completed sessions/)
   assert.match(await dashboard.textContent(), /Activation funnel/)
   assert.match(await dashboard.textContent(), /First-session activation/)
   assert.match(await dashboard.textContent(), /First home shown/)
@@ -53,6 +62,7 @@ try {
   assert.equal(await desktop.getByTestId('retention-feedback-d3').count(), 0)
 
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })
+  await isolate(mobile)
   await mobile.goto(`${baseUrl}/test-founder-dashboard.html`, { waitUntil: 'networkidle' })
   await mobile.getByTestId('founder-retention-dashboard').waitFor()
   const overflow = await mobile.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)

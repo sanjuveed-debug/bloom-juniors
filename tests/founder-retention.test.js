@@ -46,7 +46,7 @@ test('signup cohort filters every report input by auth signup rather than recent
   assert.equal(report.summary.totalFamilyAccounts, 1)
   assert.equal(report.summary.totalProfiles, 2)
   assert.equal(report.summary.firstMission, 1)
-  assert.deepEqual(report.summary.d1, { day: 1, eligible: 1, retained: 1, rate: 100 })
+  assert.deepEqual(report.summary.d1, { day: 1, eligible: 2, retained: 1, rate: 50 })
   assert.deepEqual(report.summary.d3, { day: 3, eligible: 0, retained: 0, rate: null })
   assert.equal(report.storyAdventure.completedProfiles, 2)
   assert.equal(report.modules.reduce((n, item) => n + item.completions, 0), 2)
@@ -96,6 +96,56 @@ test('story completion is measured separately by first mode without creating sco
   assert.equal(rows.every(row => row.progress.sessions.length === 0), true, 'report never mutates stored progress')
   assert.match(report.definitions.cohortStart, /earliest recorded open/)
   assert.match(report.definitions.retention, /Open-only profiles are eligible/)
+})
+
+test('saved story participation counts toward activity days and exact returns without scored sessions', () => {
+  const story = { beat: 0, complete: false, updatedAt: noon(29), report: { id: 'bumi-giant-shadow', at: noon(26), mode: 'watch' } }
+  const event = (type, date, module = 'bumi-giant-shadow') => ({ type, date, module, at: new Date(`${date}T12:00:00Z`).getTime() })
+  const rows = [
+    progress('story-return', [], 'user-story-return', { storyAdventure: story, retentionTelemetry: { events: [event('shadow_story_started', '2026-07-27'), event('shadow_story_completed', '2026-07-29')] } }),
+    progress('only-saved', [], 'user-only-saved', { storyAdventure: story }),
+    progress('invalid', [], 'user-invalid', { storyAdventure: { ...story, report: { ...story.report, id: 'invalid' } }, retentionTelemetry: { events: [event('shadow_story_started', '2026-07-27', 'invalid')] } }),
+  ]
+  const before = structuredClone(rows)
+  const report = buildFounderRetentionReport({ profiles: rows.map(row => profile(row.profile_id, 26)), progressRows: rows }, { now: new Date(noon(30)), timezone: 'UTC' })
+  assert.deepEqual(report.summary.d1, { day: 1, eligible: 2, retained: 1, rate: 50 })
+  assert.deepEqual(report.summary.d3, { day: 3, eligible: 2, retained: 1, rate: 50 })
+  assert.equal(report.daily.find(day => day.date === '2026-07-26').active, 2)
+  assert.equal(report.daily.find(day => day.date === '2026-07-27').active, 1)
+  assert.equal(report.daily.find(day => day.date === '2026-07-29').active, 1, 'updatedAt alone does not prove another story visit')
+  assert.equal(report.summary.firstMission, 0, 'session activation remains a separate measure')
+  assert.equal(report.daily.every(day => day.completions === 0), true, 'story participation does not create scored/session completions')
+  assert.deepEqual(rows, before)
+})
+
+test('story activity uses timestamp in the report timezone and deduplicates session/open days', () => {
+  const at = Date.parse('2026-07-26T20:30:00Z')
+  const source = { profiles: [profile('story-local', 26)], progressRows: [progress('story-local', [27], 'user-story-local', {
+    storyAdventure: { report: { id: 'bumi-giant-shadow', at: Date.parse('2026-07-26T19:30:00Z'), mode: 'play' } },
+    retentionTelemetry: { events: [
+      { type: 'shadow_story_started', module: 'bumi-giant-shadow', date: '2026-07-26', at },
+      { type: 'shadow_story_completed', module: 'bumi-giant-shadow', date: '2026-07-26', at: at + 1000 },
+      { type: 'open', date: '2026-07-27', at },
+      { type: 'shadow_story_started', module: 'bumi-giant-shadow', date: '2026-07-20', at: 0 },
+    ] },
+  })] }
+  const report = buildFounderRetentionReport(source, { now: new Date(noon(28)), timezone: 'Asia/Dubai' })
+  assert.deepEqual(report.summary.d1, { day: 1, eligible: 1, retained: 1, rate: 100 })
+  assert.equal(report.daily.find(day => day.date === '2026-07-26').active, 1)
+  assert.equal(report.daily.find(day => day.date === '2026-07-27').active, 1)
+  assert.equal(report.daily.find(day => day.date === '2026-07-27').completions, 1)
+  assert.equal(report.summary.d7.eligible, 0, 'zero timestamps cannot create a false early cohort')
+})
+
+test('a story return on day seven qualifies for D7 without being labelled a D1 return', () => {
+  const source = { profiles: [profile('story-week', 20)], progressRows: [progress('story-week', [], 'user-story-week', {
+    storyAdventure: { report: { id: 'bumi-giant-shadow', at: noon(20), mode: 'watch' } },
+    retentionTelemetry: { events: [{ type: 'shadow_story_started', module: 'bumi-giant-shadow', date: '2026-07-27', at: noon(27) }] },
+  })] }
+  const report = buildFounderRetentionReport(source, { now: new Date(noon(28)), timezone: 'UTC' })
+  assert.deepEqual(report.summary.d7, { day: 7, eligible: 1, retained: 1, rate: 100 })
+  assert.deepEqual(report.summary.d1, { day: 1, eligible: 1, retained: 0, rate: 0 })
+  assert.equal(report.summary.firstMission, 0)
 })
 
 function profile(id, day, ageGroup = 'early', userId = `user-${id}`) {

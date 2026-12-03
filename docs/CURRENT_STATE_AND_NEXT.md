@@ -1,5 +1,40 @@
 # Bloom Juniors: Current State and Next
 
+## Story participation belongs in active/return days - 2026-12-03
+
+Outcome access was revalidated: the connected Supabase project list still only
+exposes an unrelated staging project. CUA browser inventory reports its browser
+host unavailable, and the existing Edge window is minimized; no undocumented
+activation or credential extraction was attempted. Production family outcome
+totals remain unavailable. The earlier request for aggregate figures is pending.
+
+A report audit found actual saved story-start/end telemetry was used by the
+story panel but ignored by activeDates, which drives active profiles and exact
+D1/D3/D7/D14/D30 returns. A new regression reproduced two synthetic story-only
+profiles being treated as ineligible for D1 despite valid saved endings, with a
+recorded next-day story start. The report now adds valid Bumi story participation
+timestamps and the original valid saved ending to activeDates. Timestamps use
+the report timezone, consistent with completed sessions and the story panel.
+Repeated events, sessions and opens on a day count one active profile. A general
+updatedAt, invalid story ID or zero event time does not establish a visit.
+
+No stored progress, scored sessions, completion history, first-mission session
+activation, rewards, auth or sending rules are changed. The daily chart names
+its existing completion series Completed sessions; the active/return explanation
+includes story participation explicitly. Before/after return rates need this
+definition change recorded; a larger rate after repair is not retention gain.
+
+750 unit tests pass, including three new story activity/return tests covering
+exact D1/D3/D7, timezone midnight, deduplication, invalid evidence and immutable
+source rows. The signup-cohort test expectation now includes its valid story
+profile in eligible returns. Founder desktop/mobile/privacy/feedback UAT passes
+with a story-return active-count assertion and APIs/external traffic blocked.
+All data in those checks is synthetic, including the existing reactivation UI
+stub; no real email or account query was performed. Production build passes.
+Release verification pending. Signed-in production aggregate response, physical
+devices and real activation/completion/return improvement remain unverified.
+Goal stays active.
+
 ## Touch the animation: the story torch - 2026-12-03
 
 The user's daughter prefers animation. A fresh published-source comparison found

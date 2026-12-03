@@ -157,9 +157,15 @@ export function buildFounderRetentionReport({
         .filter(session => Number(session?.date) > 0 && session?.module)
         .sort((a, b) => Number(a.date) - Number(b.date))
       const activeDates = new Set(sessions.map(session => dateKey(Number(session.date), safeTimezone)).filter(Boolean))
-      normalizeRetentionTelemetry(progress.retentionTelemetry).events
+      const telemetry = normalizeRetentionTelemetry(progress.retentionTelemetry)
+      telemetry.events
         .filter(event => event.type === 'open')
         .forEach(event => activeDates.add(event.date))
+      telemetry.events
+        .filter(event => event.module === STORY_ADVENTURE_ID && event.at > 0 && ['shadow_story_started', 'shadow_story_completed'].includes(event.type))
+        .forEach(event => { const date = dateKey(event.at, safeTimezone); if (date) activeDates.add(date) })
+      const story = normalizeStoryAdventure(progress.storyAdventure)
+      if (story.report) activeDates.add(dateKey(story.report.at, safeTimezone))
       const firstAt = firstSession(sessions)
       return {
         userId: profile.user_id,
@@ -171,7 +177,7 @@ export function buildFounderRetentionReport({
         firstActiveDate: [...activeDates].sort()[0] || '',
         firstMissionDate: firstAt ? dateKey(firstAt, safeTimezone) : '',
         reminder: normalizeReturnReminder(progress.returnReminder),
-        telemetry: normalizeRetentionTelemetry(progress.retentionTelemetry),
+        telemetry,
         feedback: normalizeRetentionFeedback(progress.retentionFeedback),
       }
     })
@@ -530,8 +536,8 @@ export function buildFounderRetentionReport({
       feedbackBreakdown(children, 'd7'),
     ],
     definitions: {
-      cohortStart: 'The local calendar date of a child profile\'s earliest recorded open or completed learning session.',
-      retention: 'Exact calendar-day return after the earliest recorded activity. Open-only profiles are eligible; first-mission activation still requires a completed session.',
+      cohortStart: 'The local calendar date of a child profile\'s earliest recorded open, story participation or completed learning session.',
+      retention: 'Exact calendar-day return after the earliest recorded activity. Open-only profiles are eligible; saved story starts and endings also count as activity. First-mission activation still requires a completed session.',
       foundingPilot: 'Profiles are included only when their first app entry carries the Founding Families pilot campaign marker.',
       privacy: 'Aggregate counts only. Child names, guardian emails, and profile identifiers are never returned.',
     },
