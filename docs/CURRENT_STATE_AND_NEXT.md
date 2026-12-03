@@ -17,6 +17,18 @@ Next outcome check is whether the child can choose and start an activity from
 Home without adult navigation help, then whether she finishes or chooses another.
 No further child feedback question is needed until the family tries this release.
 
+Follow-up measurement audit: useFirstSessionFunnel and the current report readers
+were inspected. verify-first-session-funnel.mjs passes against the existing local
+dev server for all three actual age routers: Explore alone records no start,
+held lazy loading records a tap before the rendered start, reload preserves the
+original events, and navigation creates neither completions nor rewards. GA was
+captured locally, not transmitted. The 29 founder retention/pagination tests also
+pass, including separate story participation, exact return days, observed versus
+inferred activation, complete-source pagination and authenticated aggregate-only
+reporting. These synthetic checks establish instrumentation behavior in the
+covered paths; they do not supply real cohort results or child feedback. No
+application code changed and no deployment was needed for this audit.
+
 ## Guided science is participation, not a perfect test score - 2026-12-03
 
 Previous goal turn made verified production progress (b339025/5180fa40). Its next
