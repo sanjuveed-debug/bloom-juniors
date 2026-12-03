@@ -5,6 +5,9 @@ import { getFoundationSeasonWeekByLesson } from '../data/foundationSeasonCurricu
 import { normalizeStoryAdventure, STORY_BEATS } from './storyAdventure.js'
 import { normalizeShadowDiscovery } from './shadowDiscovery.js'
 import { resumeDiscovery } from './resumeDiscovery.js'
+import { normalizeCollection, COLLECTION_ADVENTURES } from './collectionAdventure.js'
+import { normalizeMarket } from './marketMission.js'
+import { getZonedDateTime, normalizeReturnReminder } from './returnReminder.js'
 
 const FALLBACK_MODULES = {
   toddler: [
@@ -50,9 +53,10 @@ export function buildPersonalizedReminder({ progress = {}, profile = {}, now = n
     ? profile.age_group
     : 'early'
   const name = cleanName(profile.name)
-  const foundation = getFoundationSeasonMapState(progress, now)
+  const reminderDate = getZonedDateTime(now, normalizeReturnReminder(progress.returnReminder).timezone).date
+  const foundation = getFoundationSeasonMapState(progress, reminderDate)
   const hasStartedFoundation = foundation.completed > 0 && !foundation.complete
-  if (hasStartedFoundation && foundation.nextLesson) {
+  if (hasStartedFoundation && foundation.canContinue && foundation.nextLesson) {
     const nextMeta = getFoundationSeasonWeekByLesson(foundation.nextLesson.id) || foundation.currentWeek
     return {
       profileId: profile.id || '',
@@ -64,11 +68,32 @@ export function buildPersonalizedReminder({ progress = {}, profile = {}, now = n
       chapter: nextMeta.title,
     }
   }
+  const lastSession = (Array.isArray(progress.sessions) ? progress.sessions : []).reduce((last, session) => Math.max(last, Number(session?.date) || 0), 0)
+  if (ageGroup === 'toddler') {
+    const picnic = normalizeCollection(progress.collectionAdventures?.tiny, 'tiny')
+    if (Number.isFinite(picnic.updatedAt) && picnic.updatedAt > 0 && picnic.updatedAt >= lastSession && picnic.state.phase !== 'complete') return {
+      profileId: profile.id || '', title: 'Your picnic shapes are saved',
+      body: `Pick up your picnic shapes at turn ${picnic.state.round + 1} of ${COLLECTION_ADVENTURES.tiny.rounds.length}, when you are ready.`,
+      target: 'tiny-picnic', moduleLabel: 'Picnic shapes', content: 'resume_toddler_picnic_shapes', chapter: '',
+    }
+  }
+  if (ageGroup === 'junior') {
+    const market = normalizeMarket(progress.marketMission)
+    if (Number.isFinite(market.updatedAt) && market.updatedAt > 0 && market.updatedAt >= lastSession && market.state.phase !== 'complete') return {
+      profileId: profile.id || '', title: 'Your market plan is saved',
+      body: {
+        plan: 'Your basket is saved. Keep planning for four friends, when you are ready.',
+        total: 'Your basket is saved. Pick up at its total cost, when you are ready.',
+        change: 'Your basket is saved. Find how many coins are left, when you are ready.',
+        reason: 'Your plan is saved. Finish explaining your choice, when you are ready.',
+      }[market.state.phase],
+      target: 'market', moduleLabel: 'The picnic budget', content: 'resume_junior_picnic_budget', chapter: '',
+    }
+  }
   if (ageGroup === 'early') {
     const story = normalizeStoryAdventure(progress.storyAdventure)
     const shadow = normalizeShadowDiscovery(progress.shadowDiscovery)
     const resume = resumeDiscovery(progress)
-    const lastSession = (Array.isArray(progress.sessions) ? progress.sessions : []).reduce((last, session) => Math.max(last, Number(session?.date) || 0), 0)
     if (resume?.id === 'story' && story.updatedAt >= lastSession) return {
       profileId: profile.id || '',
       title: 'Bumi kept your place', body: `Continue Bumi's shadow story at scene ${story.beat + 1} of ${STORY_BEATS.length}, when you are ready.`,

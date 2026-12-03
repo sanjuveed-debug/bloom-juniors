@@ -1,6 +1,9 @@
 // Actual app router; auth/profile-list boundaries are synthetic, all APIs blocked.
 import { chromium, expect } from '@playwright/test'
 import assert from 'node:assert/strict'
+import { applyCollectionAction, COLLECTION_ADVENTURES } from '../src/utils/collectionAdventure.js'
+import { applyMarketAction, marketTotals } from '../src/utils/marketMission.js'
+import { buildPersonalizedReminder, buildReminderDeepLink } from '../src/utils/personalizedReminder.js'
 const origin = process.argv[2] || 'http://127.0.0.1:5176'
 const browser = await chromium.launch({ headless: true })
 try {
@@ -10,6 +13,8 @@ try {
   await page.route('**/*', async route => {
     const url = new URL(route.request().url())
     if (url.origin !== origin || url.pathname.startsWith('/api/')) return route.abort()
+    if (url.pathname === '/src/lib/supabase.js') return route.fulfill({ contentType: 'application/javascript', body: 'export const isSupabaseConfigured=false;export const supabase={auth:{getSession:async()=>({data:{session:null}})}}' })
+    if (url.pathname === '/src/hooks/useSpeech.js') return route.fulfill({ contentType: 'application/javascript', body: 'const noop=()=>{};export function useSpeech(){return {speak:(_text,options={})=>queueMicrotask(()=>options.onEnd?.()),stopSpeaking:noop,primeSpeech:noop,listen:noop,stopListening:noop,speaking:false,listening:false}}' })
     if (url.pathname === '/src/hooks/useGuardian.js') return route.fulfill({ contentType: 'application/javascript', body: `
       import React from '/node_modules/.vite/deps/react.js'; const {useState}=React;
       export function useGuardian(){const [signedIn,setSignedIn]=useState(true);return {
@@ -88,6 +93,80 @@ try {
     assert.equal(await page.evaluate(() => localStorage.getItem('review-active-child')), id)
   }
 
+  for (const age of ['toddler', 'junior']) {
+    const id = age === 'toddler' ? 'younger' : 'older'
+    const name = age === 'toddler' ? 'Synthetic Younger' : 'Synthetic Older'
+    let saved = { totalStars: 9, sessions: [] }
+    const at = Date.now() - 1000
+    if (age === 'toddler') {
+      saved = applyCollectionAction(saved, 'tiny', { type: 'CHOOSE', index: 0 }, at)
+      saved = applyCollectionAction(saved, 'tiny', { type: 'NEXT' }, at + 1)
+      saved = applyCollectionAction(saved, 'tiny', { type: 'HELP' }, at + 2)
+      saved = applyCollectionAction(saved, 'tiny', { type: 'CHOOSE', index: 0 }, at + 3)
+    } else {
+      for (const item of ['apple', 'water']) for (let n = 0; n < 4; n++) saved = applyMarketAction(saved, { type: 'QUANTITY', id: item, delta: 1 }, at)
+      saved = applyMarketAction(saved, { type: 'CHECK_PLAN' }, at + 1)
+      saved = applyMarketAction(saved, { type: 'HELP' }, at + 2)
+      saved = applyMarketAction(saved, { type: 'ANSWER', value: '7' }, at + 3)
+    }
+    const recommendation = buildPersonalizedReminder({ progress: saved, profile: { id, name, age_group: age } })
+    const search = new URL(buildReminderDeepLink(recommendation, 'return_reminder')).search.slice(1)
+    const read = () => page.evaluate(id => JSON.parse(localStorage.getItem(`eduapp_progress_${id}`)), id)
+    await page.evaluate(({ id, saved }) => {
+      localStorage.setItem(`eduapp_progress_${id}`, JSON.stringify(saved))
+      localStorage.setItem('review-active-child', 'child-b')
+    }, { id, saved })
+    await page.goto(`${origin}/?${search}`)
+    await expect(choose).toBeVisible()
+    await page.getByRole('button', { name: `Continue for ${name}`, exact: true }).click()
+    await page.waitForURL(url => !url.searchParams.has('target'))
+    assert.equal(new URL(page.url()).searchParams.get('utm_source'), 'return_reminder')
+    if (age === 'toddler') {
+      await expect(page.getByRole('heading', { name: 'Find another napkin', exact: true })).toBeVisible()
+      const resumed = await read()
+      assert.deepEqual(resumed.collectionAdventures.tiny.state, saved.collectionAdventures.tiny.state)
+      assert.equal(resumed.sessions.length, 0)
+      assert.equal(resumed.totalStars, 9)
+      for (let round = 1; round < 4; round++) {
+        const config = COLLECTION_ADVENTURES.tiny.rounds[round]
+        const kind = config.labels[config.targets.indexOf(1)]
+        const label = config.mode === 'sort' ? `${kind === 'plate' ? 'Round' : 'Square'} mat` : `Choose ${kind}`
+        await page.getByRole('button', { name: label, exact: true }).click()
+        await page.getByRole('button', { name: round === 3 ? /Our picnic is ready/ : /Next picture/ }).click()
+      }
+      await expect(page.getByRole('heading', { name: 'Our picnic is ready!', exact: true })).toBeVisible()
+      const result = await read()
+      assert.equal(result.sessions.length, 1)
+      assert.equal(result.totalStars, 9)
+      assert.equal(result.collectionAdventures.tiny.state.report.firstTryCorrect, 3)
+      assert.equal(result.collectionAdventures.tiny.state.report.supportedCorrect, 1)
+    } else {
+      await expect(page.getByLabel('Total cost in coins')).toHaveValue('7')
+      const resumed = await read()
+      assert.deepEqual(resumed.marketMission.state, saved.marketMission.state)
+      assert.equal(resumed.sessions.length, 0)
+      assert.equal(resumed.totalStars, 9)
+      const cost = marketTotals(saved.marketMission.state.counts).cost
+      await page.getByLabel('Total cost in coins').fill(String(cost))
+      await page.getByRole('button', { name: 'Check my answer', exact: true }).click()
+      await page.getByLabel('Coins left', { exact: true }).fill(String(12 - cost))
+      await page.getByRole('button', { name: 'Check my answer', exact: true }).click()
+      await page.locator('.market-reasons button').first().click()
+      await expect(page.getByRole('heading', { name: 'Your plan adds up.', exact: true })).toBeVisible()
+      const result = await read()
+      assert.equal(result.sessions.length, 1)
+      assert.equal(result.totalStars, 9)
+      assert.equal(result.sessions[0].firstTryCorrect, 1)
+      assert.equal(result.sessions[0].supportedCorrect, 1)
+    }
+    const ending = await read()
+    await page.goto(`${origin}/?${search}`)
+    await expect(page.getByRole('button', { name: 'Choose another activity', exact: true })).toBeVisible()
+    assert.equal((await read()).sessions.length, ending.sessions.length)
+    await page.getByRole('button', { name: 'Choose another activity', exact: true }).click()
+    await expect(page.getByRole('heading', { name: 'What shall we try?', exact: true })).toBeVisible()
+  }
+
   await page.evaluate(() => localStorage.setItem('review-active-child', 'child-b'))
   await open('target=story&profile=child-a&classroom=1')
   await expect(page.getByRole('heading', { name: 'Return through your class roster' })).toBeVisible()
@@ -97,5 +176,5 @@ try {
   assert.equal(await page.evaluate(() => localStorage.getItem('review-active-child')), 'child-b', 'classroom dismissal never switches pupils or opens the roster')
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
   assert.deepEqual(errors, [])
-  console.log('PASS: real router recipient choice before child mount, own-profile selection, unknown/other account, legacy age-filtered choice, matching active child, invalid-age rejection and classroom no-switch; synthetic auth only')
+  console.log('PASS: real router recipient choice before child mount, own-profile/age checks, saved picnic/market work and support, one completion after resume, stale-link replay safety, Explore continuation and classroom no-switch; synthetic auth/data/voice only')
 } finally { await browser.close() }

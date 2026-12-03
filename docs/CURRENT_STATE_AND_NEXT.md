@@ -1,5 +1,43 @@
 # Bloom Juniors: Current State and Next
 
+## Return reminders resume the current home activities - 2026-12-03
+
+The reminder selector and safe return-target lists did not include the current
+Tiny picnic-shape activity or Junior market. New tests reproduced an unfinished
+picnic receiving an unrelated alphabet recommendation. A valid, recent saved
+picnic/market now gets a profile-scoped return link to its actual saved activity,
+with a turn/step-specific explanation. Only toddler profiles accept tiny-picnic;
+only junior profiles accept market. Existing recipient/profile choice, wrong-age
+rejection, classroom behavior, analytics URL sanitizing, consent, verified
+recipient checks, provider idempotency and delivery quotas are retained.
+
+The selectors use the existing normalizers and activity timestamps. Unstarted,
+invalid, non-finite, completed or superseded saved work does not become a resume
+recommendation. An explicitly started replay can resume while retaining the
+original report. Available Foundation Season work still has priority. A second
+regression reproduced a reminder advertising tomorrow's locked Foundation
+question after today's completion. Foundation recommendations now require the
+same canContinue state as the actual map, evaluated in the saved reminder
+timezone. Dubai/Honolulu cases cover both sides of UTC midnight. No progress,
+reward, history, preference or sending-rule migration is performed.
+
+The verification story is recommendation -> rendered email URL -> parent/profile
+selection -> the correct age router -> the saved activity -> one completion ->
+Explore. 746 unit tests pass, with seven new reminder/eligibility cases. The
+targeted reminder tests additionally check rendered email body/link and all four
+market step descriptions. The expanded real-router return browser check passes
+with synthetic auth/profile/cloud boundaries and controlled voice: saved picnic
+turn, retry/help evidence, market basket/typed answer/help, URL consumption and
+attribution, no award on entry, one completion after continuing, original support
+evidence/reward preservation, old-link reopening without duplicate history, and
+the picture-card library afterward. Existing foreign-account/age/classroom
+cases also pass. Provider requests and external/cloud traffic are blocked; no
+real reminder was sent. Production build and public account-config preflight pass.
+
+Release verification pending. Actual signed-in production cloud return, email/
+push delivery, physical devices and improvements in family return use remain
+unverified. Current founder outcome figures are still requested. Goal stays active.
+
 ## Public canonical audit and corrected parent document pages - 2026-12-03
 
 A read-only connected-mail review found historical Search Console notices for

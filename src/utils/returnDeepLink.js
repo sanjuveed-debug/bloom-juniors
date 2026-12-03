@@ -1,7 +1,7 @@
 const RETURN_TARGETS = {
-  toddler: new Set(['colours', 'shapes', 'numbers', 'animals', 'fruits', 'bodyparts', 'alphabet', 'quizshow', 'wonderwhy']),
+  toddler: new Set(['colours', 'shapes', 'numbers', 'animals', 'fruits', 'bodyparts', 'alphabet', 'quizshow', 'wonderwhy', 'tiny-picnic']),
   early: new Set(['phonics', 'math', 'tricky', 'story', 'shapes', 'logic', 'wonderwhy', 'shadow-discovery']),
-  junior: new Set(['timestables', 'fractions', 'reading', 'spelling', 'wordproblems', 'grammar', 'science', 'worldmap', 'spirituality', 'piggybank', 'exercise', 'wonderwhy']),
+  junior: new Set(['timestables', 'fractions', 'reading', 'spelling', 'wordproblems', 'grammar', 'science', 'worldmap', 'spirituality', 'piggybank', 'exercise', 'wonderwhy', 'market']),
 }
 
 export function getReturnLinkRequest(search = globalThis.location?.search || '') {
