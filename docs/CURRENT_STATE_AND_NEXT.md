@@ -1,5 +1,39 @@
 # Bloom Juniors: Current State and Next
 
+## Touch the animation: the story torch - 2026-12-03
+
+The user's daughter prefers animation. A fresh published-source comparison found
+Khan Kids distinguishes read-aloud books from interactive reading lessons:
+https://khankids.zendesk.com/hc/en-us/articles/4409036780955-Learn-more-about-the-books-in-the-Khan-Academy-Kids-app .
+Pok Pok describes gentle animation and child-controlled play:
+https://playpokpok.com/faqs/ . Arya's current developer listing emphasizes
+cultural stories, narration, personalized stories and bedtime-player controls:
+https://play.google.com/store/apps/details?id=com.bosc.arya.bedtime.story .
+These are published descriptions, not hands-on comparative testing or evidence
+that competitors lack a feature. The Arya listing does not establish which
+animation the daughter watched. No competitor content or art was copied.
+
+Bloom's observed gap was more specific: its interactive story torch was moved
+through controls below the picture. Play scenes 4 and 6 now offer a visible
+44px drag ring directly on the torch, implemented as a native range control
+with keyboard support, name/value text and a visible instruction. Direct changes
+update torch and shadow geometry immediately; the fixed paper stays the same
+size. Existing buttons, separate range, guided/watch demonstration easing and
+Bumi reactions remain. No new animation loop, dependency, reward or stored
+field was added. Preview, watch, pause/hidden, other scenes and ending have no
+picture control. Existing reducers still decide whether an experiment was tried.
+
+747 unit tests and the production build pass. New verify-story-touch.mjs checks
+browser touch movement/cancellation and next-frame shadow geometry, mouse
+clamping, keyboard Home/End, fixed paper, pause/resume, watch exclusion, saved
+state and 320px reduced-motion/390px/1366px fit. The mobile stage screenshot was
+visually inspected for ring/torch alignment. Existing verify-story-direction.mjs
+passes camera direction, pause/hidden freezing, button/keyboard experiments,
+play ending and controlled watch replay. Voice/APIs/external traffic are blocked
+or controlled; no account or completion was created in the direct-touch check.
+Release verification pending. Physical Safari/Android touch feel and real-child
+completion/return improvement remain unverified. Goal stays active.
+
 ## Early family settings cover maps and stale recommendations - 2026-12-03
 
 The ages 4-6 audit found the analogous gap after the Junior repair: Temple Isle

@@ -76,7 +76,8 @@ export default function StoryAdventure({ progress = {}, update, onBack, onLibrar
     </header>
     <div className="story-adventure-shell">
       <div className="story-adventure-heading"><p>EPISODE 01 · LIGHT & SHADOW</p><h1>{STORY_ADVENTURE_TITLE}</h1><p>A tiny paper rabbit. An enormous surprise.</p></div>
-      <StoryShadowStage position={state.position} off={off} scene={state.beat} tested={state.tested} pose={beat.pose} talking={speaking} paused={!playing || hidden || state.complete}/>
+      <StoryShadowStage position={state.position} off={off} scene={state.beat} tested={state.tested} pose={beat.pose} talking={speaking} paused={!playing || hidden || state.complete}
+        onPositionChange={playing && !hidden && !state.complete && state.mode === 'play' && [3, 5].includes(state.beat) ? position => dispatch({ type: 'MOVE', position }) : undefined}/>
       {!playing && !state.complete ? <section className="story-adventure-start" aria-label="Choose how to enjoy the story">
         <div><p className="story-eyebrow">A STORY YOU CAN STEP INTO</p><h2>{state.updatedAt ? 'Ready for the next bit?' : 'Bumi has a mystery for you.'}</h2><p>Listen to the story, or help Bumi make the shadows change.</p></div>
         <div className="story-start-actions"><button className="story-primary" onClick={() => start('play')}><span aria-hidden="true">▷</span> {state.updatedAt ? 'Continue & play' : 'Play the story'}<small>You control the torch</small></button><button className="story-secondary" onClick={() => start('watch')}><span aria-hidden="true">♫</span> Watch & listen<small>The story plays itself</small></button></div>

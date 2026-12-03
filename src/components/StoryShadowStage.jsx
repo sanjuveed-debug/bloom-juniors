@@ -17,7 +17,7 @@ const SHOTS = [
   { actor: 'translate(0%, 0%) rotate(0deg)', look: 'audience' },
 ]
 
-export default function StoryShadowStage({ position = 0, off = false, pose = 'idle', talking = false, paused = false, preview = false, scene = 2, tested = false }) {
+export default function StoryShadowStage({ position = 0, off = false, pose = 'idle', talking = false, paused = false, preview = false, scene = 2, tested = false, onPositionChange }) {
   const id = useId().replace(/:/g, '')
   const reduced = useReducedMotion()
   const stage = useRef(null)
@@ -62,7 +62,7 @@ export default function StoryShadowStage({ position = 0, off = false, pose = 'id
   const current = useRef(position)
   useEffect(() => {
     if (reduced || preview) { current.current = position; setDisplayPosition(position); return }
-    if (paused) return
+    if (paused || current.current === position) return
     // A content demonstration: geometry must update together, rather than stretching a static shadow.
     const animation = animate(current.current, position, { duration: .65, ease: [.77, 0, .175, 1], onUpdate: value => {
       current.current = value
@@ -71,6 +71,13 @@ export default function StoryShadowStage({ position = 0, off = false, pose = 'id
     return () => animation.stop()
   }, [position, reduced, paused, preview])
   const { lightX, scale } = storyShadowGeometry(displayPosition)
+  const moveTorch = event => {
+    const value = Number(event.target.value)
+    // Direct manipulation follows the finger; button/watch demonstrations keep their easing.
+    current.current = value
+    setDisplayPosition(value)
+    onPositionChange(value)
+  }
   return <div ref={stage} data-story-scene={scene} className={`story-stage${paused ? ' is-paused' : ''}${preview ? ' is-preview' : ''}`}>
     <div ref={camera} className="story-stage-camera" data-testid="story-camera">
     <svg viewBox="0 0 900 490" role="img" aria-label={off ? 'The torch is off. The paper rabbit is still there, but its torch shadow has disappeared.' : `A small paper rabbit blocks torch light. Its shadow on the wall is ${position > 50 ? 'big' : 'small'}.`}>
@@ -110,6 +117,12 @@ export default function StoryShadowStage({ position = 0, off = false, pose = 'id
       <g transform="translate(67 410) rotate(-8)"><rect width="77" height="13" rx="4" fill="#bd888c"/><rect x="7" y="-13" width="73" height="12" rx="3" fill="#e0b86d"/><rect x="2" y="-27" width="68" height="13" rx="3" fill="#7ea998"/></g>
     </svg>
     </div>
+    {onPositionChange && !preview && !paused && !off && <>
+      <input className="story-stage-torch-control" type="range" min="0" max="100" value={position}
+        aria-label="Move torch in the picture" aria-valuetext={`${position}% closer to the paper rabbit`}
+        aria-describedby={`${id}-torch-hint`} onChange={moveTorch}/>
+      <span id={`${id}-torch-hint`} className="story-stage-torch-hint">Drag the torch ↔</span>
+    </>}
     <div ref={actor} className="story-stage-bumi" data-testid="story-actor">
       <BumiCharacter state={actingPose} reactionKey={`${scene}-${actingPose}-${off}`} size="100%" talking={talking} paused={paused} attentionTarget={attentionTarget} autoIdle={1600}/>
     </div>
