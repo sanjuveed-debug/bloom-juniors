@@ -56,6 +56,19 @@ and personalization; do not assume this is the exact animated experience the
 daughter means. Prioritize visible actions and her next actual reaction over
 claiming competitive advantage from additional features. Release checks follow.
 
+Source 5b8724a is pushed and deployed as aa8a7734 to bloomjuniors.com. All 759
+unit tests, production build, seven-entry static guest graph, account-config
+zero-row preflight, mobile player/navigation, direct touch, full story router,
+guest import, conversion, connected adventures, drag, finish and companion
+checks pass. Live shared/all-age bundles match the tested build byte-for-byte,
+account config matches, and guest/Junior entry plus service worker and fixture
+exclusion pass. Public mobile story ending, account/free links and reload/replay
+pass with voice blocked. All seven live guest entries and on-demand Parent Setup
+also pass with APIs/external requests blocked (story decoded JS 328,054 bytes).
+No production account was created or private record
+read. Main live entry is /assets/main-wr0venA3.js. Signed-in production/device
+playback and child enjoyment remain unverified; the success goal stays active.
+
 ## Junior picnic planning has a visible four-friend model - 2026-12-03
 
 The market mission asked for fruit and a drink for four friends, but its basket
