@@ -1,6 +1,8 @@
 import MarketMission, { MarketHome } from './MarketMission.jsx'
 import { applyMarketAction } from '../utils/marketMission.js'
 import React, { useState, useCallback, useMemo, useEffect, useRef } from 'react'
+const BumiMission = React.lazy(() => import('../modules/BumiMission.jsx'))
+import { isBumiMission } from '../utils/bumiMissionContent.js'
 import { motion, AnimatePresence } from 'framer-motion'
 import confetti from '../lib/celebrate.js'
 import { useProgress } from '../hooks/useProgress'
@@ -653,7 +655,7 @@ export default function KS2App({ profileId, profileName, profileAgeGroup, onSwit
   }, [progressReady])
   const gatedNavigate = useCallback((to, interestSource = 'choice') => {
     if (to === 'spirituality' && !faithAvailable) { setModuleArrival(null); setScreen('library'); return }
-    if (to === 'market' || SECTIONS.some(section => section.modules.some(module => module.id === to))) activityTapped(to)
+    if (to === 'market' || to==='bumi-missions' || isBumiMission(to) || SECTIONS.some(section => section.modules.some(module => module.id === to))) activityTapped(to)
     if (!hasAllAccess && PREMIUM_KS2_MODULES.has(to)) { setLockedModule(to); return }
     stopAllSpeech('navigation')
     if (DAILY_STUDY_MODULES.includes(to) || ['piggybank','games','exercise'].includes(to)) {
@@ -824,9 +826,11 @@ export default function KS2App({ profileId, profileName, profileAgeGroup, onSwit
     window.dispatchEvent(new CustomEvent('bloom:game-complete',{detail:{module:'exercise',stars:3,eventId,reward,firstMission}}))
   }, [update, todayKey, profileId, progress])
 
+  if(!progressReady&&(SECTIONS.some(section=>section.modules.some(module=>module.id===screen))||screen==='bumi-missions'||isBumiMission(screen)))return <main className="grid min-h-screen place-content-center gap-5 bg-[#eef3e6] p-6 text-center"><p role="status">Bumi is finding your saved place...</p><button className="min-h-12 rounded-xl bg-white px-6 font-bold" onClick={()=>gatedNavigate('home')}>Home</button></main>
   if (!classroomMode && screen === 'market') {
     return <VoiceContext.Provider value="en-GB-SoniaNeural"><ActivityReady moduleId="market" onReady={activityStarted}><MarketMission progress={progress} update={update} onNext={id => gatedNavigate(id, 'library')} onExplore={() => gatedNavigate('library')} onBack={() => gatedNavigate('home')} /></ActivityReady></VoiceContext.Provider>
   }
+  if (screen==='bumi-missions'||isBumiMission(screen))return <VoiceContext.Provider value="en-GB-SoniaNeural"><React.Suspense fallback={<p role="status">Getting Bumi’s adventure ready...</p>}><ActivityReady moduleId={screen} onReady={activityStarted}><BumiMission key={screen} id={screen} ageGroup="junior" progress={progress} update={update} onBack={()=>gatedNavigate('home')} onLaunch={id=>gatedNavigate(id,'library')}/></ActivityReady></React.Suspense></VoiceContext.Provider>
   if (screen === 'spirituality' && !progressReady) return <p role="status">Loading your saved choices...</p>
   if ((!classroomMode && screen === 'library') || (screen === 'spirituality' && !faithAvailable)) return <VoiceContext.Provider value="en-GB-SoniaNeural"><ActivityLibrary ageGroup="junior" progress={progress}
     onLaunch={id => gatedNavigate(id, 'library')} onHome={() => gatedNavigate('home')} onGuided={() => gatedNavigate('journey')}
@@ -897,7 +901,7 @@ export default function KS2App({ profileId, profileName, profileAgeGroup, onSwit
     setShowCountryLibrary(false)
     setScreen('home')
   }
-  const props = { theme, onBack: goHome }
+  const props = { theme, onBack: goHome, progress, update }
 
   const p = (id) => progress[id]?.played || 0
 

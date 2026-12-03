@@ -1,3 +1,5 @@
+import QuestionFreshness from '../../components/QuestionFreshness.jsx'
+import { useQuestionHistory } from '../../hooks/useQuestionHistory.js'
 import React, { useState, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import confetti from '../../lib/celebrate.js'
@@ -56,19 +58,20 @@ const shuffleTypes = (correct, harder = false) => {
 // Level 1 is the four basic word classes. Level 2 (fourth play) adds
 // conjunctions, pronouns and prepositions. Level 3 (seventh play) adds the
 // same word doing different jobs, which has to be read in its sentence.
-function getQuestions(played) {
+const memoryKey = question => `${question.sentence.join(' ')}|${question.target}`
+function getQuestions(played, history) {
   const level = juniorLevel(played)
   const pool = [
     ...QUESTIONS.map(question => ({ ...question, level: 1 })),
     ...HARDER_QUESTIONS.map(question => ({ ...question, level: 2 })),
     ...MORE_GRAMMAR,
   ]
-  const questions = pickByLevel(pool, { played, seed: dailySeedFor('grammar'), size: level === 1 ? 10 : 12, keyOf: question => `${question.sentence.join(' ')}|${question.target}` })
+  const questions = pickByLevel(pool, { played, seed: dailySeedFor('grammar'), size: level === 1 ? 10 : 12, keyOf: memoryKey, history, moduleId: 'junior-grammar' })
   return { questions, harder: level > 1 }
 }
 
-export default function GrammarModule({ theme, onDone, onBack, played = 0 }) {
-  const [{ questions, harder }] = useState(() => getQuestions(played))
+export default function GrammarModule({ theme, onDone, onBack, played = 0, progress = {}, update }) {
+  const [{ questions, harder }] = useState(() => getQuestions(played,progress.learningHistory))
   const [q, setQ] = useState(0)
   const [score, setScore] = useState(0)
   const [feedback, setFeedback] = useState(null)
@@ -76,6 +79,7 @@ export default function GrammarModule({ theme, onDone, onBack, played = 0 }) {
   const [opts] = useState(() => questions.map(qq => shuffleTypes(qq.type, harder)))
   const typeColors = harder ? HARDER_TYPE_COLORS : TYPE_COLORS
   const curr = questions[q]
+  const recordQuestion=useQuestionHistory('junior-grammar',curr?memoryKey(curr):null,update)
   const lockedRef = useRef(false)
   const completedRef = useRef(false)
   const missedRef = useRef(false)
@@ -97,6 +101,7 @@ export default function GrammarModule({ theme, onDone, onBack, played = 0 }) {
     if (lockedRef.current || completedRef.current) return
     lockedRef.current = true
     const correct = type === curr.type
+    recordQuestion({firstTry:correct&&!missedRef.current})
     const ns = score + (correct && !missedRef.current ? 1 : 0)
     setScore(ns)
     if (!correct) missedRef.current = true
@@ -135,6 +140,7 @@ export default function GrammarModule({ theme, onDone, onBack, played = 0 }) {
 
       <div className="flex-1 flex flex-col items-center justify-center px-5 gap-6">
         <InteractiveYaagvi reaction={yaagviReaction} placement="strip" className="max-w-sm" />
+        <QuestionFreshness moduleId="junior-grammar" ids={questions.map(memoryKey)} progress={progress}/>
         <p className="font-round text-white/60 text-sm text-center">Move the glowing word, then choose the job it does.</p>
 
         {/* Sentence with highlighted target word */}

@@ -24,6 +24,8 @@ import { normalizeRetentionFeedback } from '../utils/retentionFeedback.js'
 import { normalizeHomeToWorld } from '../utils/homeToWorld.js'
 import { normalizeAvatarWorkshop } from '../utils/avatarWorkshop.js'
 import { mergeFoundationPractice } from '../utils/foundationPractice.js'
+import { mergeLearningHistory } from '../utils/learningHistory.js'
+import { mergeBumiMissions } from '../utils/bumiMissions.js'
 
 function getStorageKey(profileId) {
   if (profileId) return `eduapp_progress_${profileId}`
@@ -172,6 +174,8 @@ export function hydrateProgressData(parsed = {}) {
     homeToWorld: normalizeHomeToWorld(source.homeToWorld),
     avatarWorkshop: normalizeAvatarWorkshop(source.avatarWorkshop),
     foundationPractice: mergeFoundationPractice(source.foundationPractice),
+    learningHistory: mergeLearningHistory(source.learningHistory),
+    bumiMissions: mergeBumiMissions(source.bumiMissions),
     treasureCollection: {
       ...defaultProgress.treasureCollection,
       ...(source.treasureCollection || {}),

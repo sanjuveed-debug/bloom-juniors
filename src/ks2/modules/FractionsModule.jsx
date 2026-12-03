@@ -1,3 +1,5 @@
+import QuestionFreshness from '../../components/QuestionFreshness.jsx'
+import { useQuestionHistory } from '../../hooks/useQuestionHistory.js'
 import React, { useState, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import confetti from '../../lib/celebrate.js'
@@ -74,22 +76,24 @@ const HARDER_QUESTIONS = [
 // The written questions above plus a fresh set built from new numbers each
 // play, so a replay is not the same ten questions. Harder kinds join from the
 // fourth play (level 2) and the seventh (level 3). See juniorContent.js.
-function getQuestions(played) {
+const memoryKey = question => question.id || `${question.q}|${question.n}|${question.d}|${question.ans}`
+function getQuestions(played, history) {
   const seed = dailySeedFor('fractions')
   const pool = [
     ...EASY_QUESTIONS.map(question => ({ ...question, level: 1 })),
     ...HARDER_QUESTIONS.map(question => ({ ...question, level: 2 })),
     ...generateFractionQuestions(seed, played),
   ]
-  return pickByLevel(pool, { played, seed, size: played < 3 ? 10 : 12, keyOf: question => question.id || `${question.q}|${question.n}|${question.d}|${question.ans}` })
+  return pickByLevel(pool, { played, seed, size: played < 3 ? 10 : 12, keyOf: memoryKey, history, moduleId: 'junior-fractions' })
 }
 
-export default function FractionsModule({ theme, onDone, onBack, played = 0 }) {
-  const [questions] = useState(() => getQuestions(played))
+export default function FractionsModule({ theme, onDone, onBack, played = 0, progress = {}, update }) {
+  const [questions] = useState(() => getQuestions(played,progress.learningHistory))
   const [q, setQ] = useState(0)
   const [score, setScore] = useState(0)
   const [feedback, setFeedback] = useState(null)
   const current = questions[q]
+  const recordQuestion=useQuestionHistory('junior-fractions',current?memoryKey(current):null,update)
   const lockedRef = useRef(false)
   const completedRef = useRef(false)
   const missedRef = useRef(false)
@@ -108,6 +112,7 @@ export default function FractionsModule({ theme, onDone, onBack, played = 0 }) {
     if (lockedRef.current || completedRef.current) return
     lockedRef.current = true
     const correct = ans == current.ans
+    recordQuestion({firstTry:correct&&!missedRef.current})
     const ns = score + (correct && !missedRef.current ? 1 : 0)
     setScore(ns)
     if (!correct) missedRef.current = true
@@ -146,6 +151,7 @@ export default function FractionsModule({ theme, onDone, onBack, played = 0 }) {
 
       <div className="flex-1 flex flex-col items-center justify-center px-6 gap-6">
         <InteractiveYaagvi reaction={yaagviReaction} placement="strip" className="max-w-sm" />
+        <QuestionFreshness moduleId="junior-fractions" ids={questions.map(memoryKey)} progress={progress}/>
         <div className="w-full max-w-sm"><MathsPlayground initialMode="fractions"/></div>
         <div className="w-full max-w-sm p-6 rounded-3xl text-center" style={{ background: theme.card, border: `1px solid ${theme.primary}40` }}>
           <p className="font-bubble text-white text-xl mb-5" style={{ textShadow: `0 0 15px ${theme.glow}` }}>

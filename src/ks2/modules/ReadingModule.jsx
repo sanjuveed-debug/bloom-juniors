@@ -1,3 +1,6 @@
+import QuestionFreshness from '../../components/QuestionFreshness.jsx'
+import { useQuestionHistory } from '../../hooks/useQuestionHistory.js'
+import { pickFreshQuestions } from '../../utils/learningHistory.js'
 import React, { useState, useRef, useEffect, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import confetti from '../../lib/celebrate.js'
@@ -41,7 +44,7 @@ const PASSAGES = [
 
 const TYPE_BADGE = { literal: '📖 Literal', inference: '💭 Inference', vocabulary: '📝 Vocabulary', deep: '🧠 Big idea' }
 
-export default function ReadingModule({ theme, onDone, onBack, progress = {}, profileName = 'Explorer', played = 0 }) {
+export default function ReadingModule({ theme, onDone, onBack, progress = {}, profileName = 'Explorer', played = 0, update }) {
   const [phase, setPhase] = useState('pick') // pick | read | quiz | result
   const [passage, setPassage] = useState(null)
   const [q, setQ] = useState(0)
@@ -64,7 +67,7 @@ export default function ReadingModule({ theme, onDone, onBack, progress = {}, pr
         .map((question, index) => ({ ...question, opts: seededShuffle(question.opts, (seed + index * 17 + 1) >>> 0) }))
       return { ...item, questions }
     })
-    return [buildJuniorPersonalisedPassage(progress, profileName), ...library]
+    return pickFreshQuestions([buildJuniorPersonalisedPassage(progress, profileName), ...library],{history:progress.learningHistory,moduleId:'junior-reading',keyOf:item=>item.id,seed:dailySeedFor('reading-library')})
   }, [progress, profileName, played])
 
   const { reaction: yaagviReaction, react: reactYaagvi } = useYaagviReactions({
@@ -75,6 +78,9 @@ export default function ReadingModule({ theme, onDone, onBack, progress = {}, pr
   useEffect(() => () => { timersRef.current.forEach(clearTimeout); timersRef.current = [] }, [])
 
   useEffect(() => { if (phase === 'quiz') reactYaagvi('question') }, [phase, q, reactYaagvi])
+
+  useQuestionHistory('junior-reading',phase==='read'||phase==='quiz'?passage?.id:null,update)
+  const recordQuestion=useQuestionHistory('junior-reading-questions',phase==='quiz'&&passage?.questions[q]?`${passage.id}:${passage.questions[q].q}`:null,update)
 
   const startPassage = (p) => {
     lockedRef.current = false
@@ -87,6 +93,7 @@ export default function ReadingModule({ theme, onDone, onBack, progress = {}, pr
     if (lockedRef.current || completedRef.current) return
     lockedRef.current = true
     const correct = ans === passage.questions[q].ans
+    recordQuestion({firstTry:correct&&!missedRef.current})
     const ns = score + (correct && !missedRef.current ? 1 : 0)
     setScore(ns)
     if (!correct) missedRef.current = true
@@ -200,6 +207,7 @@ export default function ReadingModule({ theme, onDone, onBack, progress = {}, pr
       </div>
       <div className="flex-1 flex flex-col items-center justify-center px-6 gap-5">
         <InteractiveYaagvi reaction={yaagviReaction} placement="strip" className="max-w-sm" />
+        <QuestionFreshness moduleId="junior-reading-questions" ids={passage.questions.map(item=>`${passage.id}:${item.q}`)} progress={progress}/>
         <span className="font-round text-xs px-3 py-1 rounded-full" style={{ background: `${theme.primary}40`, color: theme.accent }}>
           {TYPE_BADGE[curr.type]}
         </span>

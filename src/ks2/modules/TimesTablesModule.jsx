@@ -1,3 +1,6 @@
+import QuestionFreshness from '../../components/QuestionFreshness.jsx'
+import { useQuestionHistory } from '../../hooks/useQuestionHistory.js'
+import { pickFreshQuestions } from '../../utils/learningHistory.js'
 import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import confetti from '../../lib/celebrate.js'
@@ -34,7 +37,7 @@ function wrongOptions(ans) {
   return [...opts].sort(() => Math.random() - 0.5)
 }
 
-export default function TimesTablesModule({ theme, onDone, onBack, played = 0 }) {
+export default function TimesTablesModule({ theme, onDone, onBack, played = 0, progress = {}, update }) {
   const { speak } = useSpeech()
   const [manualUnlock, setManualUnlock] = useState(false)
   const availableTables = (manualUnlock || played >= 3) ? ALL_TABLES : getAvailableTables(played)
@@ -48,6 +51,7 @@ export default function TimesTablesModule({ theme, onDone, onBack, played = 0 })
   const [timeLeft, setTimeLeft] = useState(timerMax)
   const [feedback, setFeedback] = useState(null)
   const [options, setOptions] = useState([])
+  const recordQuestion=useQuestionHistory('junior-timestables',phase==='quiz'&&questions[q]?.a?`${questions[q].a}x${questions[q].b}`:null,update)
   const lockedRef = useRef(false)
   const completedRef = useRef(false)
   const missedRef = useRef(false)
@@ -64,7 +68,7 @@ export default function TimesTablesModule({ theme, onDone, onBack, played = 0 })
   useEffect(() => { if (phase === 'quiz') reactYaagvi('question') }, [phase, table, q, reactYaagvi])
 
   const startTable = (t) => {
-    const qs = buildQuestions(t)
+    const qs = pickFreshQuestions(buildQuestions(t),{history:progress.learningHistory,moduleId:'junior-timestables',keyOf:item=>`${item.a}x${item.b}`,seed:sessionSeedFor('timestables-'+t,played)})
     lastModeRef.current = 'quiz'
     lockedRef.current = false
     completedRef.current = false
@@ -125,6 +129,7 @@ export default function TimesTablesModule({ theme, onDone, onBack, played = 0 })
     if (lockedRef.current || completedRef.current) return
     lockedRef.current = true
     const correct = ans === questions[q].ans
+    recordQuestion({firstTry:correct&&!missedRef.current})
     const newScore = score + (correct && !missedRef.current ? 1 : 0)
     if (!correct) missedRef.current = true
     if (correct) {
@@ -303,6 +308,7 @@ export default function TimesTablesModule({ theme, onDone, onBack, played = 0 })
 
       <div className="flex-1 flex flex-col items-center justify-center px-6 gap-6">
         <InteractiveYaagvi reaction={yaagviReaction} placement="strip" className="max-w-sm" />
+        <QuestionFreshness moduleId="junior-timestables" ids={questions.map(item=>`${item.a}x${item.b}`)} progress={progress}/>
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-full flex items-center justify-center font-bubble text-sm"
             style={{ background: timerColor, color: 'white' }}>

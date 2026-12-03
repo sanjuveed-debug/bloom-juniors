@@ -6,6 +6,7 @@ import vm from 'node:vm'
 import { preservesGuidedDestination } from '../src/utils/guidedNavigation.js'
 import { ADVENTURE_PATH } from '../src/utils/collectionAdventure.js'
 import { PRACTICE_IDS } from '../src/utils/foundationPractice.js'
+import { isBumiMission } from '../src/utils/bumiMissionContent.js'
 
 function getHandler(file, name) {
   const source = readFileSync(new URL(file, import.meta.url), 'utf8')
@@ -33,6 +34,7 @@ function launch(moduleId, source, { locked = false, premium = false } = {}) {
   const noop = () => {}
   const context = vm.createContext({
     preservesGuidedDestination,
+    isBumiMission,
     ADVENTURE_PATH,
     PRACTICE_IDS,
     MODULE_MAP: { math: {}, science: { premium: true }, tricky: {} },

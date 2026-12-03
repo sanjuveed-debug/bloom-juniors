@@ -1,3 +1,6 @@
+import QuestionFreshness from '../../components/QuestionFreshness.jsx'
+import { useQuestionHistory } from '../../hooks/useQuestionHistory.js'
+import { questionKey } from '../../utils/learningHistory.js'
 import React, { useState, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import confetti from '../../lib/celebrate.js'
@@ -34,12 +37,13 @@ const TOPICS = {
   ],
 }
 
-export default function ScienceModule({ theme, onDone, onBack, played = 0 }) {
+export default function ScienceModule({ theme, onDone, onBack, played = 0, progress = {}, update }) {
   const [topic, setTopic] = useState(null)
   const [questions, setQuestions] = useState([])
   const [q, setQ] = useState(0)
   const [score, setScore] = useState(0)
   const [feedback, setFeedback] = useState(null)
+  const recordQuestion=useQuestionHistory('junior-science',topic&&questions[q]?questionKey(questions[q]):null,update)
   const lockedRef = useRef(false)
   const completedRef = useRef(false)
   const missedRef = useRef(false)
@@ -61,7 +65,7 @@ export default function ScienceModule({ theme, onDone, onBack, played = 0 }) {
     // shuffled here because the added questions list the right answer first.
     const seed = dailySeedFor('science-' + t)
     const pool = [...TOPICS[t].map(question => ({ ...question, level: 1 })), ...(MORE_SCIENCE[t] || [])]
-    setQuestions(pickByLevel(pool, { played, seed, size: 5 }).map((question, index) => ({
+    setQuestions(pickByLevel(pool, { played, seed, size: 5, history: progress.learningHistory, moduleId: 'junior-science' }).map((question, index) => ({
       ...question,
       opts: seededShuffle(question.opts, (seed + played * 131 + index * 17 + 1) >>> 0),
     })))
@@ -74,6 +78,7 @@ export default function ScienceModule({ theme, onDone, onBack, played = 0 }) {
     if (lockedRef.current || completedRef.current) return
     lockedRef.current = true
     const correct = ans === questions[q].ans
+    recordQuestion({firstTry:correct&&!missedRef.current})
     const ns = score + (correct && !missedRef.current ? 1 : 0)
     setScore(ns)
     if (!correct) missedRef.current = true
@@ -135,6 +140,7 @@ export default function ScienceModule({ theme, onDone, onBack, played = 0 }) {
 
       <div className="flex-1 flex flex-col items-center justify-center px-5 gap-5">
         <InteractiveYaagvi reaction={yaagviReaction} placement="strip" className="max-w-sm" />
+        <QuestionFreshness moduleId="junior-science" ids={questions.map(questionKey)} progress={progress}/>
         <div className="w-full max-w-sm p-6 rounded-3xl text-center" style={{ background: theme.card, border: `1px solid ${theme.primary}40` }}>
           <p className="font-bubble text-white text-xl leading-snug">{curr.q}</p>
         </div>

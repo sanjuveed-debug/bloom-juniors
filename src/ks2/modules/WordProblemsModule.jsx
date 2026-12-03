@@ -1,3 +1,6 @@
+import QuestionFreshness from '../../components/QuestionFreshness.jsx'
+import { useQuestionHistory } from '../../hooks/useQuestionHistory.js'
+import { questionKey } from '../../utils/learningHistory.js'
 import React, { useState, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import confetti from '../../lib/celebrate.js'
@@ -112,24 +115,25 @@ const HARDER_PROBLEMS = [
 // The written problems above plus problems built from new numbers each play.
 // Two-step problems first; ratio, percentage and speed join from the fourth
 // play, and multi-step reasoning from the seventh. See juniorContent.js.
-function getProblems(played) {
+function getProblems(played, history) {
   const seed = dailySeedFor('wordproblems')
   const pool = [
     ...PROBLEMS.map(problem => ({ ...problem, level: 1 })),
     ...HARDER_PROBLEMS.map(problem => ({ ...problem, level: 2 })),
     ...generateWordProblems(seed, played),
   ]
-  return pickByLevel(pool, { played, seed, size: 8, keyOf: problem => problem.id || problem.q })
+  return pickByLevel(pool, { played, seed, size: 8, keyOf: questionKey, history, moduleId: 'junior-wordproblems' })
 }
 
-export default function WordProblemsModule({ theme, onDone, onBack, played = 0 }) {
-  const [problems] = useState(() => getProblems(played))
+export default function WordProblemsModule({ theme, onDone, onBack, played = 0, progress = {}, update }) {
+  const [problems] = useState(() => getProblems(played,progress.learningHistory))
   const [q, setQ] = useState(0)
   const [score, setScore] = useState(0)
   const [feedback, setFeedback] = useState(null)
   const [showHint, setShowHint] = useState(false)
   const [showWorking, setShowWorking] = useState(false)
   const curr = problems[q]
+  const recordQuestion=useQuestionHistory('junior-wordproblems',curr?questionKey(curr):null,update)
   const lockedRef = useRef(false)
   const completedRef = useRef(false)
   const missedRef = useRef(false)
@@ -148,6 +152,7 @@ export default function WordProblemsModule({ theme, onDone, onBack, played = 0 }
     if (lockedRef.current || completedRef.current) return
     lockedRef.current = true
     const correct = ans === curr.ans
+    recordQuestion({firstTry:correct&&!missedRef.current})
     const ns = score + (correct && !missedRef.current ? 1 : 0)
     setScore(ns)
     if (!correct) missedRef.current = true
@@ -196,6 +201,7 @@ export default function WordProblemsModule({ theme, onDone, onBack, played = 0 }
 
       <div className="flex-1 overflow-y-auto flex flex-col items-center px-5 pt-5 pb-8 gap-4">
         <InteractiveYaagvi reaction={yaagviReaction} placement="strip" className="max-w-sm" />
+        <QuestionFreshness moduleId="junior-wordproblems" ids={problems.map(questionKey)} progress={progress}/>
         <div className="w-full max-w-sm p-5 rounded-3xl" style={{ background: theme.card, border: `1px solid ${theme.primary}40` }}>
           <p className="font-round text-white text-base leading-relaxed">{curr.q}</p>
         </div>

@@ -6,6 +6,7 @@ import { speakThenAdvance } from '../utils/speechAdvance.js'
 import YaagviCharacter from './YaagviCharacter.jsx'
 import { useVisibilityTimers } from '../hooks/useVisibilityTimers.js'
 import './tiny-choice.css'
+import { useQuestionHistory } from '../hooks/useQuestionHistory.js'
 
 export default function ToddlerChoiceAdventure({
   moduleId,
@@ -25,6 +26,7 @@ export default function ToddlerChoiceAdventure({
   level = 1,
   onBack,
   onDone,
+  update, freshness,
 }) {
   const [questionIndex, setQuestionIndex] = useState(0)
   const [score, setScore] = useState(0)
@@ -41,6 +43,7 @@ export default function ToddlerChoiceAdventure({
   const reduced = useReducedMotion()
   const { speak, speaking, primeSpeech, stopSpeaking } = useSpeech()
   const current = questions[questionIndex]
+  const recordQuestion=useQuestionHistory(`tiny-${moduleId}`,current?.id,update)
   const answer = answerOf(current)
   const options = optionsOf(current)
 
@@ -78,6 +81,7 @@ export default function ToddlerChoiceAdventure({
     lockedRef.current = true
     stopSpeaking()
     setSelected(option)
+    recordQuestion({firstTry:option===answer&&attemptsRef.current===0})
 
     if (option !== answer) {
       attemptsRef.current += 1
@@ -126,13 +130,14 @@ export default function ToddlerChoiceAdventure({
       </header>
 
       <main className="relative z-10 mx-auto mt-2 max-w-4xl rounded-[32px] border-4 border-white/35 bg-[#fff8e8]/95 p-4 text-[#3b1607] shadow-2xl sm:p-7">
+        {freshness&&<p className="mb-2 font-round text-xs font-black text-emerald-900">{freshness}</p>}
         <div className="tiny-choice-intro-row flex items-center gap-3">
           <YaagviCharacter state={selected === null && exploration?.questionIndex === questionIndex ? 'point' : mascotState}
             reactionKey={exploration?.key || 0} attentionTarget={selected === null && exploration?.questionIndex === questionIndex ? exploration.target : null}
             autoIdle={2200} size={moduleId === 'numbers' ? 64 : 72} imageClassName="drop-shadow-md" />
           <div className="tiny-choice-intro min-w-0 flex-1">
             <p className="tiny-choice-kicker font-round text-xs font-black uppercase tracking-[.14em] text-[#a33b19]">Today’s little adventure</p>
-            {level > 1 && <p data-testid="tiny-level" className="mb-0.5 inline-block whitespace-nowrap rounded-full bg-[#ffe08a] px-2 py-0.5 font-round text-[11px] font-black text-[#6b3a08]">{'⭐'.repeat(level)} New challenge</p>}
+            {level > 1 && <p data-testid="tiny-level" className="mb-0.5 inline-block whitespace-nowrap rounded-full bg-[#ffe08a] px-2 py-0.5 font-round text-[11px] font-black text-[#6b3a08]">{'⭐'.repeat(level)} Keep growing</p>}
             <p className="font-bubble text-base leading-tight sm:text-xl">{instruction}</p>
           </div>
           <span className="rounded-xl bg-[#3b1607] px-3 py-2 font-bubble text-sm text-white">{questionIndex + 1}/{questions.length}</span>

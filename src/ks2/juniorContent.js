@@ -11,6 +11,7 @@
 //
 // Plain data and pure functions only, so it can be unit tested without React.
 import { mulberry32, seededShuffle } from '../utils/seededRandom.js'
+import { pickFreshQuestions } from '../utils/learningHistory.js'
 
 export const juniorLevel = (played = 0) => (played < 3 ? 1 : played < 6 ? 2 : 3)
 
@@ -26,7 +27,7 @@ function plan(level, size) {
 // starts further into the shuffled list for the day, so two plays in a row
 // bring different questions. If a level runs short, the places go to the
 // level below, and then to whatever is left. Easier questions come first.
-export function pickByLevel(items, { played = 0, seed = 0, size = 8, keyOf = item => item.id || item.q } = {}) {
+export function pickByLevel(items, { played = 0, seed = 0, size = 8, keyOf = item => item.id || item.q, history = {}, moduleId } = {}) {
   const level = juniorLevel(played)
   const chosen = new Map()
   let carry = 0
@@ -36,8 +37,9 @@ export function pickByLevel(items, { played = 0, seed = 0, size = 8, keyOf = ite
     carry = need
     if (!pool.length) continue
     const start = (played * need) % pool.length
+    const fresh=Object.keys(history).length?pickFreshQuestions(pool,{history,moduleId,size:pool.length,keyOf,seed}):null
     for (let step = 0; step < pool.length && carry > 0; step++) {
-      const item = pool[(start + step) % pool.length]
+      const item = fresh?fresh[step]:pool[(start + step) % pool.length]
       if (chosen.has(keyOf(item))) continue
       chosen.set(keyOf(item), item)
       carry -= 1

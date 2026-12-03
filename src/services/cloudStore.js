@@ -24,6 +24,9 @@ import { mergeRetentionFeedback } from '../utils/retentionFeedback.js'
 import { mergeHomeToWorld } from '../utils/homeToWorld.js'
 import { mergeAvatarWorkshops } from '../utils/avatarWorkshop.js'
 import { mergeFoundationPractice } from '../utils/foundationPractice.js'
+import { mergeLearningHistory } from '../utils/learningHistory.js'
+import { mergeBumiMissions } from '../utils/bumiMissions.js'
+import { isBumiMission } from '../utils/bumiMissionContent.js'
 
 function isMissingAuthSession(error) {
   const message = String(error?.message || '').toLowerCase()
@@ -113,7 +116,8 @@ export function mergeProgress(local = {}, cloud = {}) {
   const firstVisits = new Set()
   for (let i = 0; i < merged.length; i++) {
     const activity = merged[i].activityId
-    if (!['picnic-first', 'basket-first', 'snacks-first', 'tiny-first', 'market-first', 'float-discovery-first', 'shadow-discovery-first', 'mixing-lab-first'].includes(activity)) continue
+    const firstMission = typeof activity === 'string' && activity.endsWith('-first') && isBumiMission(activity.slice(0, -6))
+    if (!firstMission && !['picnic-first', 'basket-first', 'snacks-first', 'tiny-first', 'market-first', 'float-discovery-first', 'shadow-discovery-first', 'mixing-lab-first'].includes(activity)) continue
     if (firstVisits.has(activity)) { merged.splice(i, 1); i-- } else firstVisits.add(activity)
   }
 
@@ -321,6 +325,8 @@ export function mergeProgress(local = {}, cloud = {}) {
     homeToWorld: mergeHomeToWorld(local.homeToWorld, cloud.homeToWorld),
     avatarWorkshop: mergeAvatarWorkshops(local.avatarWorkshop, cloud.avatarWorkshop),
     foundationPractice: mergeFoundationPractice(local.foundationPractice, cloud.foundationPractice),
+    learningHistory: mergeLearningHistory(local.learningHistory, cloud.learningHistory),
+    bumiMissions: mergeBumiMissions(local.bumiMissions, cloud.bumiMissions),
   }
 }
 

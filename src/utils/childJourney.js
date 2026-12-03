@@ -5,6 +5,7 @@ import { normalizeStoryAdventure } from './storyAdventure.js'
 import { normalizeMarket } from './marketMission.js'
 import { resumeDiscovery } from './resumeDiscovery.js'
 import { PRACTICE_ACTIVITIES } from './foundationPractice.js'
+import { getMissionTrail } from './bumiMissions.js'
 
 const TRAILS = {
   toddler: ['tiny-picnic', 'alphabet', 'numbers', 'colours', 'animals', 'shapes', 'fruits', 'bodyparts'],
@@ -41,6 +42,11 @@ export function getChildJourney(progress = {}, ageGroup = 'early', activities = 
   }
   const stops = TRAILS[age].map((id, index) => ({ ...describe(id), number: index + 1, done: completed(id) }))
   const resume = age === 'early' ? resumeDiscovery(progress) : null
+  const catalogIds=new Set(FOUNDATION_MODULE_CATALOG[age].map(module=>module.id))
+  const completedPractice=sessions.filter(session=>catalogIds.has(session.module)).length
+  const legacyPlays=FOUNDATION_MODULE_CATALOG[age].reduce((sum,module)=>sum+Math.max(0,Number(progress[module.id]?.played)||0),0)
+  const missions=getMissionTrail(progress,age)
+  if(missions.stops.some(stop=>stop.resuming||stop.done)||!resume&&(stops.every(stop=>stop.done)||Math.max(completedPractice,legacyPlays)>=3))return missions
   const current = resume ? { ...describe(resume.id), note: resume.note, resuming: true } : stops.find(stop => !stop.done) || null
   if (current && !current.resuming) {
     const saved = current.id === 'tiny-picnic' ? normalizeCollection(progress.collectionAdventures?.tiny, 'tiny')
@@ -52,5 +58,5 @@ export function getChildJourney(progress = {}, ageGroup = 'early', activities = 
 
 export function getChildJourneyCompletion(progress, ageGroup, module, activities) {
   const journey = getChildJourney({ ...progress, sessions: [...(progress.sessions || []), { module, date: Date.now() }] }, ageGroup, activities)
-  return { completed: journey.completed, total: journey.total, nextTitle: journey.current?.name || '', complete: !journey.current }
+  return { completed: journey.completed, total: journey.total, nextTitle: journey.current?.name || '', complete: !journey.current, ...(journey.chapter?{chapter:journey.chapter}:{}) }
 }

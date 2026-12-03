@@ -4,7 +4,10 @@ import confetti from '../lib/celebrate.js'
 import { useSpeech } from '../hooks/useSpeech'
 import { useVisibilityTimers } from '../hooks/useVisibilityTimers'
 import { THEMES } from '../themes'
-import { dailySeedFor, seededShuffle } from '../utils/seededRandom'
+import { dailySeedFor } from '../utils/seededRandom'
+import { pickFreshQuestions } from '../utils/learningHistory.js'
+import { useQuestionHistory } from '../hooks/useQuestionHistory.js'
+import QuestionFreshness from '../components/QuestionFreshness.jsx'
 
 const PARTS = {
   head:      { name: 'Head',      emoji: '🧠', colour: '#FCD34D', fact: 'Your head holds your amazing brain! It controls everything you do — thinking, moving, and feeling.', fun: 'Your brain has about 100 billion nerve cells!' },
@@ -308,13 +311,15 @@ function BodySVG({ selected, onSelect, mode }) {
 
 // ── Quiz ──────────────────────────────────────────────────────────────────────
 const QUIZ_POOL = ['head','eyes','ears','nose','mouth','chest','arms','hands','legs','feet','knees','shoulders']
-function makeQuiz() {
-  return seededShuffle([...QUIZ_POOL], dailySeedFor('bodyparts')).slice(0, 8)
-    .map(id => ({ id, question: `Tap the ${PARTS[id].name}!` }))
+function makeQuiz(history = {}) {
+  const names=QUIZ_POOL.map(id=>({id,key:`name:${id}`,question:`Tap the ${PARTS[id].name}!`}))
+  const functions=[['eyes','Which part helps you see a rainbow?'],['ears','Which part helps you hear a song?'],['nose','Which part helps you smell a flower?'],['mouth','Which part helps you eat and speak?'],['hands','Which part helps you hold a pencil?'],['legs','Which part helps you walk and run?'],['knees','Which joints help you bend your legs?'],['feet','Which part helps you stand on the ground?'],['chest','Where are your heart and lungs protected?'],['head','Which part protects your brain?']].map(([id,question])=>({id,key:`function:${id}`,question}))
+  const pool=Object.keys(history).some(key=>key.startsWith('anatomy:'))?[...names,...functions]:names
+  return pickFreshQuestions(pool,{history,moduleId:'anatomy',size:8,keyOf:item=>item.key,seed:dailySeedFor('bodyparts')})
 }
 
 // ── Main component ────────────────────────────────────────────────────────────
-export default function BodyParts({ avatar, onAddStars, onBack, profileName }) {
+export default function BodyParts({ avatar, onAddStars, onBack, profileName, progress = {}, onUpdateProgress }) {
   const theme     = THEMES[avatar] || THEMES.rumi
   const { speak } = useSpeech()
 
@@ -322,6 +327,7 @@ export default function BodyParts({ avatar, onAddStars, onBack, profileName }) {
   const [selected, setSelected] = useState(null)
   const [screen,   setScreen]   = useState('explore')
   const [quiz,     setQuiz]     = useState([])
+  const [quizRun,setQuizRun] = useState(0)
   const [qIdx,     setQIdx]     = useState(0)
   const [score,    setScore]    = useState(0)
   const [feedback, setFeedback] = useState(null)
@@ -331,6 +337,7 @@ export default function BodyParts({ avatar, onAddStars, onBack, profileName }) {
   const missedRef = useRef(false)
   const strugglesRef = useRef([])
   const { track }   = useVisibilityTimers()
+  const recordQuestion=useQuestionHistory('anatomy',screen==='quiz'&&!done?quiz[qIdx]?.key:null,onUpdateProgress)
 
   const part = selected ? PARTS[selected] : null
 
@@ -343,7 +350,8 @@ export default function BodyParts({ avatar, onAddStars, onBack, profileName }) {
   }
 
   const startQuiz = () => {
-    const q = makeQuiz()
+    const q = makeQuiz(progress.learningHistory)
+    setQuizRun(run=>run+1)
     lockedRef.current = false
     completedRef.current = false
     missedRef.current = false
@@ -357,6 +365,7 @@ export default function BodyParts({ avatar, onAddStars, onBack, profileName }) {
     if (lockedRef.current || completedRef.current) return
     lockedRef.current = true
     const correct = quiz[qIdx]?.id === id
+    recordQuestion({firstTry:correct&&!missedRef.current})
     const nextScore = score + (correct && !missedRef.current ? 1 : 0)
     setFeedback(correct ? 'correct' : 'wrong')
     if (correct) {
@@ -458,6 +467,7 @@ export default function BodyParts({ avatar, onAddStars, onBack, profileName }) {
       </div>
 
       {/* ── Quiz question banner ───────────────────────────────────────────── */}
+      {screen==='quiz'&&!done&&<QuestionFreshness key={quizRun} moduleId="anatomy" ids={quiz.map(item=>item.key)} progress={progress}/>}
       <AnimatePresence>
         {screen === 'quiz' && !done && (
           <motion.div key={qIdx}

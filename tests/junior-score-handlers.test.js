@@ -32,11 +32,13 @@ for (const name of modules) {
       const state = { score: 0, q: 0, feedback: null, input: '' }
       const questions = Array.from({ length: 6 }, () => ({ ans: 'yes', type: 'yes', capital: 'yes', word: 'yes', fact: 'example' }))
       const timers = [], results = []
+      const evidence=[]
       const noop = () => {}
       const context = vm.createContext({
         questions, problems: questions, words: questions, passage: { questions }, FAITHS: { demo: { questions } }, faith: 'demo',
         lockedRef: { current: false }, completedRef: { current: false }, missedRef: { current: false }, timersRef: { current: [] },
         confetti: noop, reactYaagvi: noop, setPhase: noop, setHint: noop, setShowHint: noop, setShowWorking: noop,
+        hint:false,recordQuestion:value=>evidence.push(value),recordPassage:value=>evidence.push(value),
         setScore: value => { state.score = value }, setQ: value => { state.q = value },
         setFeedback: value => { state.feedback = value }, setInput: value => { state.input = value },
         setResult: value => results.push(value), onDone: (score, total) => results.push({ score, total }),
@@ -65,6 +67,7 @@ for (const name of modules) {
       assert.equal(results[0].score, 6 - misses.length)
       assert.equal(results[0].total, 6)
       assert.equal(state.score, 6 - misses.length, 'visible score retains all independent answers')
+      if(name!=='Spirituality')assert.equal(evidence.filter(item=>item.firstTry).length,6-misses.length,'history records independent correct answers without rewarding retries')
     })
   }
 }

@@ -10,6 +10,8 @@ import React, { useState, useEffect, useCallback, useRef } from 'react'
 const ShadowDiscovery = React.lazy(() => import('./modules/ShadowDiscovery.jsx'))
 const MixingLab = React.lazy(() => import('./modules/MixingLab.jsx'))
 const FoundationPractice = React.lazy(() => import('./modules/FoundationPractice.jsx'))
+const BumiMission = React.lazy(() => import('./modules/BumiMission.jsx'))
+import { missionIdsFor, isBumiMission } from './utils/bumiMissionContent.js'
 const ActivityLibrary = React.lazy(() => import('./components/ActivityLibrary.jsx'))
 import { PRACTICE_IDS } from './utils/foundationPractice.js'
 import { preservesGuidedDestination } from './utils/guidedNavigation.js'
@@ -100,6 +102,7 @@ const SacredStories     = React.lazy(() => import('./modules/SacredStories'))
 const WonderWhy         = React.lazy(() => import('./modules/WonderWhy'))
 
 const GAME_SCREENS = [
+  'bumi-missions', ...missionIdsFor('early'),
   ...PRACTICE_IDS,
   'picnic-sharing', 'shadow-discovery', 'float-discovery', 'mixing-lab', 'basket', 'snacks', 'picnic', 'phonics', 'math', 'tricky', 'story', 'logic', 'shop', 'shapes',
   'davinci', 'anatomy', 'science', 'worldgk', 'exercise', 'planets', 'arcade', 'sacred', 'piggybank',
@@ -158,7 +161,7 @@ function Screen({ id, current, children, onMap, progress, onUpdateProgress, next
           exit={{ opacity: 0, transition: { duration: 0.08 } }}
           className="relative z-10 min-h-screen"
         >
-          <React.Suspense fallback={<LoadingSpinner/>}><ActivityReady moduleId={id} onReady={GAME_SCREENS.includes(id) ? onActivityReady : undefined}>{GAME_SCREENS.includes(id) && !PRACTICE_IDS.includes(id) && !['picnic-sharing','float-discovery','shadow-discovery','mixing-lab','story'].includes(id) && !ADVENTURE_PATH.includes(id)
+          <React.Suspense fallback={<LoadingSpinner/>}><ActivityReady moduleId={id} onReady={GAME_SCREENS.includes(id) ? onActivityReady : undefined}>{GAME_SCREENS.includes(id) && id!=='bumi-missions' && !isBumiMission(id) && !PRACTICE_IDS.includes(id) && !['picnic-sharing','float-discovery','shadow-discovery','mixing-lab','story'].includes(id) && !ADVENTURE_PATH.includes(id)
             ? <AdventureModuleFrame moduleId={id} ageGroup="early" progress={progress} onUpdateProgress={onUpdateProgress} onMap={onMap} next={next}>{children}</AdventureModuleFrame>
             : children}</ActivityReady></React.Suspense>
         </motion.div>
@@ -547,7 +550,7 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
       setLockedModule(to)
       return
     }
-    if (GAME_SCREENS.includes(to) && !GATE_FREE_SCREENS.has(to) && !preservesGuidedDestination(interestSource)) {
+    if (GAME_SCREENS.includes(to) && to!=='bumi-missions' && !isBumiMission(to) && !GATE_FREE_SCREENS.has(to) && !preservesGuidedDestination(interestSource)) {
       const gate = getDailyGate(progress, classroomLessonRef.current, hasAllAccessRef.current)
       if (!gate.availableIds.has(to)) {
         setScreen(gate.nextId || 'home')
@@ -559,7 +562,7 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
       update(p => ({ ...p, childInterest: recordInterestStart(p.childInterest, to, { source: interestSource }) }))
       let skipArrival = false
       try { skipArrival = sessionStorage.getItem('bloom_living_launch') === to; if (skipArrival) sessionStorage.removeItem('bloom_living_launch') } catch {}
-      setModuleArrival(PRACTICE_IDS.includes(to) || ADVENTURE_PATH.includes(to) || ['picnic-sharing','float-discovery','shadow-discovery','mixing-lab','story'].includes(to) || skipArrival || ['first-mission', 'starter-path', 'library'].includes(interestSource) ? null : to)
+      setModuleArrival(to==='bumi-missions' || isBumiMission(to) || PRACTICE_IDS.includes(to) || ADVENTURE_PATH.includes(to) || ['picnic-sharing','float-discovery','shadow-discovery','mixing-lab','story'].includes(to) || skipArrival || ['first-mission', 'starter-path', 'library'].includes(interestSource) ? null : to)
     } else {
       setModuleArrival(null)
     }
@@ -802,6 +805,7 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
   // Keep the floating guide on the optional guided dashboard.
   const showJarvis = screen === 'journey'
   const showTimer  = !['splash', 'avatar'].includes(screen) && progress.avatar
+  if(!progressReady&&GAME_SCREENS.includes(screen))return <main className="grid min-h-screen place-content-center gap-5 bg-[#eef3e6] p-6 text-center"><p role="status">Bumi is finding your saved place...</p><button className="min-h-12 rounded-xl bg-white px-6 font-bold" onClick={()=>navigate('home')}>Home</button></main>
 
   return (
     <div className="relative overflow-hidden" style={{ minHeight: '100dvh', background: 'var(--theme-bg)' }}>
@@ -862,6 +866,7 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
             guestDiscoveries={guestFound} guestImportStatus={guestImportStatus} onKeepGuest={acceptGuestImport} onSkipGuest={skipGuest} />}
       </Screen>
       <Screen id="float-discovery" current={screen} onActivityReady={moduleArrival === screen ? undefined : activityStarted}><FloatDiscovery progress={progress} update={update} onNext={() => navigate('shadow-discovery')} onBack={() => navigate('home')} /></Screen>
+      {['bumi-missions',...missionIdsFor('early')].map(id=><Screen key={id} id={id} current={screen} onActivityReady={activityStarted}><BumiMission id={id} ageGroup="early" progress={progress} update={update} onBack={()=>navigate('home')} onLaunch={next=>navigate(next,'library')}/></Screen>)}
       <Screen id="shadow-discovery" current={screen} onActivityReady={moduleArrival === screen ? undefined : activityStarted}><React.Suspense fallback={<LoadingSpinner/>}><ShadowDiscovery progress={progress} update={update} onBack={() => navigate('home')} {...finishNext('shadow-discovery')} /></React.Suspense></Screen>
       <Screen id="mixing-lab" current={screen} onActivityReady={moduleArrival === screen ? undefined : activityStarted}><React.Suspense fallback={<LoadingSpinner/>}><MixingLab progress={progress} update={update} onBack={() => navigate('home')} {...finishNext('mixing-lab')} /></React.Suspense></Screen>
       {PRACTICE_IDS.map(id => <Screen key={id} id={id} current={screen} onActivityReady={moduleArrival === screen ? undefined : activityStarted}><React.Suspense fallback={<LoadingSpinner/>}><FoundationPractice id={id} progress={progress} update={update} onBack={() => navigate('home')} {...finishNext(id)}/></React.Suspense></Screen>)}
@@ -896,6 +901,7 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
       <React.Suspense fallback={<LoadingSpinner />}>
       <Screen id="phonics" current={screen} onActivityReady={moduleArrival === screen ? undefined : activityStarted} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')} next={nextAfter('phonics')}>
         <SoundPop avatar={progress.avatar} progress={progress}
+          onUpdateProgress={update}
           starterMission={getGuidedStarterMission(progress, 'phonics', progress.childInterest?.active?.source)}
           profileName={profileName}
           onAddStars={handleAddStars} onBack={() => navigate('home')} />
@@ -903,6 +909,7 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
 
       <Screen id="math" current={screen} onActivityReady={moduleArrival === screen ? undefined : activityStarted} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')} next={nextAfter('math')}>
         <NumberWorld avatar={progress.avatar} progress={progress}
+          onUpdateProgress={update}
           starterMission={getGuidedStarterMission(progress, 'math', progress.childInterest?.active?.source)}
           profileName={profileName}
           onAddStars={handleAddStars} onBack={() => navigate('home')} />
@@ -910,6 +917,7 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
 
       <Screen id="tricky" current={screen} onActivityReady={moduleArrival === screen ? undefined : activityStarted} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')}>
         <StarCatch avatar={progress.avatar} progress={progress}
+          onUpdateProgress={update}
           profileName={profileName}
           onAddStars={handleAddStars} onBack={() => navigate('home')} />
       </Screen>
@@ -965,6 +973,7 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
 
       <Screen id="anatomy" current={screen} onActivityReady={moduleArrival === screen ? undefined : activityStarted} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')}>
         <BodyParts avatar={progress.avatar}
+          progress={progress} onUpdateProgress={update}
           profileName={profileName}
           onAddStars={handleAddStars} onBack={() => navigate('home')} />
       </Screen>
@@ -1004,6 +1013,7 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
 
       <Screen id="planets" current={screen} onActivityReady={moduleArrival === screen ? undefined : activityStarted} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')}>
         <PlanetWorld avatar={progress.avatar}
+          progress={progress} onUpdateProgress={update}
           profileName={profileName}
           onAddStars={handleAddStars} onBack={() => navigate('home')} />
       </Screen>

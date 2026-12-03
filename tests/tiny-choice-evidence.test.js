@@ -13,19 +13,20 @@ function visit(node) {
 }
 visit(parse(source, { sourceType: 'module', plugins: ['jsx'] }))
 function fixture() {
-  const awards = [], pending = []
+  const awards = [], pending = [], evidence=[]
   let stopped = 0, left = 0, cleared = 0
   const context = vm.createContext({
     activeRef: { current: true }, lockedRef: { current: false }, completedRef: { current: false }, attemptsRef: { current: 0 },
     questionIndex: 1, questions: [{}, {}], current: {}, answer: 'green', score: 1,
     setSelected() {}, setGuideAnswer() {}, setMascotState() {}, setMessage() {}, setScore() {},
+    recordQuestion:outcome=>evidence.push(outcome),
     hintOf: () => 'Look at the colour.', correctSpeechOf: () => 'Green!',
     speak() {}, confetti() {}, stopSpeaking: () => stopped++, onBack: () => left++,
     onDone: (...args) => awards.push(args), timers: { clearAll: () => cleared++ },
     speakThenAdvance: (_s, _t, _o, advance, _bucket, options) => pending.push(() => { if (options.isActive()) advance() }),
   })
   Object.entries(callbacks).forEach(([name, fn]) => { context[name] = vm.runInContext(`(${fn})`, context) })
-  return { context, awards, pending, counts: () => ({ stopped, left, cleared }) }
+  return { context, awards, pending, evidence, counts: () => ({ stopped, left, cleared }) }
 }
 test('Tiny retries retain first-choice rewards and report a supported match once', () => {
   const f = fixture(), c = f.context
@@ -42,6 +43,8 @@ test('Tiny retries retain first-choice rewards and report a supported match once
   assert.deepEqual({ ...f.awards[0][2] }, { firstTryCorrect: 1, supportedCorrect: 1, completedCorrect: 2 })
   c.choose('green')
   assert.equal(f.pending.length, 0)
+  assert.equal(f.evidence.length,3)
+  assert.equal(f.evidence.some(item=>item.firstTry),false)
 })
 test('Tiny first choices preserve the existing reward quantity', () => {
   const f = fixture()

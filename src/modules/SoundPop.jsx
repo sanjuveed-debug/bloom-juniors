@@ -11,7 +11,10 @@ import { speakThenAdvance } from '../utils/speechAdvance'
 import { useLearningCompanion } from '../components/LearningCompanionContext'
 import InteractiveYaagvi, { useYaagviReactions } from '../components/InteractiveYaagvi'
 import AdventureCompleteBanner from '../components/AdventureCompleteBanner'
-import { questionSignature } from '../utils/adaptiveLearning'
+import { questionSignature, getSkillJourney } from '../utils/adaptiveLearning'
+import { pickFreshQuestions } from '../utils/learningHistory.js'
+import { useQuestionHistory } from '../hooks/useQuestionHistory.js'
+import QuestionFreshness from '../components/QuestionFreshness.jsx'
 import { useVisibilityTimers } from '../hooks/useVisibilityTimers'
 
 // ── RWI-aligned phonics sound bank ────────────────────────────────────────────
@@ -963,7 +966,7 @@ const AVATAR_THEMES = {
 const BUMI_THEME = { ...AVATAR_THEMES.yaagvi, intro: 'Sound Pop with Bumi.' }
 function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5) }
 
-function makeQuestion(targetKey, usedMap, activeSoundKeys, sessionsPlayed = 0) {
+function makeQuestion(targetKey, usedMap, activeSoundKeys, sessionsPlayed = 0, progress = {}) {
   const bank = SOUND_BANK[targetKey]
 
   // Build pool excluding already-used words for this sound this session
@@ -976,15 +979,17 @@ function makeQuestion(targetKey, usedMap, activeSoundKeys, sessionsPlayed = 0) {
 
   // Daily-seeded so the word picked for a given sound varies day to day,
   // shifts as words get used up within the session, and changes on a replay.
-  const wordRng = mulberry32(dailySeedFor(`soundpop-word-${targetKey}`) + used.size * 97 + sessionsPlayed * 7919)
-  const targetWord = pool[Math.floor(wordRng() * pool.length)]
+  const recent=new Set(getSkillJourney(progress,'phonics').recentQuestions||[])
+  const history={...progress.learningHistory}
+  for(const candidate of pool)if(recent.has(questionSignature('phonics',`${targetKey}:${candidate}`))&&!history[`phonics:${targetKey}:${candidate}`])history[`phonics:${targetKey}:${candidate}`]={seenAt:1}
+  const targetWord=pickFreshQuestions(pool,{history,moduleId:'phonics',size:1,keyOf:word=>`${targetKey}:${word}`,seed:dailySeedFor(`soundpop-word-${targetKey}`)+used.size*97+sessionsPlayed*7919})[0]
 
   const distractors = selectSoundDistractors(SOUND_BANK, targetKey, targetWord, activeSoundKeys || SOUND_KEYS)
 
   return { targetKey, targetWord, choices: shuffle([targetWord, ...distractors]) }
 }
 
-export default function SoundPop({ avatar, progress, onAddStars, onBack, profileName, starterMission }) {
+export default function SoundPop({ avatar, progress, onAddStars, onBack, profileName, starterMission, onUpdateProgress }) {
   const companion = useLearningCompanion()
   const [guidedMission] = useState(() => starterMission || null)
   const guidedStarted = useRef(false)
@@ -1024,6 +1029,9 @@ export default function SoundPop({ avatar, progress, onAddStars, onBack, profile
   const { track, clearAll } = timers
   const activeRef = useRef(true)
   const questionSignaturesRef = useRef(new Set())
+  const progressRef=useRef(progress)
+  progressRef.current=progress
+  const recordQuestion=useQuestionHistory('phonics',mode==='pop'&&question?`${question.targetKey}:${question.targetWord}`:null,onUpdateProgress)
   const { reaction: yaagviReaction, react: reactYaagvi } = useYaagviReactions({
     activityKey: `${mode || 'menu'}-${round}-${question?.targetKey || ''}-${selected || ''}`,
     active: mode === 'pop' && Boolean(question) && selected === null,
@@ -1067,7 +1075,7 @@ export default function SoundPop({ avatar, progress, onAddStars, onBack, profile
     roundHadWrongRef.current = false
     choiceLockedRef.current = false
     const key = forceKey || pickNextSound()
-    const q   = makeQuestion(key, usedMapRef.current, activeSoundKeys, sessionsPlayed)
+    const q   = makeQuestion(key, usedMapRef.current, activeSoundKeys, sessionsPlayed,progressRef.current)
     if (!usedMapRef.current[key]) usedMapRef.current[key] = new Set()
     usedMapRef.current[key].add(q.targetWord)
     setQuestion(q)
@@ -1227,6 +1235,7 @@ export default function SoundPop({ avatar, progress, onAddStars, onBack, profile
     setSelected(word)
 
     const correct = word === question.targetWord
+    recordQuestion({firstTry:correct&&!roundHadWrongRef.current})
 
     if (correct) {
       const bonus = streak >= 2 ? 2 : 1
@@ -1595,6 +1604,7 @@ export default function SoundPop({ avatar, progress, onAddStars, onBack, profile
       </div>
 
       {/* Sound instruction card */}
+      <QuestionFreshness key={`${round}-${question.targetKey}-${question.targetWord}`} moduleId="phonics" ids={[`${question.targetKey}:${question.targetWord}`]} progress={progress}/>
       <motion.div
         key={question.targetKey + question.targetWord}
         initial={{ opacity: 0, y: -20 }}

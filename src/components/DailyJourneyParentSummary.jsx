@@ -8,7 +8,7 @@ export default function DailyJourneyParentSummary({ progress = {}, profileName =
   const week = getDailyJourneyWeek(progress, now)
   return <section className="mx-4 mb-4 overflow-hidden rounded-lg border border-emerald-900/15 bg-white shadow-sm" data-testid="parent-daily-journey">
     <div className="bg-[#123f36] p-4 text-white">
-      <p className="font-round text-[10px] font-black uppercase tracking-[.16em] text-emerald-200">Adventure trail</p>
+      <p className="font-round text-[10px] font-black uppercase tracking-[.16em] text-emerald-200">{trail.chapter||'Adventure trail'}</p>
       <h2 className="mt-1 font-bubble text-xl">{profileName}&apos;s place on the trail</h2>
       <p className="mt-1 font-round text-sm text-white/80">{trail.completed} of {trail.total} stops explored. One short activity is enough for this visit.</p>
     </div>

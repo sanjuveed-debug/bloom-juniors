@@ -110,7 +110,7 @@ export default function GameCompleteReveal({ ageGroup = 'early', place, icon, re
         <div hidden={phase < 2}>
           <p data-testid="completion-next-preview" className="mt-4 font-round text-sm font-bold text-[#694021]">{nextTitle}</p>
           {result.starterPath && <div data-testid="starter-path-completion" className="mt-3 rounded-xl bg-white/60 p-3">
-            <div className="flex justify-between gap-3 font-round text-xs font-black text-[#542045]"><span>Your adventure trail</span><span>{result.starterPath.completed} of {result.starterPath.total}</span></div>
+            <div className="flex justify-between gap-3 font-round text-xs font-black text-[#542045]"><span>{result.starterPath.chapter||'Your adventure trail'}</span><span>{result.starterPath.chapter&&result.starterPath.completed===0?'New missions ready':`${result.starterPath.completed} of ${result.starterPath.total}`}</span></div>
             <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#ead8e3]"><div className="h-full rounded-full bg-[#e83f83]" style={{ width: `${Math.max(0, Math.min(100, (result.starterPath.completed / (result.starterPath.total || 1)) * 100))}%` }}/></div>
           </div>}
           {result.firstMission && <p data-testid="first-mission-return-preview" className="mt-3 font-round text-sm text-[#7b543d]">Come back when you are ready. Missing a day never removes your progress. A grown-up can choose a gentle reminder in the parent area.</p>}

@@ -7,6 +7,9 @@ import StarCatchSky from '../components/StarCatchSky.jsx'
 import { THEMES } from '../themes'
 import { speakThenAdvance } from '../utils/speechAdvance'
 import { useYaagviReactions } from '../components/InteractiveYaagvi'
+import { pickFreshQuestions } from '../utils/learningHistory.js'
+import { useQuestionHistory } from '../hooks/useQuestionHistory.js'
+import QuestionFreshness from '../components/QuestionFreshness.jsx'
 
 // Common-word matching practice; decodability depends on phonics already learned.
 const WORD_SETS = [
@@ -46,9 +49,9 @@ const SENTENCE_BANK = [
   { text: 'I have a bag.',          match: '🎒', other: '🎩' },
 ]
 
-function SentenceMatchPhase({ theme, speak, onComplete, onBack, hidden }) {
+function SentenceMatchPhase({ theme, speak, onComplete, onBack, hidden, progress, onUpdateProgress }) {
   const [questions] = useState(() =>
-    shuffle(SENTENCE_BANK).slice(0, 3).map(q => ({ ...q, options: shuffle([q.match, q.other]) }))
+    pickFreshQuestions(SENTENCE_BANK,{history:progress.learningHistory,moduleId:'tricky-sentences',size:3,keyOf:item=>item.text}).map(q => ({ ...q, options: shuffle([q.match, q.other]) }))
   )
   const [q, setQ] = useState(0)
   const [score, setScore] = useState(0)
@@ -62,6 +65,7 @@ function SentenceMatchPhase({ theme, speak, onComplete, onBack, hidden }) {
   const supportedRef = useRef(0)
   const missedRef = useRef(false)
   const current = questions[q]
+  useQuestionHistory('tricky-sentences',current?.text,onUpdateProgress)
 
   useLayoutEffect(() => {
     activeRef.current = true
@@ -155,7 +159,7 @@ function makeStars(targetWord, activeWords) {
   }))
 }
 
-export default function StarCatch({ avatar, progress, onAddStars, onBack, profileName }) {
+export default function StarCatch({ avatar, progress, onAddStars, onBack, profileName, onUpdateProgress }) {
   const theme = THEMES[avatar] || THEMES.rumi
   const { speak, stopSpeaking } = useSpeech()
   const reduced = useReducedMotion()
@@ -163,7 +167,7 @@ export default function StarCatch({ avatar, progress, onAddStars, onBack, profil
   const sessionsPlayed = progress?.tricky?.sessionsPlayed || 0
   const activeWords = useRef(getActiveWords(sessionsPlayed)).current
   const setLevel    = getWordSetLevel(sessionsPlayed)
-  const shuffledWords = useRef(shuffle(activeWords)).current
+  const shuffledWords = useRef(pickFreshQuestions(activeWords,{history:progress.learningHistory,moduleId:'tricky',seed:sessionsPlayed+1})).current
 
   const [wordIndex, setWordIndex] = useState(0)
   const [stars, setStars]         = useState(() => makeStars(shuffledWords[0], activeWords))
@@ -217,6 +221,7 @@ export default function StarCatch({ avatar, progress, onAddStars, onBack, profil
   }, [onAddStars, wrongWords])
 
   const currentWord = shuffledWords[wordIndex % shuffledWords.length]
+  const recordQuestion=useQuestionHistory('tricky',phase==='catch'?currentWord:null,onUpdateProgress)
 
   const { reaction: yaagviReaction, react: reactYaagvi } = useYaagviReactions({
     activityKey: `${phase}-${wordIndex}-${round}`,
@@ -249,6 +254,7 @@ export default function StarCatch({ avatar, progress, onAddStars, onBack, profil
     if (lockedRef.current || completedRef.current || !activeRef.current) return
     lockedRef.current = true
     clearAll()
+    recordQuestion({firstTry:star.isTarget&&!missedRef.current})
 
     if (star.isTarget) {
       // Correct — celebrate (no need to speak star.word; celebrate message includes the word)
@@ -310,6 +316,7 @@ export default function StarCatch({ avatar, progress, onAddStars, onBack, profil
         onComplete={complete}
         onBack={leave}
         hidden={hidden}
+        progress={progress} onUpdateProgress={onUpdateProgress}
       />
     )
   }
@@ -373,6 +380,7 @@ export default function StarCatch({ avatar, progress, onAddStars, onBack, profil
           )}
         </div>
         <div className="flex items-center justify-center gap-4">
+        <QuestionFreshness moduleId="tricky" ids={shuffledWords.slice(0,totalRounds)} progress={progress}/>
         <p className="font-bubble tracking-wider" style={{ fontSize: currentWord.length > 6 ? 32 : 38 }}>{currentWord}</p>
         <motion.button
           whileTap={{ scale: 0.9 }}

@@ -7,6 +7,7 @@ import { dailySeedFor, seededShuffle } from '../utils/seededRandom'
 import { THEMES } from '../themes'
 import { buildEarlyPersonalisedStory } from '../utils/personalisedStories.js'
 import StoryAdventure from './StoryAdventure.jsx'
+import { applyStoryAdventure } from '../utils/storyAdventure.js'
 
 // ── Animated scene layers per story page ────────────────────────────────────
 // Each item: { emoji, left, top, size, animate, duration, delay }
@@ -515,13 +516,13 @@ function getRecommendedStories(stories, progress = {}) {
 }
 
 export default function StoryRoom(props) {
-  const [library, setLibrary] = useState(false)
+  const [library, setLibrary] = useState(Boolean(props.progress?.storyAdventure?.report))
   return library
-    ? <StoryLibrary {...props} onBack={() => setLibrary(false)}/>
+    ? <StoryLibrary {...props} onBumiStory={()=>{if(props.progress?.storyAdventure?.report)props.onUpdateProgress?.(p=>applyStoryAdventure(p,{type:'REPLAY'}));setLibrary(false)}}/>
     : <StoryAdventure progress={props.progress} update={props.onUpdateProgress} onBack={props.onBack} onLibrary={() => setLibrary(true)} onExplore={props.onExplore}/>
 }
 
-function StoryLibrary({ avatar, progress, onAddStars, onBack, profileName, onUpdateProgress }) {
+function StoryLibrary({ avatar, progress, onAddStars, onBack, profileName, onUpdateProgress, onBumiStory }) {
   const theme = THEMES[avatar] || THEMES.rumi
   const { speak, stopSpeaking, speaking } = useSpeech()
   const [selectedStory, setSelectedStory] = useState(null)
@@ -768,8 +769,8 @@ function StoryLibrary({ avatar, progress, onAddStars, onBack, profileName, onUpd
     return (
       <div className="min-h-screen pb-24" style={{ background: `linear-gradient(160deg, ${theme.bg}, ${theme.card})` }}>
         <div className="flex items-center px-4 pt-safe pb-4">
-          <motion.button whileTap={{ scale: 0.9 }} onClick={onBack}
-            className="w-10 h-10 rounded-full flex items-center justify-center shadow mr-3"
+          <motion.button whileTap={{ scale: 0.9 }} onClick={onBack} aria-label="Back to adventures"
+            className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center shadow mr-3"
             style={{ background: theme.card, color: theme.text }}>←</motion.button>
           <div className="flex items-center gap-2">
           <h1 className="font-bubble text-3xl shimmer-text">Story Room</h1>
@@ -783,9 +784,10 @@ function StoryLibrary({ avatar, progress, onAddStars, onBack, profileName, onUpd
         </div>
         <p className="font-round text-center opacity-70 mb-4 px-4" style={{ color: theme.text }}>
           {currentRound >= 2
-            ? `Round ${currentRound} — every story is ready, with a fresh pick first! 🌟`
-            : 'Every story is ready — choose one or follow today’s fresh pick! 📖'}
+            ? 'You have explored this collection. Enjoy a familiar story again, or try Bumi’s next adventures.'
+            : 'Choose an unread story, or enjoy a familiar one again. 📖'}
         </p>
+        {onBumiStory&&<button className="mx-auto mb-4 block min-h-12 rounded-2xl border-2 border-emerald-900/20 bg-white px-4 py-3 font-round text-sm font-black text-emerald-900" onClick={onBumiStory}>{progress.storyAdventure?.report?'Read Bumi’s shadow story again':'Bumi’s shadow story'}</button>}
 
         <div className="flex flex-col gap-4 px-4">
           <motion.button

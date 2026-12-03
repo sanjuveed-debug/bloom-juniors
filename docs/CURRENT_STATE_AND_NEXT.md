@@ -1,5 +1,82 @@
 # Bloom Juniors: Current State and Next
 
+## Returning-child experience and remembered questions - 2026-12-03
+
+Founder asked to build the connected product fix for repeated content and no
+reason to return. Added Bumi's next adventures: 18 guided missions per age group
+(54 age-specific missions total), six themes over three chapters: building a
+crossing, growing, story evidence, word/message building, fair sharing and light.
+Each mission has three challenges, narrated instructions, animated scene
+feedback, retries and clues, an optional real-world prompt and explicit Next or
+Finish choices. Count, letter and ordering tasks work with taps and keyboard;
+no dragging is required. Reduced motion is supported. Help Bumi is visible on
+the initial 320px phone screen. There are three original mystery plots with
+age-specific questions, plus contextual number/word/science challenges. Repeated
+facts retain their content identity across missions and are labelled practice.
+
+Home offers this path after three recorded catalogue sessions or legacy module
+plays, after the first trail is explored, or after a mission has been started.
+An existing unfinished Early discovery remains the next stop until finished when
+no new mission has been started. New families retain the initial foundation
+trail. Explore also has a direct Bumi's next adventures tile. Mission completion
+summaries and parent next-step summaries agree with Home; prior discoveries,
+stars, library choices and PIN/consent boundaries remain intact.
+
+Mission round, level, attempts, help and correct-answer evidence persist in the
+existing per-child progress JSON. Only correct answers advance. Two or more
+independent first-try answers out of three raise the next related mission's
+level, capped at three; replay count alone does not raise these mission levels.
+Choice answers use stable shuffled positions. Starting support offers two
+choices and visible word models; later levels offer fuller choices and build
+words from narration, with a clue available. Familiar facts keep the same
+history identity when support changes.
+The first report is retained through explicit practice and cloud merge. One
+unscored learning session is recorded per first mission completion, with no new
+star award. Starts/completions use existing retention telemetry; first activation
+completion is recorded only where no previous learning session/story proves one.
+No provider, auth API or database schema changed. Game decks wait for the initial
+progress restore (existing eight-second offline fallback) before selecting from
+the saved history; Home remains available while that restore settles.
+
+learningHistory records exposure before a game has to be completed, plus latest
+first-try evidence. It is merged by content key and timestamp across devices,
+bounded to 4,096 recent items; long question identities use the existing stable
+hash. Tied conflicting answer evidence is conservative. Unseen eligible items
+are picked first, then least-recently seen practice; banks remain finite. This
+is wired into all seven Tiny choice games; Early Sound Pop word questions,
+Number World, Star Catch words/sentences, My Body and Planet World; and Junior
+fractions, grammar, word problems, science, spelling, times tables, world map,
+reading passages and comprehension questions. Existing difficulty rules in the
+legacy practice games remain; answer-based advancement is in the new missions.
+Optional legacy arcade, matching and blend modes are not an endless-new-content
+guarantee. Old per-child data cannot reconstruct every pre-release question seen;
+new exposure history accumulates from this update. Sound Pop also consults its
+existing recent-question evidence when choosing words.
+
+My Body now includes function/application prompts beyond naming parts. A
+finished Bumi shadow story opens the wider Story Room collection on the next
+visit, with a direct Home button and explicitly labelled replay. Unread stories
+are prioritised by the existing story records. Removed the misleading fresh-pick
+claim for an already-read collection and the static space fact's "of the day"
+label. The new collection has an honest end after 18 missions: it offers familiar
+practice/exploration, not disguised reshuffles, daily resets or an infinite-story
+claim. Continuing original content production is still necessary.
+
+Verification: all 792 unit tests pass, including concurrent offline mission
+completion merging into one first-visit session. New real-router checks pass 180
+mission screens across three ages and five phone/tablet orientations, including
+incorrect answers, reload/resume, all six themes and interaction types, Next,
+answer-based chapter advancement, direct-library entry holding its completion
+screen, and the exhausted-collection UI. Exposure persistence before completion
+and a different item after reload pass in actual Tiny, Body, Planet, Reading and
+Spelling flows. Exhausted times-table questions are explicitly labelled practice;
+completed Story Room opens its library with one-step Home. Browser/provider/API
+traffic was isolated; no account or private family records were used. The broad
+responsive audit passes 373 screens with zero layout problems/errors, and prior
+journey and parent-boundary regressions pass. Production release checks follow
+below. No child enjoyment/return improvement has been measured;
+the daughter, physical devices and Safari remain untested.
+
 ## Phone and tablet layout pass - 2026-12-03
 
 Founder has not yet tried the new adventure trail and requested child-friendly

@@ -1,7 +1,10 @@
-import React, { useState, useMemo, useRef, useEffect } from 'react'
+import QuestionFreshness from '../../components/QuestionFreshness.jsx'
+import { useQuestionHistory } from '../../hooks/useQuestionHistory.js'
+import { pickFreshQuestions } from '../../utils/learningHistory.js'
+import React, { useState, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import confetti from '../../lib/celebrate.js'
-import { sessionSeedFor, seededShuffle } from '../../utils/seededRandom'
+import { sessionSeedFor } from '../../utils/seededRandom'
 import InteractiveYaagvi, { useYaagviReactions } from '../../components/InteractiveYaagvi'
 
 const COUNTRIES = [
@@ -35,13 +38,14 @@ const HARDER_COUNTRIES = [
   { country: 'Saudi Arabia',flag: '🇸🇦', continent: 'Asia',     capital: 'Riyadh',         opts: ['Riyadh', 'Dubai', 'Abu Dhabi', 'Kuwait City']    },
 ]
 
-export default function WorldMapModule({ theme, onDone, onBack, played = 0 }) {
+export default function WorldMapModule({ theme, onDone, onBack, played = 0, progress = {}, update }) {
   const pool = played >= 3 ? [...COUNTRIES, ...HARDER_COUNTRIES] : COUNTRIES
-  const questions = useMemo(() => seededShuffle([...pool], sessionSeedFor('worldmap', played)).slice(0, 12), [played])
+  const [questions] = useState(() => pickFreshQuestions(pool,{history:progress.learningHistory,moduleId:'junior-worldmap',keyOf:item=>item.country,size:12,seed:sessionSeedFor('worldmap',played)}))
   const [q, setQ] = useState(0)
   const [score, setScore] = useState(0)
   const [feedback, setFeedback] = useState(null)
   const curr = questions[q]
+  const recordQuestion=useQuestionHistory('junior-worldmap',curr?.country,update)
   const lockedRef = useRef(false)
   const completedRef = useRef(false)
   const missedRef = useRef(false)
@@ -60,6 +64,7 @@ export default function WorldMapModule({ theme, onDone, onBack, played = 0 }) {
     if (lockedRef.current || completedRef.current) return
     lockedRef.current = true
     const correct = ans === curr.capital
+    recordQuestion({firstTry:correct&&!missedRef.current})
     const ns = score + (correct && !missedRef.current ? 1 : 0)
     setScore(ns)
     if (!correct) missedRef.current = true
@@ -98,6 +103,7 @@ export default function WorldMapModule({ theme, onDone, onBack, played = 0 }) {
 
       <div className="flex-1 flex flex-col items-center justify-center px-5 gap-6">
         <InteractiveYaagvi reaction={yaagviReaction} placement="strip" className="max-w-sm" />
+        <QuestionFreshness moduleId="junior-worldmap" ids={questions.map(item=>item.country)} progress={progress}/>
         <div className="w-full max-w-sm p-6 rounded-3xl text-center" style={{ background: theme.card, border: `1px solid ${theme.primary}40` }}>
           <motion.div className="text-8xl mb-3"
             key={curr.country}

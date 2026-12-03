@@ -77,13 +77,14 @@ test('Junior market completion advances to reading and generic replays do not sk
   assert.equal(getChildJourney(p, 'junior').completed, 2)
 })
 
-test('finishing the whole trail has an explicit end rather than silently restarting', () => {
+test('finishing the first trail offers new missions without silently repeating old stops', () => {
   let p = collection({}, 'tiny')
   const j = getChildJourney(p, 'toddler')
   p.sessions.push(...j.stops.slice(1).map(stop => ({ module: stop.id, date: 2000 })))
   const finished = getChildJourney(p, 'toddler')
-  assert.equal(finished.current, null)
-  assert.equal(finished.completed, finished.total)
+  assert.equal(finished.current.id, 'mission-toddler-bridge-0')
+  assert.equal(finished.completed, 0)
+  assert.equal(finished.total,18)
 })
 
 test('completion preview uses the same unique discoveries and next stop as Home', () => {

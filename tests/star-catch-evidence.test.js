@@ -23,6 +23,7 @@ function fixture() {
     activeRef: { current: true }, lockedRef: { current: false }, completedRef: { current: false }, awardedRef: { current: false },
     missedRef: { current: false }, firstTryRef: { current: 11 }, supportedRef: { current: 0 },
     speak() {}, confetti() {}, reactYaagvi() {}, nextRound() {}, timers: {},
+    recordQuestion(){},
     clearAll: () => { jobs.length = 0 }, track: fn => jobs.push(fn),
     speakThenAdvance: (_s, _t, _o, advance, _bucket, options) => pending.push(() => { if (options.isActive()) advance() }),
     onAddStars: (...args) => awards.push(args), onComplete: (...args) => sentences.push(args),

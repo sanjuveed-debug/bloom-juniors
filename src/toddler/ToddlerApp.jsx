@@ -3,6 +3,9 @@ import { applyCollectionAction } from '../utils/collectionAdventure.js'
 import TinyPicnic, { TinyHome } from './TinyPicnic.jsx'
 import YaagviCharacter from '../components/YaagviCharacter'
 import React, { useState, useCallback, useEffect, useRef } from 'react'
+const BumiMission = React.lazy(() => import('../modules/BumiMission.jsx'))
+import { isBumiMission } from '../utils/bumiMissionContent.js'
+import { questionFreshness } from '../utils/learningHistory.js'
 import { motion, AnimatePresence } from 'framer-motion'
 import confetti from '../lib/celebrate.js'
 import { useProgress } from '../hooks/useProgress'
@@ -1281,14 +1284,16 @@ const TODDLER_CHOICE_GAMES = {
   alphabet: { title: 'Letter Tree', place: 'Letter Tree', instruction: 'Listen to the sound, then choose.', background: 'linear-gradient(145deg,#e2ddf0,#d5e9e4)' },
 }
 
-export function ToddlerChoiceModule({ moduleId, played = 0, onBack, onDone }) {
+export function ToddlerChoiceModule({ moduleId, played = 0, onBack, onDone, progress = {}, update }) {
   const config = TODDLER_CHOICE_GAMES[moduleId]
   // A new session each play: different items, and from the fourth play new kinds of question.
-  const [questions] = useState(() => buildTinySession(moduleId, played, dailySeedFor(`toddler-${moduleId}`)))
+  const [questions] = useState(() => buildTinySession(moduleId, played, dailySeedFor(`toddler-${moduleId}`),progress.learningHistory))
+  const [freshness] = useState(()=>questionFreshness(progress.learningHistory,`tiny-${moduleId}`,questions.map(q=>q.id)))
   return (
     <ToddlerChoiceAdventure
       {...config}
       moduleId={moduleId}
+      update={update} freshness={freshness}
       questions={questions}
       level={questions[0]?.level || 1}
       answerOf={question => question.answer}
@@ -1347,7 +1352,7 @@ export default function ToddlerApp({ profileId, profileName, profileAgeGroup, on
   }, [])
 
   const openModule = useCallback((to, interestSource = 'choice') => {
-    if (to === 'tiny-picnic' || TODDLER_MODULES.some(module => module.id === to)) activityTapped(to)
+    if (to === 'tiny-picnic' || to==='bumi-missions' || isBumiMission(to) || TODDLER_MODULES.some(module => module.id === to)) activityTapped(to)
     stopAllSpeech('navigation')
     if (['colours','shapes','numbers','animals','fruits','bodyparts','alphabet','quizshow'].includes(to)) {
       update(p => ({ ...p, childInterest: recordInterestStart(p.childInterest, to, { source: interestSource }) }))
@@ -1465,6 +1470,9 @@ export default function ToddlerApp({ profileId, profileName, profileAgeGroup, on
     }
   }, [update, logSession, progress, profileId, classroomMode])
 
+  if(!progressReady&&(TINY_GAME_IDS.includes(screen)||screen==='bumi-missions'||isBumiMission(screen)))return <main className="grid min-h-screen place-content-center gap-5 bg-[#eef3e6] p-6 text-center"><p role="status">Bumi is finding your saved place...</p><button className="min-h-12 rounded-xl bg-white px-6 font-bold" onClick={()=>openModule('home')}>Home</button></main>
+
+  if (screen==='bumi-missions'||isBumiMission(screen))return <VoiceContext.Provider value="en-US-AnaNeural"><React.Suspense fallback={<p role="status">Getting Bumi’s adventure ready...</p>}><ActivityReady moduleId={screen} onReady={activityStarted}><BumiMission key={screen} id={screen} ageGroup="toddler" progress={progress} update={update} onBack={()=>openModule('home')} onLaunch={id=>openModule(id,'library')}/></ActivityReady></React.Suspense></VoiceContext.Provider>
   if (!classroomMode && screen === 'tiny-picnic') {
     return <VoiceContext.Provider value="en-US-AnaNeural"><ActivityReady moduleId="tiny-picnic" onReady={activityStarted}><TinyPicnic progress={progress} update={update} onNext={id => openModule(id, 'library')} onExplore={() => openModule('library')} onBack={() => openModule('home')} /></ActivityReady></VoiceContext.Provider>
   }
@@ -1540,13 +1548,13 @@ export default function ToddlerApp({ profileId, profileName, profileAgeGroup, on
   }
 
   const moduleMap = {
-    colours:   <ToddlerChoiceModule moduleId="colours" played={progress.colours?.played || 0} onDone={(s, t, evidence) => handleModuleDone('colours', s, t, evidence)} onBack={goHome} />,
-    shapes:    <ToddlerChoiceModule moduleId="shapes" played={progress.shapes?.played || 0} onDone={(s, t, evidence) => handleModuleDone('shapes', s, t, evidence)} onBack={goHome} />,
-    numbers:   <ToddlerChoiceModule moduleId="numbers" played={progress.numbers?.played || 0} onDone={(s, t, evidence) => handleModuleDone('numbers', s, t, evidence)} onBack={goHome} />,
-    animals:   <ToddlerChoiceModule moduleId="animals" played={progress.animals?.played || 0} onDone={(s, t, evidence) => handleModuleDone('animals', s, t, evidence)} onBack={goHome} />,
-    fruits:    <ToddlerChoiceModule moduleId="fruits" played={progress.fruits?.played || 0} onDone={(s, t, evidence) => handleModuleDone('fruits', s, t, evidence)} onBack={goHome} />,
-    bodyparts: <ToddlerChoiceModule moduleId="bodyparts" played={progress.bodyparts?.played || 0} onDone={(s, t, evidence) => handleModuleDone('bodyparts', s, t, evidence)} onBack={goHome} />,
-    alphabet:  <ToddlerChoiceModule moduleId="alphabet" played={progress.alphabet?.played || 0} onDone={(s, t, evidence) => handleModuleDone('alphabet', s, t, evidence)} onBack={goHome} />,
+    colours:   <ToddlerChoiceModule progress={progress} update={update} moduleId="colours" played={progress.colours?.played || 0} onDone={(s, t, evidence) => handleModuleDone('colours', s, t, evidence)} onBack={goHome} />,
+    shapes:    <ToddlerChoiceModule progress={progress} update={update} moduleId="shapes" played={progress.shapes?.played || 0} onDone={(s, t, evidence) => handleModuleDone('shapes', s, t, evidence)} onBack={goHome} />,
+    numbers:   <ToddlerChoiceModule progress={progress} update={update} moduleId="numbers" played={progress.numbers?.played || 0} onDone={(s, t, evidence) => handleModuleDone('numbers', s, t, evidence)} onBack={goHome} />,
+    animals:   <ToddlerChoiceModule progress={progress} update={update} moduleId="animals" played={progress.animals?.played || 0} onDone={(s, t, evidence) => handleModuleDone('animals', s, t, evidence)} onBack={goHome} />,
+    fruits:    <ToddlerChoiceModule progress={progress} update={update} moduleId="fruits" played={progress.fruits?.played || 0} onDone={(s, t, evidence) => handleModuleDone('fruits', s, t, evidence)} onBack={goHome} />,
+    bodyparts: <ToddlerChoiceModule progress={progress} update={update} moduleId="bodyparts" played={progress.bodyparts?.played || 0} onDone={(s, t, evidence) => handleModuleDone('bodyparts', s, t, evidence)} onBack={goHome} />,
+    alphabet:  <ToddlerChoiceModule progress={progress} update={update} moduleId="alphabet" played={progress.alphabet?.played || 0} onDone={(s, t, evidence) => handleModuleDone('alphabet', s, t, evidence)} onBack={goHome} />,
     quizshow:  <BloomQuizShow ageGroup="toddler" profileName={profileName} played={progress.quizshow?.played || 0} onBack={goHome} onComplete={({ correct, total }) => { handleModuleDone('quizshow', correct, total, { suppressCompletionModal: true }); goHome() }} />,
   }
 

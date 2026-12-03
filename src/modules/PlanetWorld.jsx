@@ -5,7 +5,10 @@ import confetti from '../lib/celebrate.js'
 import { useSpeech } from '../hooks/useSpeech'
 import { triggerHaptic } from '../hooks/useHaptic'
 import { THEMES } from '../themes'
-import { dailySeedFor, seededShuffle } from '../utils/seededRandom'
+import { dailySeedFor } from '../utils/seededRandom'
+import { pickFreshQuestions } from '../utils/learningHistory.js'
+import { useQuestionHistory } from '../hooks/useQuestionHistory.js'
+import QuestionFreshness from '../components/QuestionFreshness.jsx'
 
 // ── Planet data (NASA Space Place inspired) ───────────────────────────────────
 const PLANETS = [
@@ -436,8 +439,8 @@ function PlanetDetail({ planet, onBack, onQuiz, speak, stopSpeaking }) {
 }
 
 // ── Quiz View ──────────────────────────────────────────────────────────────────
-function PlanetQuiz({ onBack, onDone, speak, onAddStars }) {
-  const [questions] = useState(() => seededShuffle([...QUIZ_POOL], dailySeedFor('planets')).slice(0, 8))
+function PlanetQuiz({ onBack, onDone, speak, onAddStars, progress, onUpdateProgress }) {
+  const [questions] = useState(() => pickFreshQuestions(QUIZ_POOL,{history:progress.learningHistory,moduleId:'planets',size:8,seed:dailySeedFor('planets')}))
   const [qIdx, setQIdx] = useState(0)
   const [selected, setSelected] = useState(null)
   const [score, setScore] = useState(0)
@@ -459,12 +462,14 @@ function PlanetQuiz({ onBack, onDone, speak, onAddStars }) {
   }, [done, score, questions.length, onAddStars])
 
   const q = questions[qIdx]
+  const recordQuestion=useQuestionHistory('planets',!done?q.q:null,onUpdateProgress)
 
   const pick = useCallback((opt) => {
     if (lockedRef.current) return
     lockedRef.current = true
     setSelected(opt)
     const correct = opt === q.a
+    recordQuestion({firstTry:correct&&!missedRef.current})
     if (correct) {
       if (!missedRef.current) setScore(s => s + 1)
       triggerHaptic('correct')
@@ -539,6 +544,7 @@ function PlanetQuiz({ onBack, onDone, speak, onAddStars }) {
           className="rounded-3xl p-5 text-center"
           style={{ background: 'rgba(255,255,255,0.12)', border: '2px solid rgba(255,255,255,0.2)' }}>
           <p className="font-round text-white/60 text-xs mb-2">Question {qIdx + 1}</p>
+          <QuestionFreshness moduleId="planets" ids={questions.map(item=>item.q)} progress={progress}/>
           <p className="font-bubble text-white text-xl leading-snug">{q.q}</p>
         </motion.div>
       </AnimatePresence>
@@ -578,7 +584,7 @@ function PlanetQuiz({ onBack, onDone, speak, onAddStars }) {
 }
 
 // ── Main Component ─────────────────────────────────────────────────────────────
-export default function PlanetWorld({ avatar, onBack, onAddStars }) {
+export default function PlanetWorld({ avatar, onBack, onAddStars, progress = {}, onUpdateProgress }) {
   const [view, setView]       = useState('grid')   // 'grid' | 'detail' | 'quiz'
   const [selected, setSelected] = useState(null)
   const [quizKey, setQuizKey] = useState(0)
@@ -642,7 +648,7 @@ export default function PlanetWorld({ avatar, onBack, onAddStars }) {
                 transition={{ delay: 0.6 }}
                 className="mt-6 rounded-3xl p-4"
                 style={{ background: 'rgba(255,215,0,0.1)', border: '2px solid rgba(255,215,0,0.3)' }}>
-                <p className="font-bubble text-yellow-300 text-sm mb-1">🌟 Space fact of the day!</p>
+                <p className="font-bubble text-yellow-300 text-sm mb-1">🌟 A space fact!</p>
                 <p className="font-round text-white/80 text-xs leading-relaxed">
                   Light travels so fast that it could go around Earth 7 times in just ONE second! ⚡
                 </p>
@@ -674,6 +680,7 @@ export default function PlanetWorld({ avatar, onBack, onAddStars }) {
                 onDone={() => { setQuizKey(key => key + 1) }}
                 speak={speak}
                 onAddStars={onAddStars}
+                progress={progress} onUpdateProgress={onUpdateProgress}
               />
             </motion.div>
           )}

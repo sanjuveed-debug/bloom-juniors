@@ -6,7 +6,7 @@ import { getChildJourney } from '../utils/childJourney.js'
 import './child-journey-track.css'
 
 export default function ChildJourneyTrack({ progress, ageGroup = 'early', activities, profileName = 'Explorer', onLaunch, onExplore }) {
-  const { stops, current, completed, total } = getChildJourney(progress, ageGroup, activities)
+  const { stops, current, completed, total, chapter } = getChildJourney(progress, ageGroup, activities)
   const { speak, speaking, stopSpeaking, primeSpeech } = useSpeech()
   const onTrail = current && stops.some(stop => stop.id === current.id)
   const visibleStops = current && !onTrail ? [{ ...current, detour: true }, ...stops] : stops
@@ -15,7 +15,7 @@ export default function ChildJourneyTrack({ progress, ageGroup = 'early', activi
   const currentNumber = stops.find(stop => stop.id === current?.id)?.number
   const narration = current ? `${profileName}, Bumi is here at ${current.name}. ${current.note} Tap the big green button. Finish this activity, then come home to see your next stop. You can stop and come back any time.` : 'You explored every stop on this trail! Take a break, or explore another activity.'
   return <section className="bloom-trail" aria-label="Your adventure trail">
-    <div className="bloom-trail-title"><div><p>FOLLOW BUMI’S TRAIL</p><h2>My adventure trail</h2></div><span>{completed} / {total}<small>stops explored</small></span></div>
+    <div className="bloom-trail-title"><div><p>{chapter||'FOLLOW BUMI’S TRAIL'}</p><h2>My adventure trail</h2></div><span>{completed} / {total}<small>stops explored</small></span></div>
     <section className="bloom-trail-current" aria-label="Your next activity">
       <div className="bloom-trail-picture" data-preview={preview.length > 0} aria-hidden="true"><ActivityArtwork id={current?.art || 'colours'}/><div className="bloom-trail-guide"><YaagviCharacter state="point" size="100%" talking={speaking}/></div><span className="bloom-trail-here">{current ? 'Bumi is here!' : 'Look how far you came!'}</span>
         {preview.length > 0 && <div className="bloom-trail-preview">{preview.map((stop, index) => <div key={stop.id}><span>{['Now', 'Next', 'Then'][index]}</span><ActivityArtwork id={stop.art}/><strong>{stop.name}</strong></div>)}</div>}

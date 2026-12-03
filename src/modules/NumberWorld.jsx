@@ -4,6 +4,9 @@ import { motion, AnimatePresence } from 'framer-motion'
 import confetti from '../lib/celebrate.js'
 import { useSpeech } from '../hooks/useSpeech'
 import { dailySeedFor, mulberry32 } from '../utils/seededRandom'
+import { pickFreshQuestions } from '../utils/learningHistory.js'
+import { useQuestionHistory } from '../hooks/useQuestionHistory.js'
+import QuestionFreshness from '../components/QuestionFreshness.jsx'
 import { speakThenAdvance } from '../utils/speechAdvance'
 import { THEMES } from '../themes'
 import SkillHint, { getHint } from '../components/SkillHint'
@@ -525,7 +528,7 @@ function OpCard({ opKey, op, emoji1, emoji2, onSelect, index, diffLevel }) {
 }
 
 // ── Main component ────────────────────────────────────────────────────────────
-export default function NumberWorld({ avatar, progress, profileName, onAddStars, onBack, starterMission }) {
+export default function NumberWorld({ avatar, progress, profileName, onAddStars, onBack, starterMission, onUpdateProgress }) {
   const [guidedMission] = useState(() => starterMission || null)
   const guidedStarted = useRef(false)
   const theme   = THEMES[avatar] || THEMES.rumi
@@ -545,6 +548,9 @@ export default function NumberWorld({ avatar, progress, profileName, onAddStars,
   const [showHint,         setShowHint]          = useState(false)
   const [answered,         setAnswered]          = useState(false)
   const totalRounds = guidedMission ? 5 : 10
+  const historyRef=useRef(progress?.learningHistory||{})
+  historyRef.current=progress?.learningHistory||{}
+  const recordQuestion=useQuestionHistory('math',selectedOp&&question?question.q:null,onUpdateProgress)
 
   const { reaction: yaagviReaction, react: reactYaagvi } = useYaagviReactions({
     activityKey: `${selectedOp || 'menu'}-${round}-${question?.q || ''}`,
@@ -609,14 +615,15 @@ export default function NumberWorld({ avatar, progress, profileName, onAddStars,
   const newQuestion = useCallback((op, maxNum) => {
     // Daily-seeded so the question set differs each day, with a per-round step
     // and retries so the same sum/number doesn't repeat within a session.
-    let q
-    for (let attempt = 0; attempt < 8; attempt++) {
+    const candidates=[]
+    for (let attempt = 0; attempt < 120; attempt++) {
       seedStepRef.current += 1
       const sessionNumber = opPlayed[op] || 0
       const seed = dailySeedFor(`numberworld-${op}-${maxNum}-${sessionNumber}`) + seedStepRef.current * 131
-      q = generateQuestion(op, maxNum, mulberry32(seed))
-      if (!askedRef.current.has(q.q)) break
+      candidates.push(generateQuestion(op, maxNum, mulberry32(seed)))
     }
+    const unasked=candidates.filter(item=>!askedRef.current.has(item.q))
+    const q=pickFreshQuestions(unasked.length?unasked:candidates,{history:historyRef.current,moduleId:'math',size:1,seed:seedStepRef.current})[0]
     askedRef.current.add(q.q)
     setQuestion(q)
     setChoices(makeChoices(q.a))
@@ -732,6 +739,7 @@ export default function NumberWorld({ avatar, progress, profileName, onAddStars,
     if (selected !== null || answered) return
     setSelected(choice)
     const correct = choice === question.a
+    recordQuestion({firstTry:correct&&!questionHadWrongRef.current})
 
     if (correct) {
       setAnswered(true)
@@ -1089,6 +1097,7 @@ export default function NumberWorld({ avatar, progress, profileName, onAddStars,
                 style={{ background: `linear-gradient(135deg, ${opColour}, ${opColour}CC)` }}>
                 <div className="flex-1 min-w-0">
                   <p className="font-round text-white/70 text-xs mb-0.5">🎯 {OP_OBJECTIVES[selectedOp]}</p>
+                  <QuestionFreshness key={`${round}-${question.q}`} moduleId="math" ids={[question.q]} progress={progress}/>
                   <p className="font-bubble text-white text-xl leading-tight">{question.q}</p>
                 </div>
                 <motion.button

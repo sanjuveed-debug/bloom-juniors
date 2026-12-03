@@ -1,3 +1,6 @@
+import QuestionFreshness from '../../components/QuestionFreshness.jsx'
+import { useQuestionHistory } from '../../hooks/useQuestionHistory.js'
+import { pickFreshQuestions } from '../../utils/learningHistory.js'
 import React, { useState, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import confetti from '../../lib/celebrate.js'
@@ -180,7 +183,7 @@ const WORD_SETS = {
   ],
 }
 
-export default function SpellingModule({ theme, onDone, onBack, played = 0 }) {
+export default function SpellingModule({ theme, onDone, onBack, played = 0, progress = {}, update }) {
   const { speak } = useSpeech()
   const autoLevel = played >= 3 ? 'Year 5-6' : 'Year 3-4'
   const [level, setLevel] = useState(null)
@@ -192,6 +195,7 @@ export default function SpellingModule({ theme, onDone, onBack, played = 0 }) {
   const [hint, setHint] = useState(false)
   const [result, setResult] = useState(null)
   const [matchPairs, setMatchPairs] = useState(null)
+  const recordQuestion=useQuestionHistory('junior-spelling',level&&!result&&!matchPairs?words[q]?.word:null,update)
   const lockedRef = useRef(false)
   const missedRef = useRef(false)
   const timersRef = useRef([])
@@ -206,7 +210,7 @@ export default function SpellingModule({ theme, onDone, onBack, played = 0 }) {
   useEffect(() => { if (level && !matchPairs) reactYaagvi('question') }, [level, q, matchPairs, reactYaagvi])
 
   const startLevel = (lv) => {
-    const shuffled = seededShuffle(WORD_SETS[lv], sessionSeedFor('spelling-' + lv, played)).slice(0, 10)
+    const shuffled = pickFreshQuestions(WORD_SETS[lv],{history:progress.learningHistory,moduleId:'junior-spelling',size:10,keyOf:item=>item.word,seed:sessionSeedFor('spelling-' + lv, played)})
     lockedRef.current = false
     missedRef.current = false
     timersRef.current.forEach(clearTimeout)
@@ -227,6 +231,7 @@ export default function SpellingModule({ theme, onDone, onBack, played = 0 }) {
     if (!val) return
     lockedRef.current = true
     const correct = val.toLowerCase() === words[q].word
+    recordQuestion({firstTry:correct&&!missedRef.current&&!hint})
     const ns = score + (correct && !missedRef.current ? 1 : 0)
     setScore(ns)
     if (!correct) missedRef.current = true
@@ -391,6 +396,7 @@ export default function SpellingModule({ theme, onDone, onBack, played = 0 }) {
 
       <div className="flex-1 flex flex-col items-center justify-center px-6 gap-5">
         <InteractiveYaagvi reaction={yaagviReaction} placement="strip" className="max-w-sm" />
+        <QuestionFreshness moduleId="junior-spelling" ids={words.map(item=>item.word)} progress={progress}/>
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-2xl"
           style={{ background: `${theme.primary}25`, border: `1px solid ${theme.primary}40` }}>
           <span className="text-sm">🎯</span>

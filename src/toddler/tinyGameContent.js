@@ -11,6 +11,7 @@
 //
 // Plain data and pure functions only, so it can be unit tested without React.
 import { getToddlerLevel, seededShuffle } from '../utils/seededRandom.js'
+import { pickFreshQuestions } from '../utils/learningHistory.js'
 
 // ── Pictures ────────────────────────────────────────────────────────────────
 // Three- and four-year-olds cannot read the answer words, so every picture
@@ -367,7 +368,7 @@ const MIX = {
 
 // Takes `count` items, starting further into the day's shuffled pool on every
 // play, so two plays in a row do not show the same things.
-function takeRotating(pool, count, seed, played, salt) {
+function takeRotating(pool, count, seed, played, salt, history, moduleId) {
   if (!pool?.length || count <= 0) return []
   // Group by answer first: one question per answer in a session (never "find
   // the apple" twice), and an answer that has several versions (three red
@@ -380,22 +381,26 @@ function takeRotating(pool, count, seed, played, salt) {
   }
   const groups = [...byAnswer.values()]
   const start = (played * count) % groups.length
+  if(Object.keys(history).length) {
+    const candidates=groups.map(versions=>pickFreshQuestions(versions,{history,moduleId,size:1,keyOf:item=>item.id,seed:seed+salt})[0])
+    return pickFreshQuestions(candidates,{history,moduleId,size:count,keyOf:item=>item.id,seed:seed+salt})
+  }
   return Array.from({ length: Math.min(count, groups.length) }, (_, step) => {
     const versions = groups[(start + step) % groups.length]
     return versions[played % versions.length]
   })
 }
 
-export function buildTinySession(moduleId, played = 0, seed = 0) {
+export function buildTinySession(moduleId, played = 0, seed = 0, history = {}) {
   const level = getToddlerLevel(played)
   const source = pools(moduleId, level, seed >>> 0)
   const mix = { ...MIX[level] }
   // A game without a third question type gives those places to thinking questions.
   if (!source.stretch?.length) { mix.think += mix.stretch; mix.stretch = 0 }
   const picked = [
-    ...takeRotating(source.know, mix.know, seed, played, 11),
-    ...takeRotating(source.think, mix.think, seed, played, 23),
-    ...takeRotating(source.stretch, mix.stretch, seed, played, 37),
+    ...takeRotating(source.know, mix.know, seed, played, 11, history, `tiny-${moduleId}`),
+    ...takeRotating(source.think, mix.think, seed, played, 23, history, `tiny-${moduleId}`),
+    ...takeRotating(source.stretch, mix.stretch, seed, played, 37, history, `tiny-${moduleId}`),
   ]
   const order = seededShuffle(picked, (seed + played * 131 + 5) >>> 0)
   return order.map((question, index) => {

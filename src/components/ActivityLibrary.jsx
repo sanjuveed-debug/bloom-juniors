@@ -5,6 +5,7 @@ import YaagviCharacter from './YaagviCharacter.jsx'
 import { useSpeech } from '../hooks/useSpeech.js'
 import { FOUNDATION_MODULE_CATALOG } from '../utils/foundationRecommendations.js'
 import { isFaithContentAvailable } from '../utils/foundationProfile.js'
+import { getMissionTrail } from '../utils/bumiMissions.js'
 import './simple-child-home.css'
 import './activity-library.css'
 
@@ -25,14 +26,15 @@ const IDEAS = {
   science: 'Ask a question about the world.', worldmap: 'Explore places around the world.',
   spirituality: 'Discover beliefs and traditions.', piggybank: 'Explore saving and spending.',
   exercise: 'Stand up and move your body.',
+  'bumi-missions': 'Build, grow, solve a mystery and help Bumi. Your next mission stays saved.',
 }
 
 export default function ActivityLibrary({ ageGroup, progress, onLaunch, onHome, onGuided, onParents }) {
   const { speak, stopSpeaking, primeSpeech } = useSpeech()
   const heading = useRef(null)
   useEffect(() => { heading.current?.focus({ preventScroll: true }) }, [])
-  const activities = FOUNDATION_MODULE_CATALOG[ageGroup].filter(item => !item.sensitive ||
-    isFaithContentAvailable(progress))
+  const activities = [{id:'bumi-missions',label:'Bumi’s next adventures'},...FOUNDATION_MODULE_CATALOG[ageGroup].filter(item => !item.sensitive ||
+    isFaithContentAvailable(progress))]
   const leave = action => { stopSpeaking(); action() }
   return <div className="child-home activity-library">
     <header className="child-header">
@@ -51,7 +53,7 @@ export default function ActivityLibrary({ ageGroup, progress, onLaunch, onHome, 
         {activities.map(item => <article className="child-activity" key={item.id}>
           <button className="activity-library-open" aria-label={`Play ${item.label}`} onClick={() => leave(() => onLaunch(item.id))}>
             <div className="child-tile-art"><ActivityArtwork id={item.id} /></div>
-            <div className="child-tile-label"><h2>{item.label}</h2><span>{IDEAS[item.id]}</span></div>
+            <div className="child-tile-label"><h2>{item.label}</h2><span>{item.id==='bumi-missions'?`${getMissionTrail(progress,ageGroup).completed} of 18 missions explored. ${IDEAS[item.id]}`:IDEAS[item.id]}</span></div>
           </button>
           <button className="activity-library-hear" aria-label={`Hear about ${item.label}`} onClick={() => { primeSpeech(); speak(`${item.label}. ${IDEAS[item.id]} Tap the picture to play.`) }}>Hear <span aria-hidden="true">♫</span></button>
         </article>)}
