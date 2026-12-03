@@ -77,6 +77,22 @@ journey and parent-boundary regressions pass. Production release checks follow
 below. No child enjoyment/return improvement has been measured;
 the daughter, physical devices and Safari remain untested.
 
+Production release: source commit `6e32bdb` pushed to
+`feature/design-principles-20260911`; Cloudflare Pages production deployment
+`60df8c9e` at https://60df8c9e.bloom-juniors.pages.dev and
+https://bloomjuniors.com. Main `/assets/main-Cd3PYasn.js`, Early app
+`/assets/App-DW5EEoSh.js`, mission `/assets/BumiMission-BlDJtZxz.js` and
+`/assets/BumiMission-g5s3XK6-.css`. All three age apps, trail, shared library,
+parent/founder chunks, story stage and mission code/styles match the live build
+byte-for-byte. Live HTML, service worker, guest and Junior bundles match too;
+test fixtures are excluded. Public production cloud configuration and zero-row
+read health check pass without reading family records. Seven production guest
+entries plus parent setup pass with account imports still lazy; story startup
+remains 328,377 decoded JavaScript bytes. Forty production entry/parent screens
+pass, including forced voice-notice layout. Build and staged secret checks pass.
+Close all Bloom tabs and reopen to allow an already-running service worker to
+activate the update. Child enjoyment and repeat visits still need observation.
+
 ## Phone and tablet layout pass - 2026-12-03
 
 Founder has not yet tried the new adventure trail and requested child-friendly
