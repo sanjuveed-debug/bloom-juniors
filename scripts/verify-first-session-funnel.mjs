@@ -51,6 +51,7 @@ try {
     }
     await expect.poll(types).toEqual(['activation_dashboard_view', 'activation_primary_tap', 'activation_activity_started'])
     assert.equal((await activation())[2].module, module)
+    await expect(page.locator('.adventure-frame-nav')).toContainText(age === 'tiny' ? 'Rainbow Garden' : age === 'early' ? 'Star Catch' : 'Times Tables')
     await page.waitForTimeout(300)
     const emitted = await page.evaluate(() => window.capturedEvents.filter(args => args[0] === 'event' && args[1].startsWith('activation_')))
     assert.deepEqual(emitted.map(args => args[1]), await types())

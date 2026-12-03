@@ -8,6 +8,7 @@ import { activateTreasurePower, getActiveTreasure, getTreasureQuest, getTreasure
 import GameCompleteReveal from './GameCompleteReveal.jsx'
 import { formatLocalDate } from '../utils/date.js'
 import { useVisibilityTimers } from '../hooks/useVisibilityTimers.js'
+import { FOUNDATION_MODULE_CATALOG } from '../utils/foundationRecommendations.js'
 
 const META = {
   phonics:['Echo Jungle','🎤'],math:['Number Falls','🔢'],tricky:['Starry Caves','⭐'],story:['Story Tree','📖'],shapes:['Shape River','🔷'],logic:['Puzzle Pass','🧩'],davinci:['Rainbow Mountain','🎨'],shop:['Treasure Market','🛍️'],worldgk:['World Lookout','🌍'],science:['Wonder Springs','🔬'],planets:['Moon Camp','🪐'],anatomy:['Body Basecamp','🫀'],exercise:['Movement Meadow','🏃'],arcade:['Treasure Arcade','🎮'],sacred:['Story Temple','🕊️'],piggybank:['Coin Cove','🐷'],
@@ -25,7 +26,8 @@ const JUNIOR_META_OVERRIDE = {
 // main button leads to that different activity instead of back to the map, so
 // a child is not steered into repeating the game they just finished.
 export default function AdventureModuleFrame({ moduleId, ageGroup='early', progress, onUpdateProgress, onMap, next=null, children }) {
-  const [place,icon]=(ageGroup==='junior'&&JUNIOR_META_OVERRIDE[moduleId])||META[moduleId]||['Explorer Trail','🗺️']
+  const [location,icon]=(ageGroup==='junior'&&JUNIOR_META_OVERRIDE[moduleId])||META[moduleId]||['Explorer Trail','🗺️']
+  const place=FOUNDATION_MODULE_CATALOG[ageGroup]?.find(module=>module.id===moduleId)?.label||location
   const toddler=ageGroup==='toddler', junior=ageGroup==='junior'
   const { speak, speaking, primeSpeech } = useSpeech()
   const [tap,setTap]=useState(null), timer=useRef(null)
