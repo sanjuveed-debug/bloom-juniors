@@ -35,6 +35,17 @@ map choices still keep their original daily gating. Child Home navigation also
 passes. Device playback, actual child engagement and cohort outcomes remain
 unproven; goal stays active. Final lazy-build/release verification follows.
 
+Source 3ddf892 is pushed and deployed as 8181e1cd to bloomjuniors.com. Final
+lazy-library browser check also verifies activation_primary_tap and
+activation_activity_started each record the selected science module exactly
+once. Production build and static seven-guest dependency check pass; the shared
+library remains a separately loaded chunk. The live shared library, all three
+age apps and their styles match the tested files, account config matches, and
+entry/guest/Junior/service worker/fixture exclusion checks pass. Main live file
+is /assets/main-DNew4NMf.js. All seven live guest entries and on-demand Parent
+Setup pass with external/API traffic blocked; story decoded JS remains 328,054
+bytes. No production sign-in or private data access occurred.
+
 ## Child feedback: bored and lost; simplify the story player - 2026-12-03
 
 The parent reports his daughter dislikes the current Bumi story, gets lost about
