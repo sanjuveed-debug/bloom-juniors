@@ -49,6 +49,18 @@ change. verify-first-session-funnel.mjs still proves Explore itself records no
 start, a blocked lazy module has only its tap, loaded direct entry records its
 start once, and original evidence survives reload for all three age routers.
 
+Source b339025 is pushed and deployed as 5180fa40 to bloomjuniors.com. Final 768
+unit tests, production build, static seven-guest graph and public account-config
+preflight pass. Live shared/all-age bundles, library and styles match the tested
+files; the changed lazy CuriousScience-Dn8uqrAv.js and DirectionalPuzzle-C-Em0lPa.js
+were separately checked byte-for-byte. Entry/guest/Junior/service worker and
+test-fixture exclusion pass. All seven real guest entries and on-demand Parent
+Setup pass with APIs/external traffic blocked; story JS remains 328,054 decoded
+bytes. Main live entry is /assets/main-qCrO3y_4.js. No production sign-in, private
+record read, reminder send or subscription change was performed. Physical-device
+feel, production cloud interaction and activation/completion/return gains are
+still unverified; goal stays active.
+
 Next evidence issue noticed during this audit: CuriousScience's existing first
 completion sends total:1/correct:1 regardless of prediction/reflection. This
 predates the draft work and is not evidence of assessed understanding. Audit
