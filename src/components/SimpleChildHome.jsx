@@ -90,9 +90,8 @@ export default function SimpleChildHome({ profileName = 'Explorer', nextId = 'ph
         <div className="child-greeting"><div><p className="child-eyebrow">YOUR LITTLE CORNER OF BLOOM</p><h1>Hello, {profileName}.</h1></div><span className="child-age">Little Stars <span>4–6 years</span></span></div>
         {guestDiscoveries.length > 0 && onKeepGuest && <GuestDiscoveriesCard profileName={profileName} items={guestDiscoveries} status={guestImportStatus} onKeep={onKeepGuest} onSkip={onSkipGuest}/>}
         {guestImportStatus === 'saved' && <p className="child-guest-kept" role="status">Saved. <button onClick={() => changeTab('discoveries')}>See {profileName}’s discoveries →</button></p>}
-        {!resuming && storyInvitation}
         <section className="child-adventure" aria-label="Your next activity">
-          <img className="child-landscape" src="/yaagvi-secret-world.webp" alt=""/>
+          <div className="child-next-picture" aria-hidden="true"><ActivityArtwork id={next.id}/></div>
           <div className="child-mission">
             <span className="child-kicker">{resume ? 'CONTINUE YOUR DISCOVERY' : sessions.length ? 'LET’S KEEP EXPLORING' : 'A GOOD PLACE TO BEGIN'}</span>
             <span className={`child-subject ${next.color}`} aria-hidden="true">{next.symbol}</span>
@@ -102,15 +101,16 @@ export default function SimpleChildHome({ profileName = 'Explorer', nextId = 'ph
           </div>
           <div className="child-guide"><span className="child-speech">{greeting ? 'Hello, explorer!' : 'Ready when you are.'}<br/>{greeting ? 'Good to see you.' : next.name}</span><button className="child-bumi-hello" aria-label="Say hello to Bumi" onClick={() => setGreeting(value => value + 1)}><YaagviCharacter reactionKey={greeting} state={greeting ? "wave" : "idle"} talking={speaking} size="100%"/></button></div>
         </section>
-        {resuming && storyInvitation}
-        {invitations}
-        {connected && <nav className="adventure-path" aria-label="Your picnic adventure path">{path.map((step, i) => <button key={step.id} aria-current={next.id === step.id ? 'step' : undefined} onClick={() => launch(step.id, true)}><b>{step.completed ? '✓' : i + 1}</b><span>{activities.find(a => a.id === step.id)?.name}<small>{step.inProgress ? 'Continue exploring' : step.completed ? 'Discover again' : 'Ready to explore'}</small></span></button>)}</nav>}
+        <button className="child-story-shortcut" onClick={() => launch('story', false)}><span aria-hidden="true">▶</span> {progress.storyAdventure?.updatedAt && !progress.storyAdventure?.complete ? 'Continue Bumi’s story' : 'Watch & play with Bumi'} <span aria-hidden="true">→</span></button>
         <div className="child-below"><p><span aria-hidden="true">✦</span> One activity is a lovely start. Take your time.</p><button onClick={() => changeTab('explore')}>Choose something else <span aria-hidden="true">↗</span></button></div>
       </>}
       {tab === 'explore' && <>
         <div className="child-greeting"><div><p className="child-eyebrow">FOLLOW YOUR CURIOSITY</p><h1>What shall we try?</h1><p className="child-subtitle">Pick a picture. Let’s see what happens.</p></div></div>
         {onMoreActivities && <button className="child-parent" onClick={onMoreActivities}>All Bloom activities ↗</button>}
         <div className="child-filters" aria-label="Activity categories">{['All', 'Sounds', 'Numbers', 'Stories', 'Discovery'].map(value => <button key={value} aria-pressed={category === value} onClick={() => setCategory(value)}>{value}</button>)}</div>
+        {category === 'All' && <>{storyInvitation}{invitations}
+          {connected && <nav className="adventure-path" aria-label="Your picnic adventure path">{path.map((step, i) => <button key={step.id} aria-current={next.id === step.id ? 'step' : undefined} onClick={() => launch(step.id, true)}><b>{step.completed ? '✓' : i + 1}</b><span>{activities.find(a => a.id === step.id)?.name}<small>{step.inProgress ? 'Continue exploring' : step.completed ? 'Discover again' : 'Ready to explore'}</small></span></button>)}</nav>}
+        </>}
         <div className="child-library">{activities.filter(item => category === 'All' || item.category === category).map(item => <button key={item.id} className={`child-activity ${item.color}`} onClick={() => launch(item.id, false)}><div className="child-tile-art"><ActivityArtwork id={item.id}/></div><div className="child-tile-label"><p>{item.category}</p><h2>{item.name}</h2><span>{item.note}</span><b aria-hidden="true">↗</b></div></button>)}</div>
       </>}
       {tab === 'discoveries' && <>

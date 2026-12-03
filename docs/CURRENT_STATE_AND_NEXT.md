@@ -1,5 +1,61 @@
 # Bloom Juniors: Current State and Next
 
+## Child feedback: bored and lost; simplify the story player - 2026-12-03
+
+The parent reports his daughter dislikes the current Bumi story, gets lost about
+where to go and gets bored. He clarified that confusion is mainly in the app
+menus. This is evidence the shipped experience is not yet working for her. Do not
+claim that passing browser checks proves engagement or success.
+
+The main response is now the Little Stars home: one recommended/resumable
+activity, with its actual subject illustration and a prominent start button.
+A compact story shortcut replaces the competing large story panel. The three
+invitations, story preview and connected picnic path remain available in Explore
+under All. Existing categories still filter the activity library. No activities,
+progress or resume eligibility were removed. The mobile header fits one row,
+and the primary activity fits above bottom navigation at 320x568. Desktop keeps
+Bumi with the relevant picture. verify-child-navigation.mjs checks the real
+Early router at 320/390/1366, optional choices, filtering, starting an activity,
+returning Home, story access and no overflow. Screenshots were inspected.
+Connected adventure, drag, finish and home scripts now follow Explore to the
+path and accept an optional dev origin; sample copy checks reflect actual import
+support. Production signed-in and the daughter's next reaction remain needed.
+
+The mobile story now gives Watch & listen primary placement, keeps Next visible
+at the bottom with an explicit instruction for the current gate, and moves long
+scene text into an optional transcript (opened on voice failure). Compact mobile
+controls retain both prediction choices, direct torch control, keyboard access,
+pause, retry and the existing honest watch/play evidence. No rewards, automatic
+episode loop or new animation dependency. The first fixed-footer layout covered
+a prediction on 320px; this was caught and corrected before publication.
+
+verify-story-navigation.mjs checks 320x568 and 390x844 primary watch, visible Next,
+uncovered prediction, explicit blocked-action instructions, torch continuation
+and open transcript on voice failure. Screenshots are in ignored tmp. The public
+TTS endpoint returned 200 audio/mpeg (30,240 bytes) for a generic test sentence
+with its required same-origin header. This verifies synthesis, not sound on the
+child's device. Browser story tests still use controlled or blocked narration.
+
+The adjacent account handoff also had a reproduced defect: declining somebody
+else's sample hid all later samples for that child. Skip v2 now records only the
+offered normalized snapshots per profile. New/changed work can be reviewed;
+unchanged declined work stays hidden and no source work is deleted. Legacy v1
+blanket skips cannot identify which work was declined, so are left untouched
+and ignored: one ownership review may reappear, always requiring explicit Keep.
+The parent copy now accurately limits sample import to Little Stars ages 4–6.
+The browser regression covers decline, later Bumi completion, explicit import
+and retaining the original declined sample; four new unit cases bring the suite
+to 759 passing tests. Original failed-save protections remain checked.
+
+Product references reviewed: Khan Academy Kids' character guidance
+(https://khankids.zendesk.com/hc/en-us/articles/360049358751-Learn-more-about-the-characters-inside-Khan-Academy-Kids),
+Sago Mini World's open-ended play (https://sagomini.com/world/), and Arya's public
+listing (https://play.google.com/store/apps/details?id=com.bosc.arya.bedtime.story).
+These do not establish a missing market feature. Arya's listing emphasizes audio
+and personalization; do not assume this is the exact animated experience the
+daughter means. Prioritize visible actions and her next actual reaction over
+claiming competitive advantage from additional features. Release checks follow.
+
 ## Junior picnic planning has a visible four-friend model - 2026-12-03
 
 The market mission asked for fruit and a drink for four friends, but its basket

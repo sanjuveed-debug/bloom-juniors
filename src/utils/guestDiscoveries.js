@@ -19,14 +19,20 @@ export const GUEST_SAMPLES = [
   { id: 'snacks', key: 'bloom_guest_snacks_v1', collection: true, title: COLLECTION_ADVENTURES.snacks.title },
 ]
 
-const SKIP_KEY = 'bloom_guest_import_skip_v1'
+const SKIP_KEY = 'bloom_guest_import_skip_v2'
 
 function readJson(storage, key) {
   try { return JSON.parse(storage.getItem(key) || 'null') } catch { return null }
 }
 
+function readSkips(storage) {
+  const saved = readJson(storage, SKIP_KEY)
+  return (Array.isArray(saved) ? saved : []).filter(entry => typeof entry?.profileId === 'string' && Array.isArray(entry.samples))
+}
+const snapshot = item => JSON.stringify(item.record || item.state)
+
 // Started samples only, newest first. Each item carries the normalised state.
-export function readGuestDiscoveries(storage) {
+export function readGuestDiscoveries(storage, profileId) {
   const found = []
   for (const sample of GUEST_SAMPLES) {
     const saved = readJson(storage, sample.key)
@@ -39,7 +45,9 @@ export function readGuestDiscoveries(storage) {
       if (state.updatedAt > 0) found.push({ id: sample.id, title: sample.title, complete: state.phase === 'complete' || Boolean(state.report), updatedAt: state.updatedAt, state })
     }
   }
-  return found.sort((a, b) => b.updatedAt - a.updatedAt)
+  const skipped = profileId ? readSkips(storage).find(entry => entry.profileId === profileId)?.samples || [] : []
+  return found.filter(item => !skipped.some(sample => sample?.id === item.id && sample.snapshot === snapshot(item)))
+    .sort((a, b) => b.updatedAt - a.updatedAt)
 }
 
 // A finished activity is never replaced by an unfinished one; otherwise the
@@ -93,13 +101,10 @@ export function clearGuestDiscoveries(storage, imported) {
   }
 }
 
-export function isGuestImportSkipped(storage, profileId) {
-  const skipped = readJson(storage, SKIP_KEY)
-  return Array.isArray(skipped) && skipped.includes(profileId)
-}
-
-export function skipGuestImport(storage, profileId) {
-  const skipped = readJson(storage, SKIP_KEY)
-  const list = Array.isArray(skipped) ? skipped : []
-  try { storage.setItem(SKIP_KEY, JSON.stringify([...new Set([...list, profileId])].slice(-20))) } catch {}
+export function skipGuestImport(storage, profileId, found = readGuestDiscoveries(storage, profileId)) {
+  const saved = readSkips(storage)
+  const previous = saved.find(entry => entry.profileId === profileId)?.samples || []
+  const samples = new Map(previous.filter(sample => GUEST_SAMPLES.some(item => item.id === sample?.id) && typeof sample.snapshot === 'string').map(sample => [sample.id, sample.snapshot]))
+  for (const item of found) if (GUEST_SAMPLES.some(sample => sample.id === item.id)) samples.set(item.id, snapshot(item))
+  try { storage.setItem(SKIP_KEY, JSON.stringify([...saved.filter(entry => entry.profileId !== profileId), { profileId, samples: [...samples].map(([id, snapshot]) => ({ id, snapshot })) }].slice(-20))) } catch {}
 }

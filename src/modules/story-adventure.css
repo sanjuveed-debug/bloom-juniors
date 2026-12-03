@@ -16,3 +16,28 @@
   .story-start-actions>button{font-size:14px;column-gap:6px;min-height:80px}
   .story-start-actions>button>span{font-size:18px}
 }
+.story-instruction{font-size:19px;font-weight:900;line-height:1.4;color:#285843;margin:10px 0}
+.story-transcript summary{min-height:44px;align-content:center;cursor:pointer;font-size:13px;color:#4e6558;font-weight:800}
+.story-transcript .story-narration{margin-top:8px}
+@media(max-width:600px){
+  .story-start-actions{flex-direction:column}
+  .story-adventure-start>div:first-child{display:none}
+  .story-adventure-start .story-start-actions{margin-top:0}
+  .story-start-actions>button{min-height:64px;flex:auto}
+  .story-start-actions>.story-watch{font-size:20px;min-height:76px}
+  .story-adventure.is-playing{padding-bottom:120px}
+  .story-adventure.is-playing .story-adventure-heading{display:none}
+  .story-adventure.is-playing .story-adventure-caption{padding:12px 16px;margin-top:10px}
+  .story-adventure.is-playing .story-adventure-caption h2{font-size:21px;margin:6px 0}
+  .story-scene-dots{margin-bottom:8px}
+  .story-playback{gap:8px;flex-wrap:nowrap}
+  .story-playback>span{flex-basis:auto;letter-spacing:0;font-size:9px}
+  .story-instruction{display:none}
+  .story-predictions{margin:8px 0;gap:10px}
+  .story-predictions>button{font-size:18px;padding:8px}
+  .story-predictions svg{width:36px;height:36px}
+  .story-torch-controls{margin:10px 0}
+  .story-next{position:fixed;z-index:5;bottom:0;left:0;right:0;margin:0;padding:10px 16px max(10px,env(safe-area-inset-bottom));background:#fffdf7;box-shadow:0 -4px 18px #293f3c18;flex-direction:row;align-items:center;gap:12px}
+  .story-next>span{text-align:left;flex:1;color:#285843;font-weight:800}
+  .story-next>.story-primary{padding:12px 16px}
+}

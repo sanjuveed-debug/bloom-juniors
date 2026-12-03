@@ -31,7 +31,8 @@ try {
   }
   await button('See our discoveries').click()
   const panel = page.getByRole('region', { name: 'Continue with a parent account' })
-  await expect(panel).toContainText('moves into their own discovery journal')
+  await expect(panel).toContainText('Little Stars (ages 4–6)')
+  await expect(panel).toContainText('you can choose to keep this sample')
   await expect(panel.getByRole('link', { name: 'Bumi and the Giant Shadow →' })).toHaveAttribute('href', '/play/story')
 
   // 2. The float sample, started but not finished.
@@ -91,6 +92,23 @@ try {
   await expect(page.getByRole('heading', { name: /Hello, Review child/ })).toBeVisible({ timeout: 30000 })
   await expect(page.getByRole('region', { name: /already discovered/ })).toHaveCount(0)
   assert.ok(await page.evaluate(() => localStorage.getItem('bloom_guest_float_v1')), 'the sample stays on its own page for another child')
+
+  // A sibling's declined water sample must not hide a later story for this child.
+  await page.goto(origin + '/play/story')
+  await button('Watch & listen The story plays itself').click()
+  for (let scene = 0; scene < 7; scene++) await page.getByRole('button', { name: 'Next scene →', exact: true }).click()
+  await page.getByRole('button', { name: 'Our discovery →', exact: true }).click()
+  await page.goto(origin + '/test-picnic-profile.html')
+  const laterOffer = page.getByRole('region', { name: 'Keep what Review child already discovered?' })
+  await expect(laterOffer).toBeVisible({ timeout: 5000 })
+  await expect(laterOffer).toContainText('Bumi and the Giant Shadow')
+  await expect(laterOffer).not.toContainText('Will it float?')
+  await laterOffer.getByRole('button', { name: /Keep in Review child/ }).click()
+  await expect(page.getByText('Saved.', { exact: false })).toBeVisible()
+  const laterSaved = await page.evaluate(() => JSON.parse(localStorage.getItem('yaagvi_progress_v1')))
+  assert.equal(laterSaved.storyAdventure.report.id, 'bumi-giant-shadow')
+  assert.equal(laterSaved.floatDiscovery?.updatedAt || 0, 0)
+  assert.ok(await page.evaluate(() => localStorage.getItem('bloom_guest_float_v1')), 'the declined sibling sample remains untouched')
 
   // Storage failure must not erase the sole durable copy or say "Saved".
   await page.evaluate(() => {

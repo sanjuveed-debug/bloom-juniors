@@ -57,12 +57,12 @@ export default function GuestParentNext({ sample }) {
     <p className="guest-parent-kicker">FOR THE GROWN-UP</p>
     <h2>{sample === 'story' ? 'Keep this story in your child’s discoveries.' : carries ? 'Save this discovery for your child.' : 'Turn one discovery into a little routine.'}</h2>
     <p>{carries
-      ? 'Create a parent account on this device and what your child just did moves into their own discovery journal. From there, choose activities for their age and pick up where they left off.'
+      ? 'Create a parent account on this device. In Little Stars (ages 4–6), you can choose to keep this sample in your child’s discovery journal.'
       : 'Create a parent account to choose activities for your child’s age, keep their adventures in a discovery journal, and revisit what they tried.'}</p>
     <ul><li>Activities for ages 3–9</li><li>A separate profile for each child</li><li>A PIN-protected parent area</li></ul>
     <a href="/?app=1" onClick={() => trackEvent('sample_account_click', { sample, placement: 'completion' })}>{carries ? 'Save it with a parent account →' : 'Create a parent account →'}</a>
     <p className="guest-parent-note">{carries
-      ? 'Sign up in this same browser. When you first open your child’s home, choose “Keep” to bring this discovery in.'
+      ? 'Sign up in this same browser. Open a Little Stars child profile and choose “Keep” to bring this discovery in.'
       : 'This practice is not saved. Account activities are kept in your child’s discovery journal.'}</p>
     <div className="guest-parent-more">
       <p><strong>Not ready yet?</strong> Try another free one, no account needed:</p>

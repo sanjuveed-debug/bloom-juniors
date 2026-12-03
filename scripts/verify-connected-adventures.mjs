@@ -2,14 +2,15 @@ import { chromium, expect } from '@playwright/test'
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 await mkdir('tmp',{recursive:true})
+const origin = process.argv[2]?.startsWith('http') ? process.argv[2] : 'http://127.0.0.1:5176'
 const browser=await chromium.launch({headless:true})
 try {
   const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'})
   const errors=[];page.on('pageerror',e=>errors.push(e.message))
   await page.route('**/*',route=>{const u=new URL(route.request().url());return u.hostname !== '127.0.0.1' || u.pathname.startsWith('/api/') ? route.abort() : route.continue()})
   const b=name=>page.getByRole('button',{name,exact:true})
-  const launch=async title=>page.getByRole('navigation',{name:'Your picnic adventure path'}).getByRole('button',{name:new RegExp(title)}).click()
-  await page.goto('http://127.0.0.1:5173/test-picnic-profile.html')
+  const launch=async title=>{await b('Explore').click();await page.getByRole('navigation',{name:'Your picnic adventure path'}).getByRole('button',{name:new RegExp(title)}).click()}
+  await page.goto(origin + '/test-picnic-profile.html')
   await expect(b('Play with Bumi')).toBeVisible({timeout:30000})
   await launch('Pack the Basket')
   await b('Let’s check together ✓').click()

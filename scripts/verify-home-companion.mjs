@@ -1,17 +1,17 @@
 import { chromium, expect } from '@playwright/test'
 import assert from 'node:assert/strict'
-const browser = await chromium.launch({headless:true})
+const origin = process.argv[2]?.startsWith('http') ? process.argv[2] : 'http://127.0.0.1:5176'
+const browser= await chromium.launch({headless:true})
 try {
  const page = await browser.newPage({viewport:{width:390,height:844}})
  const errors=[]; page.on('pageerror',e=>errors.push(e.message))
  await page.route('**/*',r=>{const u=new URL(r.request().url());return u.hostname==='127.0.0.1'&&!u.pathname.startsWith('/api/')?r.continue():r.abort()})
- await page.goto('http://127.0.0.1:5173/test-picnic-profile.html')
+ await page.goto(origin + '/test-picnic-profile.html')
  const hero=page.getByRole('region',{name:'Your next activity'})
  await expect(hero).toBeVisible()
- const heroBox=await hero.boundingBox(),pathBox=await page.getByRole('navigation',{name:'Your picnic adventure path'}).boundingBox()
- assert.ok(heroBox.y<pathBox.y)
+ await expect(page.getByRole('navigation',{name:'Your picnic adventure path'})).toHaveCount(0)
  assert.ok((await hero.locator('.child-start').boundingBox()).y<750)
- await page.screenshot({path:'tmp/child-home-focused-mobile.png',fullPage:true})
+ await page.screenshot({path:'tmp/navigation-home-focused-mobile.png',fullPage:true})
  await page.getByRole('button',{name:'Explore',exact:true}).click()
  await expect(page.getByRole('heading',{name:'What shall we try?'})).toBeVisible()
  await page.getByRole('button',{name:'Numbers',exact:true}).click()
@@ -32,7 +32,7 @@ try {
  await page.waitForTimeout(2800)
  await expect(page.locator('[data-bumi-state="idle"]')).toBeVisible()
  await page.emulateMedia({reducedMotion:'reduce'})
- await page.goto('http://127.0.0.1:5173/play')
+ await page.goto(origin + '/play')
  await expect(page.locator('[data-bumi-rig]')).toHaveAttribute('data-bumi-paused','true')
  assert.equal(await page.locator('[data-bumi-rig]').evaluate(el=>el.style.getPropertyValue('--gaze-y')),'0%')
  assert.deepEqual(errors,[])

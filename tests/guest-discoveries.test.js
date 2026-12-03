@@ -7,7 +7,7 @@ import { applyStoryAdventure } from '../src/utils/storyAdventure.js'
 import { applyCollectionAction } from '../src/utils/collectionAdventure.js'
 import { hydrateProgressData } from '../src/hooks/useProgress.js'
 import {
-  GUEST_SAMPLES, clearGuestDiscoveries, importGuestDiscoveries, isGuestImportSkipped,
+  GUEST_SAMPLES, clearGuestDiscoveries, importGuestDiscoveries,
   readGuestDiscoveries, skipGuestImport,
 } from '../src/utils/guestDiscoveries.js'
 
@@ -137,15 +137,63 @@ test('other progress is left alone', () => {
   assert.equal(result.sessions[0].module, 'phonics')
 })
 
-test('clearing removes every sample record; "not this child" is remembered per child', () => {
+test('clearing removes sample records without removing unrelated practice', () => {
   const storage = memoryStorage(Object.fromEntries(GUEST_SAMPLES.map(sample => [sample.key, '{}'])))
   storage.setItem('bloom_guest_maths_v1', '{}')
   clearGuestDiscoveries(storage)
   assert.deepEqual(storage.keys(), ['bloom_guest_maths_v1'])
-  assert.equal(isGuestImportSkipped(storage, 'child-a'), false)
+})
+
+test('declining a sibling sample hides only that saved work for that child, not a later story', () => {
+  const storage = memoryStorage({ bloom_guest_float_v1: JSON.stringify(startedFloat(100)) })
+  const original = storage.getItem('bloom_guest_float_v1')
   skipGuestImport(storage, 'child-a')
-  assert.equal(isGuestImportSkipped(storage, 'child-a'), true)
-  assert.equal(isGuestImportSkipped(storage, 'child-b'), false)
+  assert.deepEqual(readGuestDiscoveries(storage, 'child-a'), [])
+  assert.deepEqual(readGuestDiscoveries(storage, 'child-b').map(item => item.id), ['float-discovery'])
+  const story = applyStoryAdventure({}, { type: 'START', mode: 'watch' }, 200)
+  storage.setItem('bloom_guest_story_adventure_v1', JSON.stringify(story.storyAdventure))
+  assert.deepEqual(readGuestDiscoveries(storage, 'child-a').map(item => item.id), ['story'])
+  skipGuestImport(storage, 'child-a')
+  assert.deepEqual(readGuestDiscoveries(storage, 'child-a'), [], 'a later decline retains the earlier refusal too')
+  assert.equal(storage.getItem('bloom_guest_float_v1'), original)
+  assert.equal(readGuestDiscoveries(storage).length, 2, 'unscoped cleanup can still inspect both records')
+})
+
+test('only the offered snapshot is declined, including same-time changed work', () => {
+  const storage = memoryStorage({ bloom_guest_float_v1: JSON.stringify(startedFloat(100)) })
+  const offered = readGuestDiscoveries(storage, 'child-a')
+  const changed = startedFloat(100)
+  changed.floatDiscovery.prediction = !changed.floatDiscovery.prediction
+  storage.setItem('bloom_guest_float_v1', JSON.stringify(changed))
+  skipGuestImport(storage, 'child-a', offered)
+  assert.equal(readGuestDiscoveries(storage, 'child-a').length, 1, 'an unchanged timestamp does not hide different work')
+  skipGuestImport(storage, 'child-a')
+  assert.equal(readGuestDiscoveries(storage, 'child-a').length, 0)
+})
+
+test('legacy blanket skips permit a fresh ownership review and are left untouched', () => {
+  const legacy = JSON.stringify(['child-a'])
+  const storage = memoryStorage({ bloom_guest_import_skip_v1: legacy, bloom_guest_float_v1: JSON.stringify(startedFloat(100)), bloom_guest_import_skip_v2: '{invalid' })
+  assert.equal(readGuestDiscoveries(storage, 'child-a').length, 1)
+  skipGuestImport(storage, 'child-a')
+  assert.equal(readGuestDiscoveries(storage, 'child-a').length, 0)
+  assert.equal(storage.getItem('bloom_guest_import_skip_v1'), legacy)
+  assert.ok(storage.getItem('bloom_guest_float_v1'), 'reviewing never imports or removes the source')
+})
+
+test('clearing a newly accepted story leaves the declined sibling discovery and skip state intact', () => {
+  const storage = memoryStorage({ bloom_guest_float_v1: JSON.stringify(startedFloat(100)) })
+  skipGuestImport(storage, 'child-a')
+  const story = applyStoryAdventure({}, { type: 'START', mode: 'play' }, 200)
+  storage.setItem('bloom_guest_story_adventure_v1', JSON.stringify(story.storyAdventure))
+  const found = readGuestDiscoveries(storage, 'child-a')
+  const imported = importGuestDiscoveries({ sessions: [] }, found, 300)
+  assert.equal(imported.storyAdventure.updatedAt, 200)
+  assert.equal(imported.floatDiscovery, undefined)
+  clearGuestDiscoveries(storage, found)
+  assert.equal(storage.getItem('bloom_guest_story_adventure_v1'), null)
+  assert.ok(storage.getItem('bloom_guest_float_v1'))
+  assert.deepEqual(readGuestDiscoveries(storage, 'child-a'), [])
 })
 
 test('import cleanup removes only the copied snapshot, preserving new or changed samples', () => {

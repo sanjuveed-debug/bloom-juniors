@@ -1,7 +1,7 @@
 import FloatDiscovery from './modules/FloatDiscovery.jsx'
 import CollectionAdventure from './modules/CollectionAdventure.jsx'
 import { ADVENTURE_PATH, nextAdventure } from './utils/collectionAdventure.js'
-import { clearGuestDiscoveries, importGuestDiscoveries, isGuestImportSkipped, readGuestDiscoveries, skipGuestImport } from './utils/guestDiscoveries.js'
+import { clearGuestDiscoveries, importGuestDiscoveries, readGuestDiscoveries, skipGuestImport } from './utils/guestDiscoveries.js'
 import SimpleChildHome, { CHILD_ACTIVITIES } from './components/SimpleChildHome.jsx'
 import ActivityReady from './components/ActivityReady.jsx'
 import { useFirstSessionFunnel } from './hooks/useFirstSessionFunnel.js'
@@ -354,7 +354,7 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
   // Free samples finished on this device before the parent signed up.
   const [guestFound, setGuestFound] = useState(() => {
     if (classroomMode) return []
-    try { return isGuestImportSkipped(localStorage, profileId || 'local') ? [] : readGuestDiscoveries(localStorage) } catch { return [] }
+    try { return readGuestDiscoveries(localStorage, profileId || 'local') } catch { return [] }
   })
   const pendingGuestImport = useRef(null)
   const [guestImportStatus, setGuestImportStatus] = useState('')
@@ -387,7 +387,7 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
     setGuestImportStatus('saved')
   }, [progress.guestImport, profileId])
   const skipGuest = useCallback(() => {
-    try { skipGuestImport(localStorage, profileId || 'local') } catch {}
+    try { skipGuestImport(localStorage, profileId || 'local', guestFound) } catch {}
     trackEvent('guest_import_skip', { samples: guestFound.map(item => item.id).join(',') })
     setGuestFound([])
   }, [guestFound, profileId])

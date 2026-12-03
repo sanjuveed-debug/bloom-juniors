@@ -67,6 +67,11 @@ export default function StoryAdventure({ progress = {}, update, onBack, onLibrar
   const next = () => { request.current++; stopSpeaking(); dispatch({ type: 'NEXT', beat: state.beat }) }
   const replay = () => { pause(); dispatch({ type: 'REPLAY' }) }
   const off = Boolean(beat.off || (state.beat === 6 && state.tested))
+  const instruction = state.mode === 'watch' ? 'Watch Bumi. The story moves on by itself.'
+    : !canContinue ? state.beat === 2 ? 'Tap a rabbit: bigger or smaller?'
+      : state.beat === 6 ? 'Tap “Switch off the torch”.'
+        : state.beat === 3 ? 'Move the torch closer to the rabbit.' : 'Move the torch farther from the rabbit.'
+      : 'Ready? Tap Next scene.'
 
   return <main className={`story-adventure${playing && !state.complete ? ' is-playing' : ''}`}>
     <header className="story-adventure-nav">
@@ -80,7 +85,7 @@ export default function StoryAdventure({ progress = {}, update, onBack, onLibrar
         onPositionChange={playing && !hidden && !state.complete && state.mode === 'play' && [3, 5].includes(state.beat) ? position => dispatch({ type: 'MOVE', position }) : undefined}/>
       {!playing && !state.complete ? <section className="story-adventure-start" aria-label="Choose how to enjoy the story">
         <div><p className="story-eyebrow">A STORY YOU CAN STEP INTO</p><h2>{state.updatedAt ? 'Ready for the next bit?' : 'Bumi has a mystery for you.'}</h2><p>Listen to the story, or help Bumi make the shadows change.</p></div>
-        <div className="story-start-actions"><button className="story-primary" onClick={() => start('play')}><span aria-hidden="true">▷</span> {state.updatedAt ? 'Continue & play' : 'Play the story'}<small>You control the torch</small></button><button className="story-secondary" onClick={() => start('watch')}><span aria-hidden="true">♫</span> Watch & listen<small>The story plays itself</small></button></div>
+        <div className="story-start-actions"><button className="story-primary story-watch" onClick={() => start('watch')}><span aria-hidden="true">▶</span> Watch & listen<small>The story plays itself</small></button><button className="story-secondary" onClick={() => start('play')}><span aria-hidden="true">▷</span> {state.updatedAt ? 'Continue & play' : 'Play the story'}<small>You control the torch</small></button></div>
         {state.updatedAt > 0 && <button className="story-text-button" onClick={replay}>Start from the beginning</button>}
       </section> : state.complete ? <section className="story-adventure-ending">
         <p className="story-eyebrow">THE END · YOUR IDEAS BEGIN</p><h2 ref={heading} tabIndex={-1}>A little light. A big discovery.</h2><p>The paper stayed the same size. Moving the torch changed its shadow.</p>
@@ -90,13 +95,15 @@ export default function StoryAdventure({ progress = {}, update, onBack, onLibrar
       </section> : <section className="story-adventure-caption" aria-label="Story and controls">
         <div className="story-playback"><span>SCENE {state.beat + 1} OF {STORY_BEATS.length} · {state.mode === 'watch' ? 'WATCH & LISTEN' : 'PLAY THE STORY'}</span><button onClick={pause} aria-label="Pause story">Ⅱ Pause</button><button onClick={() => { request.current++; stopSpeaking(); setNarrationKey(key => key + 1) }} aria-label="Hear this scene again">↺ Hear again</button></div>
         <div className="story-scene-dots" aria-label={`Scene ${state.beat + 1} of ${STORY_BEATS.length}`}>{STORY_BEATS.map((_, i) => <span key={i} className={i <= state.beat ? 'is-reached' : ''}/>)}</div>
-        <h2 ref={heading} tabIndex={-1}>{beat.title}</h2><p className="story-narration">{beat.text}</p>
+        <h2 ref={heading} tabIndex={-1}>{beat.title}</h2>
+        <p className="story-instruction" role="status">{instruction}</p>
+        <details className="story-transcript" open={voiceFailed || undefined}><summary>Read this scene</summary><p className="story-narration">{beat.text}</p></details>
         {voiceFailed && <p role="status" className="story-voice-error">The voice could not play. You can read together and use Next scene, or tap Hear again to retry.</p>}
         {state.mode === 'play' && state.beat === 2 && <div className="story-predictions" aria-label="Make a prediction">{['Bigger', 'Smaller'].map((choice, i) => <button key={choice} aria-pressed={state.prediction === choice} onClick={() => dispatch({ type: 'PREDICT', prediction: choice })}><svg viewBox="0 0 60 60" aria-hidden="true"><ellipse cx="30" cy="37" rx={i ? 9 : 17} ry={i ? 10 : 17} fill="currentColor"/><ellipse cx="23" cy={i ? 24 : 15} rx="4" ry={i ? 9 : 13} fill="currentColor"/><ellipse cx="37" cy={i ? 24 : 15} rx="4" ry={i ? 9 : 13} fill="currentColor"/></svg>{choice}</button>)}</div>}
         {state.mode === 'play' && [3, 5].includes(state.beat) && <div className="story-torch-controls"><label>Move the torch<input type="range" min="0" max="100" value={state.position} aria-label="Torch distance from paper rabbit" onChange={event => dispatch({ type: 'MOVE', position: Number(event.target.value) })}/><span>Farther from rabbit <b>Closer to rabbit</b></span></label><button className="story-secondary" onClick={() => dispatch({ type: 'MOVE', position: state.beat === 3 ? 100 : 0 })}>{state.beat === 3 ? 'Move closer →' : '← Move farther away'}</button><p role="status">{state.tested ? state.beat === 3 ? 'Look! The shadow grew.' : 'Look! The shadow shrank.' : 'Try moving the torch all the way.'}</p></div>}
         {state.mode === 'play' && state.beat === 6 && <button className="story-secondary" onClick={() => dispatch({ type: 'OFF' })}>{state.tested ? 'Torch off · shadow gone' : 'Switch off the torch'}</button>}
         {state.prediction && state.beat === 4 && state.mode === 'play' && <p className="story-small">You guessed {state.prediction.toLowerCase()}. We tried it, and the shadow grew. Every guess is worth exploring.</p>}
-        <div className="story-next"><span>{state.mode === 'watch' ? 'Sit back. Bumi will turn the page.' : 'Take your time. This is your story.'}</span><button className="story-primary" disabled={!canContinue} onClick={next}>{state.beat === 7 ? 'Our discovery →' : 'Next scene →'}</button></div>
+        <div className="story-next"><span>{voiceFailed ? 'Tap Hear again, or read this scene.' : instruction}</span><button className="story-primary" disabled={!canContinue} onClick={next}>{state.beat === 7 ? 'Our discovery →' : 'Next scene →'}</button></div>
       </section>}
       <details className="story-parent-note"><summary>For grown-ups: about this adventure</summary><p>An original Bloom story with a simplified light model: one small torch, an opaque paper puppet and a fixed wall. Shadow size follows the distance between them. Real torches may make softer edges. Watch mode records listening, not a prediction or a test performed by your child. There is a natural ending; another episode never starts automatically.</p></details>
     </div>

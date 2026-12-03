@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import { applyFloatDiscovery } from '../src/utils/floatDiscovery.js'
 import { applyCollectionAction, COLLECTION_ADVENTURES } from '../src/utils/collectionAdventure.js'
 
-const browser = await chromium.launch({ headless: true })
+const origin = process.argv[2]?.startsWith('http') ? process.argv[2] : 'http://127.0.0.1:5176'
+const browser= await chromium.launch({ headless: true })
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: process.argv.includes('--motion') ? 'no-preference' : 'reduce' })
   const errors = []
@@ -25,7 +26,7 @@ try {
   })
   const events = () => page.evaluate(() => JSON.parse(sessionStorage.getItem('qa-funnel-events') || '[]'))
   const button = name => page.getByRole('button', { name })
-  await page.goto('http://127.0.0.1:5173/play/shadow?utm_source=qa_test&utm_medium=direct&utm_campaign=conversion_review')
+  await page.goto(origin + '/play/shadow?utm_source=qa_test&utm_medium=direct&utm_campaign=conversion_review')
   await expect(page.getByRole('heading', { name: 'How can we change a shadow?' })).toBeVisible()
   await button('Mute automatic voice').click()
   await expect(page.getByRole('region', { name: 'Continue with a parent account' })).toHaveCount(0)
@@ -40,7 +41,7 @@ try {
   await button('See our discoveries').click()
   const panel = page.getByRole('region', { name: 'Continue with a parent account' })
   await expect(panel).toBeVisible()
-  await expect(panel).toContainText('moves into their own discovery journal')
+  await expect(panel).toContainText('Little Stars (ages 4–6)')
   await expect(panel.getByRole('navigation', { name: 'More free activities' }).getByRole('link')).toHaveCount(3)
   for (const name of ['sample_view', 'sample_start', 'sample_complete']) {
     const matches = (await events()).filter(event => event[1] === name)
@@ -49,7 +50,7 @@ try {
     assert.equal(matches[0][2].utm_source, 'qa_test')
   }
   await panel.scrollIntoViewIfNeeded()
-  await page.screenshot({ path: 'tmp/sample-parent-next.png' })
+  await page.screenshot({ path: 'tmp/navigation-sample-parent-next.png' })
   await page.reload()
   await expect(panel).toBeVisible()
   assert.equal((await events()).filter(event => event[1] === 'sample_complete').length, 1)
@@ -70,7 +71,7 @@ try {
     localStorage.setItem('bloom_guest_snacks_v1', JSON.stringify(picnic))
   }, { water, picnic })
   for (const path of ['/play/float', '/play']) {
-    await page.goto('http://127.0.0.1:5173' + path)
+    await page.goto(origin + '' + path)
     await expect(panel).toBeVisible()
     await expect(panel.getByRole('link', { name: /Save it with a parent account/ })).toHaveAttribute('href', '/?app=1')
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
