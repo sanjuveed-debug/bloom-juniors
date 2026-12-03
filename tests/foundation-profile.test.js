@@ -3,7 +3,13 @@ import assert from 'node:assert/strict'
 import {
   mergeFoundationProfile,
   normalizeFoundationProfile,
+  isFaithContentAvailable,
 } from '../src/utils/foundationProfile.js'
+
+test('faith content follows the saved hide, pause and parent preview settings', () => {
+  for (const progress of [{}, { foundationProfile: { beliefMode: 'world-overview' } }, { foundationProfile: { beliefMode: 'invalid', previewMode: 'invalid' } }]) assert.equal(isFaithContentAvailable(progress), true)
+  for (const progress of [{ hideSacred: true }, { foundationProfile: { beliefMode: 'pause-faith' } }, { foundationProfile: { previewMode: 'preview-roots' } }, { foundationProfile: { previewMode: 'preview-all' } }]) assert.equal(isFaithContentAvailable(progress), false)
+})
 
 test('normalizes and limits parent foundation choices', () => {
   const profile = normalizeFoundationProfile({

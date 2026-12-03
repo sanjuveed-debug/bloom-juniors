@@ -4,7 +4,7 @@ import ActivityArtwork from './ActivityArtwork.jsx'
 import YaagviCharacter from './YaagviCharacter.jsx'
 import { useSpeech } from '../hooks/useSpeech.js'
 import { FOUNDATION_MODULE_CATALOG } from '../utils/foundationRecommendations.js'
-import { normalizeFoundationProfile } from '../utils/foundationProfile.js'
+import { isFaithContentAvailable } from '../utils/foundationProfile.js'
 import './simple-child-home.css'
 import './activity-library.css'
 
@@ -25,9 +25,8 @@ export default function ActivityLibrary({ ageGroup, progress, onLaunch, onHome, 
   const { speak, stopSpeaking, primeSpeech } = useSpeech()
   const heading = useRef(null)
   useEffect(() => { heading.current?.focus({ preventScroll: true }) }, [])
-  const profile = normalizeFoundationProfile(progress.foundationProfile)
   const activities = FOUNDATION_MODULE_CATALOG[ageGroup].filter(item => !item.sensitive ||
-    (!progress.hideSacred && profile.beliefMode !== 'pause-faith' && profile.previewMode === 'standard'))
+    isFaithContentAvailable(progress))
   const leave = action => { stopSpeaking(); action() }
   return <div className="child-home activity-library">
     <header className="child-header">

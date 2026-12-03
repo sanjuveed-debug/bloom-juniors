@@ -45,3 +45,8 @@ export function mergeFoundationProfile(local = {}, cloud = {}) {
   const right = normalizeFoundationProfile(cloud)
   return left.updatedAt >= right.updatedAt ? left : right
 }
+
+export function isFaithContentAvailable(progress = {}) {
+  const profile = normalizeFoundationProfile(progress.foundationProfile)
+  return !progress.hideSacred && profile.beliefMode !== 'pause-faith' && profile.previewMode === 'standard'
+}

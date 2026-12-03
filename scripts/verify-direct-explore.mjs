@@ -69,10 +69,24 @@ try {
       if (age === 'junior') {
         for (const settings of [{ hideSacred: true }, { foundationProfile: { beliefMode: 'pause-faith' } }, { foundationProfile: { previewMode: 'preview-all' } }]) {
           await page.evaluate(settings => { const saved = JSON.parse(localStorage.getItem('yaagvi_progress_v1')); delete saved.hideSacred; delete saved.foundationProfile; localStorage.setItem('yaagvi_progress_v1', JSON.stringify({ ...saved, ...settings })) }, settings)
-          await page.reload()
+          await page.goto(fixture)
           await explore()
           await expect(page.getByRole('button', { name: 'Play World Faiths', exact: true })).toHaveCount(0)
+          await page.getByRole('button', { name: /Guided adventures/ }).click()
+          if (returning) {
+            await page.getByRole('button', { name: /All activities/ }).click()
+            await page.getByRole('button', { name: /Full map/ }).click()
+            await expect(page.getByTestId('junior-map-briefing')).toBeVisible()
+            await expect(page.getByRole('button', { name: /^Temple Isle/ })).toHaveCount(0)
+          }
+          await page.goto(`${fixture}?target=spirituality`)
+          await expect(page.locator('.activity-library')).toBeVisible()
+          await expect(page.getByText('World Faiths', { exact: true })).toHaveCount(0)
         }
+        await page.evaluate(() => { const saved = JSON.parse(localStorage.getItem('yaagvi_progress_v1')); delete saved.hideSacred; delete saved.foundationProfile; localStorage.setItem('yaagvi_progress_v1', JSON.stringify(saved)) })
+        await page.goto(`${fixture}?target=spirituality`)
+        await expect(page.getByText('World Faiths', { exact: true })).toBeVisible()
+        await page.goto(fixture)
         await page.route('**/src/config/premiumContent.js', async route => {
           const response = await route.fetch()
           await route.fulfill({ response, body: (await response.text()).replace('PREMIUM_GATING_ENABLED = false', 'PREMIUM_GATING_ENABLED = true') })
@@ -86,6 +100,28 @@ try {
         await expect(page.getByRole('heading', { name: 'Premium Adventure!' })).toHaveCount(0)
         await page.getByRole('button', { name: 'Play Times Tables', exact: true }).click()
         await expect(page.getByRole('button', { name: /Match Up/ })).toBeVisible()
+        if (returning) {
+          await page.route('**/src/hooks/useProgress*', async route => {
+            const response = await route.fetch()
+            let body = await response.text()
+            assert.ok(body.includes('ready: hydratedRef.current,'))
+            body = body.replace('export function useProgress(profileId) {', `export function useProgress(profileId) {
+              const [reviewReady, setReviewReady] = useState(false);
+              useEffect(() => { window.releaseReviewSettings = () => setReviewReady(true) }, []);
+            `).replace('ready: hydratedRef.current,', 'ready: hydratedRef.current && reviewReady,')
+            await route.fulfill({ response, body })
+          })
+          for (const hideSacred of [true, false]) {
+            await page.evaluate(hideSacred => { const saved = JSON.parse(localStorage.getItem('yaagvi_progress_v1')); localStorage.setItem('yaagvi_progress_v1', JSON.stringify({ ...saved, hideSacred })) }, hideSacred)
+            await page.goto(`${fixture}?target=spirituality`)
+            await expect(page.getByRole('status')).toHaveText('Loading your saved choices...')
+            await expect(page.getByText('World Faiths', { exact: true })).toHaveCount(0)
+            await page.evaluate(() => window.releaseReviewSettings())
+            if (hideSacred) await expect(page.locator('.activity-library')).toBeVisible()
+            else await expect(page.getByText('World Faiths', { exact: true })).toBeVisible()
+          }
+          await page.unroute('**/src/hooks/useProgress*')
+        }
       }
       const source = `/src/test-${age === 'tiny' ? 'tiny' : 'market'}-profile.jsx`
       await page.route(`**${source}*`, async route => {

@@ -2,7 +2,7 @@ import {
   FOUNDATION_STRANDS,
   MODULE_FOUNDATION_TAGS,
 } from '../data/foundationCurriculum.js'
-import { normalizeFoundationProfile } from './foundationProfile.js'
+import { normalizeFoundationProfile, isFaithContentAvailable } from './foundationProfile.js'
 import { formatLocalDate } from './date.js'
 
 export const FOUNDATION_MODULE_CATALOG = {
@@ -81,12 +81,10 @@ function moduleScore(module, profile, counts, recent, date, role) {
 }
 
 function allowedModules(ageGroup, progress, premium) {
-  const profile = normalizeFoundationProfile(progress.foundationProfile)
   return (FOUNDATION_MODULE_CATALOG[ageGroup] || FOUNDATION_MODULE_CATALOG.early).filter(module => {
     if (!premium && ageGroup !== 'toddler' && !module.free) return false
     if (!module.sensitive) return true
-    if (progress.hideSacred || profile.beliefMode === 'pause-faith') return false
-    return profile.previewMode === 'standard'
+    return isFaithContentAvailable(progress)
   })
 }
 

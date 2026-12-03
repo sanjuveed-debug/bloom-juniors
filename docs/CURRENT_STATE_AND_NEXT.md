@@ -1,5 +1,27 @@
 # Bloom Juniors: Current State and Next
 
+## Junior family-content settings at every entry - 2026-12-03
+
+A new browser regression reproduced an old spirituality link opening World
+Faiths and its arrival screen for a profile whose parent had hidden/paused that
+content. Explore already hid it. Junior now waits for progress hydration before
+rendering this module, sends disallowed entry to the picture library, rejects
+disallowed in-app navigation before recording a tap/start, excludes the module
+from next-activity suggestions and hides Temple Isle on the guided full map.
+The existing hideSacred/beliefMode/previewMode rule is shared by Explore,
+Foundation recommendations and this route guard. Standard/world-overview access
+is retained. No saved preferences, history, rewards or progress are migrated.
+
+747 unit tests, the production build and public account-config preflight pass.
+Expanded Explore browser verification passes: fresh/returning direct links with
+hide/pause/preview settings, returning guided full map, allowed access after
+restoring settings, and a controlled progress-readiness delay for both paused
+and allowed content. No World Faiths content renders before readiness. Existing
+child/profile-specific story/picnic/market return checks also pass. Cloud/auth,
+voice and external services are synthetic or blocked in those browser checks.
+Release verification pending. Actual cloud hydration on signed-in production,
+physical devices and retention improvement remain unverified. Goal stays active.
+
 ## Return reminders resume the current home activities - 2026-12-03
 
 The reminder selector and safe return-target lists did not include the current

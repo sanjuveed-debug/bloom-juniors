@@ -54,6 +54,7 @@ import BloomAdventureHome from '../components/BloomAdventureHome.jsx'
 import { recordInterestComplete, recordInterestExit, recordInterestStart } from '../utils/childInterest.js'
 import { consumeReturnDeepLinkTarget, getReturnDeepLinkTarget } from '../utils/returnDeepLink.js'
 import { getFoundationDailyPath } from '../utils/foundationRecommendations.js'
+import { isFaithContentAvailable } from '../utils/foundationProfile.js'
 import WonderWhy from '../modules/WonderWhy.jsx'
 import HomeToWorld from '../modules/HomeToWorld.jsx'
 import AvatarWorkshop, { AvatarWorkshopButton } from '../components/AvatarWorkshop.jsx'
@@ -602,7 +603,7 @@ export function KS2Dashboard({ profileName, progress, todayKey, gamesUnlocked, s
     {showAtlas&&exploreTab==='endless'&&<NeverFinishedAdventure ageGroup="junior" progress={progress} active={treasureClaimed} onNavigate={onNavigate} onUpdateProgress={onUpdateProgress}/>}
     {showAtlas&&exploreTab==='map'&&<section className="mx-auto mt-5 max-w-7xl px-3 sm:px-5"><div className="relative min-h-[760px] overflow-hidden rounded-[30px] border-4 border-[#70401f] bg-cover bg-center shadow-2xl" style={{backgroundImage:'linear-gradient(rgba(35,20,13,.08),rgba(35,20,13,.18)),url(/treasure-map-bg.png)'}}>
       <div data-testid="junior-map-briefing" className="absolute left-3 right-3 top-3 z-20 flex flex-col gap-2 rounded-xl border border-[#6e3b20]/20 bg-[#fff4dc]/95 p-3 shadow-xl backdrop-blur-sm sm:left-7 sm:right-auto sm:top-5 sm:w-[520px] sm:gap-3 sm:rounded-[22px] sm:p-5"><p className="font-round text-[10px] font-black uppercase tracking-[.14em] text-[#a33e18] sm:text-xs sm:tracking-[.18em]">Current mission · {mission.doneCount}/3 stops</p><div className="flex items-center gap-2 sm:gap-3"><span className="text-3xl sm:text-5xl">{nextLoc.emoji}</span><div className="min-w-0"><h2 className="truncate font-bubble text-xl sm:text-3xl">Proceed to {nextLoc.name}</h2><p className="hidden font-round text-sm font-bold text-[#765039] sm:block">Complete the challenge, earn XP, and recover +{nextLoc.treasure} treasure.</p><p className="mt-1 hidden font-round text-xs font-black text-[#9c321d] sm:block">Gold ring marks your recommended route.</p></div></div><motion.button whileTap={{scale:.97}} onClick={()=>next&&onNavigate(next.id)} className="min-h-11 rounded-lg bg-gradient-to-r from-[#9c321d] to-[#5d285f] font-bubble text-base text-white shadow-lg sm:min-h-12 sm:rounded-xl sm:text-lg">START MISSION →</motion.button></div>
-      {MAP_LOCATIONS.map((loc,idx)=>{const [left,top]=KS2_MAP_POSITIONS[idx],locked=loc.id==='games'&&!gamesUnlocked,done=progress[loc.id]?.lastPlayedDate===todayKey,active=loc.id===next?.id;return <motion.button key={loc.id} disabled={locked} onClick={()=>!locked&&onNavigate(loc.id)} whileTap={{scale:.92}} aria-label={`${loc.name}${active?', recommended mission':''}`} className="absolute z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center" style={{left,top,opacity:locked ? .55 : 1}} initial={{opacity:0,scale:.7}} animate={{opacity:locked ? .55 : 1,scale:1}} transition={{delay:idx*.04}}><motion.div className={`grid h-12 w-12 place-items-center rounded-xl border-2 text-2xl shadow-lg sm:h-20 sm:w-20 sm:rounded-2xl sm:text-4xl ${done?'border-[#32865a] bg-[#e9ffda]':active?'border-white bg-[#8f321e] ring-4 ring-[#f4ba45]':'border-[#7b4b2c]/25 bg-[#fff5df]'}`} animate={active?{y:[0,-5,0]}:{}} transition={{duration:1.7,repeat:Infinity}}>{locked?'🔒':done?'✓':loc.emoji}</motion.div><span className={`${active?'block':'hidden sm:block'} mt-1 max-w-[100px] rounded-md bg-[#2b1724]/90 px-2 py-1 text-center font-round text-[10px] font-black text-white shadow sm:max-w-[110px] sm:text-[11px]`}>{loc.name}</span><span className={`${active?'block':'hidden sm:block'} font-round text-[10px] font-black text-[#6d341b]`}>+{loc.treasure}</span></motion.button>})}
+      {MAP_LOCATIONS.map((loc,idx)=>{if(loc.id==='spirituality'&&!isFaithContentAvailable(progress))return null;const [left,top]=KS2_MAP_POSITIONS[idx],locked=loc.id==='games'&&!gamesUnlocked,done=progress[loc.id]?.lastPlayedDate===todayKey,active=loc.id===next?.id;return <motion.button key={loc.id} disabled={locked} onClick={()=>!locked&&onNavigate(loc.id)} whileTap={{scale:.92}} aria-label={`${loc.name}${active?', recommended mission':''}`} className="absolute z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center" style={{left,top,opacity:locked ? .55 : 1}} initial={{opacity:0,scale:.7}} animate={{opacity:locked ? .55 : 1,scale:1}} transition={{delay:idx*.04}}><motion.div className={`grid h-12 w-12 place-items-center rounded-xl border-2 text-2xl shadow-lg sm:h-20 sm:w-20 sm:rounded-2xl sm:text-4xl ${done?'border-[#32865a] bg-[#e9ffda]':active?'border-white bg-[#8f321e] ring-4 ring-[#f4ba45]':'border-[#7b4b2c]/25 bg-[#fff5df]'}`} animate={active?{y:[0,-5,0]}:{}} transition={{duration:1.7,repeat:Infinity}}>{locked?'🔒':done?'✓':loc.emoji}</motion.div><span className={`${active?'block':'hidden sm:block'} mt-1 max-w-[100px] rounded-md bg-[#2b1724]/90 px-2 py-1 text-center font-round text-[10px] font-black text-white shadow sm:max-w-[110px] sm:text-[11px]`}>{loc.name}</span><span className={`${active?'block':'hidden sm:block'} font-round text-[10px] font-black text-[#6d341b]`}>+{loc.treasure}</span></motion.button>})}
     </div></section>}<div className="mx-auto mt-4 flex max-w-7xl justify-end px-4">{onParent&&<button onClick={onParent} className="rounded-full bg-white/70 px-4 py-2 font-round text-xs font-bold">🔒 Grown-ups</button>}</div><AnimatePresence>{rewardTreasure&&<TreasureChestReward item={rewardTreasure.item} duplicate={rewardTreasure.duplicate} weekly={rewardTreasure.weekly} ageGroup="junior" onClose={()=>setRewardTreasure(null)}/>} {showShelf&&<TreasureShelf collection={treasureCollection} profileName={profileName} ageGroup="junior" onEquip={equipTreasure} onCollectionChange={updateTreasureCollection} onClose={()=>setShowShelf(false)}/>} {showAvatarWorkshop&&<AvatarWorkshop progress={progress} profileName={profileName} ageGroup="junior" onUpdateProgress={onUpdateProgress} onClose={()=>setShowAvatarWorkshop(false)}/>}</AnimatePresence>
   </div>
 }
@@ -618,6 +619,7 @@ export default function KS2App({ profileId, profileName, profileAgeGroup, onSwit
   const [returnTarget] = useState(() => getReturnDeepLinkTarget('junior', window.location.search, profileId))
   useEffect(() => { if (returnTarget) consumeReturnDeepLinkTarget('junior', profileId) }, [returnTarget, profileId])
   const [screen, setScreen] = useState(returnTarget || 'home')
+  const faithAvailable = progressReady && isFaithContentAvailable(progress)
   const { activityTapped, activityStarted } = useFirstSessionFunnel({ profileId, ageGroup: 'junior', progress, ready: progressReady, update, homeVisible: screen === 'home', classroomMode })
   const [lockedModule, setLockedModule] = useState(null)
   const [moduleArrival, setModuleArrival] = useState(returnTarget || null)
@@ -643,13 +645,15 @@ export default function KS2App({ profileId, profileName, profileAgeGroup, onSwit
     }
   }, [classroomMode, profileId])
   useEffect(() => {
-    if (returnTarget) {
+    if (!progressReady) return
+    if (returnTarget && (returnTarget !== 'spirituality' || faithAvailable)) {
       update(p => ({ ...p, childInterest: recordInterestStart(p.childInterest, returnTarget, { source: 'notification' }) }))
     }
   // run once for the consumed return target
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [progressReady])
   const gatedNavigate = useCallback((to, interestSource = 'choice') => {
+    if (to === 'spirituality' && !faithAvailable) { setModuleArrival(null); setScreen('library'); return }
     if (to === 'market' || SECTIONS.some(section => section.modules.some(module => module.id === to))) activityTapped(to)
     if (!hasAllAccess && PREMIUM_KS2_MODULES.has(to)) { setLockedModule(to); return }
     stopAllSpeech('navigation')
@@ -660,7 +664,7 @@ export default function KS2App({ profileId, profileName, profileAgeGroup, onSwit
     let skipArrival = false
     try { skipArrival = sessionStorage.getItem('bloom_living_launch') === to; if (skipArrival) sessionStorage.removeItem('bloom_living_launch') } catch {}
     if (!skipArrival && !['first-mission', 'starter-path', 'library'].includes(interestSource) && ['timestables','fractions','reading','spelling','wordproblems','piggybank','grammar','science','worldmap','spirituality','games','exercise'].includes(to)) setModuleArrival(to)
-  }, [hasAllAccess, update, activityTapped])
+  }, [hasAllAccess, faithAvailable, update, activityTapped])
   // Per-session idempotency guard: moduleId:date → only one completion per module per day
 
   // Auto-assign default hero on first visit so child skips the hero picker
@@ -830,7 +834,8 @@ export default function KS2App({ profileId, profileName, profileAgeGroup, onSwit
   if (!classroomMode && screen === 'market') {
     return <VoiceContext.Provider value="en-GB-SoniaNeural"><ActivityReady moduleId="market" onReady={activityStarted}><MarketMission progress={progress} update={update} onExplore={() => gatedNavigate('library')} onBack={() => gatedNavigate('home')} /></ActivityReady></VoiceContext.Provider>
   }
-  if (!classroomMode && screen === 'library') return <VoiceContext.Provider value="en-GB-SoniaNeural"><ActivityLibrary ageGroup="junior" progress={progress}
+  if (screen === 'spirituality' && !progressReady) return <p role="status">Loading your saved choices...</p>
+  if ((!classroomMode && screen === 'library') || (screen === 'spirituality' && !faithAvailable)) return <VoiceContext.Provider value="en-GB-SoniaNeural"><ActivityLibrary ageGroup="junior" progress={progress}
     onLaunch={id => gatedNavigate(id, 'library')} onHome={() => gatedNavigate('home')} onGuided={() => gatedNavigate('journey')}
     onParents={parentPin || verifyParentPin ? () => gatedNavigate('parent') : undefined} />
     <PremiumLockModal show={Boolean(lockedModule)} moduleLabel={SECTIONS.flatMap(s => s.modules).find(m => m.id === lockedModule)?.label} theme={theme}
@@ -934,7 +939,7 @@ export default function KS2App({ profileId, profileName, profileAgeGroup, onSwit
     // Offer a different study activity next, so finishing does not lead straight
     // back into the same one. A class following a set lesson keeps its own order.
     const nextId = !classroomMode && DAILY_STUDY_MODULES.includes(screen)
-      ? pickNextJuniorModule(progress, screen, formatLocalDate(), DAILY_STUDY_MODULES.filter(id => hasAllAccess || !PREMIUM_KS2_MODULES.has(id)))
+      ? pickNextJuniorModule(progress, screen, formatLocalDate(), DAILY_STUDY_MODULES.filter(id => (hasAllAccess || !PREMIUM_KS2_MODULES.has(id)) && (id !== 'spirituality' || faithAvailable)))
       : null
     const nextModule = nextId ? SECTIONS.flatMap(section => section.modules).find(module => module.id === nextId) : null
     const nextActivity = nextModule ? { label: nextModule.label, icon: nextModule.emoji, onGo: () => gatedNavigate(nextId, 'next-game') } : null
