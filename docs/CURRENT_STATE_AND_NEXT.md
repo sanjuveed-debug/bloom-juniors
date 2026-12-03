@@ -23,7 +23,11 @@ The full new browser check passes, including actual Sacred Stories arrival and
 content through a guided launcher and a saved pause while it is open. The
 three-age first-session funnel browser regression also passes: home/tap/rendered
 start remain distinct, lazy/arrival waits and reload deduplication are retained,
-and browsing creates no session/reward. Release verification pending.
+and browsing creates no session/reward. Source commit 95a2685 is pushed and
+deployed as 6b7307a4 to bloomjuniors.com. Live shared/age-app bundles and account
+configuration exactly match the tested production build. Guest entry/assets,
+service worker and fixture exclusion pass. The live mobile public story ending,
+account/free links and reload/replay check passes.
 
 The measurement audit found all current production trackActivityComplete callers
 pass profileId; existing exact-day analytics tests pass in the full suite.
