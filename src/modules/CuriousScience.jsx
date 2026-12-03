@@ -293,8 +293,6 @@ function InvestigationPlayer({ lesson, progress, profileName, onUpdateProgress, 
     onUpdateProgress?.({ scienceInvestigations: result.state })
     if (result.firstCompletion) {
       onAddStars?.('science', 2, {
-        total: 1,
-        correct: 1,
         struggles: [],
         stayOnModule: true,
         foundationStrands: lesson.strands,

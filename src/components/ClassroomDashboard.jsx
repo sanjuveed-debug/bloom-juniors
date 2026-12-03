@@ -7,6 +7,7 @@ import { clearCloudClassLesson, loadCloudClassLesson, loadCloudProgress, regener
 import SchoolInviteModal from './SchoolInviteModal'
 import TermlyReport from './TermlyReport'
 import { buildCohortInsights } from '../utils/cohortInsights'
+import { isUnscoredSession } from '../utils/sessionAccuracy.js'
 
 const KS2_MODULE_IDS = ['timestables','fractions','wordproblems','reading','spelling','grammar','science','worldmap','spirituality']
 
@@ -25,7 +26,7 @@ function getWeeklyStats(progress) {
   const moduleIds = [...new Set(sessions.map(s => s.module))]
   const stars = sessions.reduce((sum, s) => sum + (s.stars || 0), 0)
   const totals = sessions.reduce((acc, s) => {
-    if (Number.isFinite(s.correct) && Number.isFinite(s.total)) {
+    if (!isUnscoredSession(s) && Number.isFinite(s.correct) && Number.isFinite(s.total)) {
       acc.correct += s.correct
       acc.total += s.total
     }

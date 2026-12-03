@@ -676,7 +676,7 @@ export default function KS2App({ profileId, profileName, profileAgeGroup, onSwit
 
   // Weekly digest
   useEffect(() => {
-    if (progressReady) void sendAutoDigest({ profileId, progress, profileName, parentEmail: guardianEmail })
+    if (progressReady) void sendAutoDigest({ profileId, progress, profileName, parentEmail: guardianEmail, ageGroup: 'junior' })
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profileId, guardianEmail, progressReady])
 

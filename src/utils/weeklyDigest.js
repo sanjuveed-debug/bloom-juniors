@@ -41,7 +41,7 @@ const MODULE_INFO = {
   games:    { emoji: '🎮', label: 'Game Arena',       color: '#7C3AED' },
 }
 
-export function buildDigestPayload({ progress, profileName, parentEmail }) {
+export function buildDigestPayload({ progress, profileName, parentEmail, ageGroup = 'early' }) {
   const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000
   const weekSessions = (progress.sessions || []).filter(s => s.date >= sevenDaysAgo)
   const savedStory = normalizeStoryAdventure(progress.storyAdventure)
@@ -53,13 +53,14 @@ export function buildDigestPayload({ progress, profileName, parentEmail }) {
   weekSessions.forEach(s => {
     if (!moduleMap[s.module]) moduleMap[s.module] = { sessions: 0, scored: 0, totalAccuracy: 0, stars: 0 }
     moduleMap[s.module].sessions++
-    const accuracy = sessionAccuracy(s)
+    const accuracy = sessionAccuracy(s, ageGroup)
     if (accuracy !== null) { moduleMap[s.module].totalAccuracy += accuracy; moduleMap[s.module].scored++ }
     moduleMap[s.module].stars += (s.stars || 0)
   })
 
   const modules = Object.entries(moduleMap).map(([id, d]) => ({
     ...(MODULE_INFO[id] || { emoji: '📚', label: id, color: '#8B00FF' }),
+    ...(id === 'science' && ageGroup === 'junior' ? { label: 'Science Quest' } : {}),
     sessions: d.sessions,
     accuracy: d.scored > 0 ? Math.round(d.totalAccuracy / d.scored) : null,
     stars: d.stars,
@@ -107,11 +108,11 @@ export function sendDigestEmail(payload) {
 }
 
 const pendingDigests = new Set()
-export async function sendAutoDigest({ profileId, progress, profileName, parentEmail }) {
+export async function sendAutoDigest({ profileId, progress, profileName, parentEmail, ageGroup = 'early' }) {
   if (!profileId || !parentEmail || pendingDigests.has(profileId) || !shouldSendAutoDigest(profileId)) return false
   pendingDigests.add(profileId)
   try {
-    const payload = buildDigestPayload({ progress, profileName, parentEmail })
+    const payload = buildDigestPayload({ progress, profileName, parentEmail, ageGroup })
     if (!payload.stats.sessions && !payload.story) return false
     const ok = await sendDigestEmail(payload)
     if (ok) markDigestSent(profileId)

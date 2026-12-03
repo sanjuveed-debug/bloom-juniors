@@ -17,7 +17,8 @@ const accuracyText = value => typeof value === 'number' && Number.isFinite(value
 
 export function buildDigestHtml({ parentName, childName, period, stats, modules, topModule, streakDays, story }) {
   // Cached clients used page counts, game points or exercise timers as answers.
-  const unscored = module => ['Story Room', 'Game Arena', 'Fun Exercise'].includes(module?.label)
+  // shortcut: old clients call Junior science Wonder Lab too; refresh to retain quiz accuracy.
+  const unscored = module => ['Story Room', 'Game Arena', 'Fun Exercise', 'Wonder Lab'].includes(module?.label)
   modules = modules.map(module => unscored(module) ? { ...module, accuracy: null } : module)
   if (unscored(topModule)) topModule = { ...topModule, accuracy: null }
   const moduleRows = modules.map(m => `

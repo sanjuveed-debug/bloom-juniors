@@ -2,7 +2,7 @@ import ParentLearningSnapshot from './ParentLearningSnapshot.jsx'
 import MarketParentSummary from './MarketParentSummary.jsx'
 import CollectionParentSummary from './CollectionParentSummary.jsx'
 import AppUpdateNotice from './AppUpdateNotice.jsx'
-import { averageSessionAccuracy, sessionAccuracy, isUnscoredModule } from '../utils/sessionAccuracy.js'
+import { averageSessionAccuracy, sessionAccuracy, isUnscoredModule, isUnscoredSession } from '../utils/sessionAccuracy.js'
 import PicnicParentSummary from './PicnicParentSummary.jsx'
 import React, { useState, useCallback, useMemo, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -209,7 +209,7 @@ function PremiumCard({ theme, guardianEmail }) {
   )
 }
 
-export default function ParentZone({ avatar, progress, progressReady = true, profileId, onBack, onSetChallenge, onAddSticker, onReset, onSwitchProfiles, profileName, profileAgeGroup, parentPin, verifyParentPin, onUpdateProgress, onUpdateProfile, onLogout, guardianEmail, onUpdateGuardian, classroomMode }) {
+export default function ParentZone({ avatar, progress, progressReady = true, profileId, onBack, onSetChallenge, onAddSticker, onReset, onSwitchProfiles, profileName, profileAgeGroup = 'early', parentPin, verifyParentPin, onUpdateProgress, onUpdateProfile, onLogout, guardianEmail, onUpdateGuardian, classroomMode }) {
   const theme = THEMES[avatar] || THEMES.rumi
   const [pin, setPin] = useState('')
   const [unlocked, setUnlocked] = useState(false)
@@ -270,7 +270,7 @@ export default function ParentZone({ avatar, progress, progressReady = true, pro
 
   const todayStars    = today.reduce((sum, s) => sum + (s.stars || 0), 0)
   const todayMinutes  = Math.round(today.reduce((sum, s) => sum + (s.duration || 0), 0) / 60)
-  const todayAccuracy = averageSessionAccuracy(today)
+  const todayAccuracy = averageSessionAccuracy(today, profileAgeGroup)
 
   // 7-day heatmap
   const heatmap = useMemo(() => {
@@ -296,10 +296,10 @@ export default function ParentZone({ avatar, progress, progressReady = true, pro
     return MODULES_INFO.map(mod => {
       const modSessions = sessions.filter(s => s.module === mod.id)
       if (!modSessions.length) return { ...mod, accuracy: null, sessionCount: 0 }
-      const avg = averageSessionAccuracy(modSessions)
+      const avg = averageSessionAccuracy(modSessions, profileAgeGroup)
       return { ...mod, accuracy: avg, sessionCount: modSessions.length }
     })
-  }, [sessions])
+  }, [sessions, profileAgeGroup])
 
   // Top struggles across all modules
   const topStruggles = useMemo(() => {
@@ -354,13 +354,13 @@ export default function ParentZone({ avatar, progress, progressReady = true, pro
     if (!guardianEmail || !progressReady || reportStatus === 'sending') return
     setReportStatus('sending')
     try {
-      const ok = await sendDigestEmail(buildDigestPayload({ progress, profileName, parentEmail: guardianEmail }))
+      const ok = await sendDigestEmail(buildDigestPayload({ progress, profileName, parentEmail: guardianEmail, ageGroup: profileAgeGroup }))
       if (ok) markDigestSent(profileId)
       setReportStatus(ok ? 'done' : 'error')
     } catch (error) {
       setReportStatus(error?.code === 'email_limit' ? 'limited' : 'error')
     }
-  }, [guardianEmail, progressReady, reportStatus, progress, profileName, profileId])
+  }, [guardianEmail, progressReady, reportStatus, progress, profileName, profileId, profileAgeGroup])
 
   const updateReturnReminder = useCallback((patch) => {
     const next = normalizeReturnReminder({
@@ -745,7 +745,7 @@ export default function ParentZone({ avatar, progress, progressReady = true, pro
               const modLines = playedIds.map(id => {
                 const info = MODULES_INFO.find(m => m.id === id)
                 const sess = today.filter(s => s.module === id)
-                const avg = averageSessionAccuracy(sess)
+                const avg = averageSessionAccuracy(sess, profileAgeGroup)
                 const count = sess.length
                 return info
                   ? `${info.emoji} ${info.label}${count > 1 ? ` ×${count}` : ''}${avg !== null ? ` (${avg}%)` : ''}`
@@ -825,12 +825,12 @@ export default function ParentZone({ avatar, progress, progressReady = true, pro
               </div>
             )}
 
-            {Object.keys(progress.learningJourney?.skills || {}).some(id => !isUnscoredModule(id)) && (
+            {Object.keys(progress.learningJourney?.skills || {}).some(id => !isUnscoredModule(id, profileAgeGroup)) && (
               <div className="rounded-3xl p-4 shadow" style={{ background: theme.card }}>
                 <p className="font-bubble text-lg" style={{ color: theme.text }}>Learning Journey 🧭</p>
                 <p className="font-round text-xs opacity-65 mb-3" style={{ color: theme.text }}>Difficulty adapts from independent accuracy, repeated success and recent struggles.</p>
                 <div className="grid gap-2 sm:grid-cols-2">
-                  {Object.entries(progress.learningJourney.skills).filter(([id]) => !isUnscoredModule(id)).sort((a,b)=>(b[1].lastPlayedAt||0)-(a[1].lastPlayedAt||0)).slice(0,10).map(([id,skill])=>{
+                  {Object.entries(progress.learningJourney.skills).filter(([id]) => !isUnscoredModule(id, profileAgeGroup)).sort((a,b)=>(b[1].lastPlayedAt||0)-(a[1].lastPlayedAt||0)).slice(0,10).map(([id,skill])=>{
                     const info=MODULES_INFO.find(m=>m.id===id)
                     const status=skill.mastery>=85?'Mastered':skill.mastery>=65?'Secure':skill.mastery>=40?'Developing':'Building'
                     return <div key={id} className="rounded-2xl p-3" style={{background:`${theme.primary}10`,border:`1px solid ${theme.primary}25`}}>
@@ -933,7 +933,7 @@ export default function ParentZone({ avatar, progress, progressReady = true, pro
                 <div className="flex flex-col gap-2">
                   {[...sessions].reverse().slice(0, 10).map((s, i) => {
                     const mod = MODULES_INFO.find(m => m.id === s.module) || {}
-                    const accuracy = sessionAccuracy(s)
+                    const accuracy = sessionAccuracy(s, profileAgeGroup)
                     const accColor = accuracy >= 80 ? '#22C55E' : accuracy >= 60 ? '#F59E0B' : '#EF4444'
                     return (
                       <div key={i} className="flex items-center gap-2 p-2 rounded-2xl"
@@ -955,6 +955,7 @@ export default function ParentZone({ avatar, progress, progressReady = true, pro
                           {s.module === 'games' && <p className="font-round mt-1 text-xs" style={{ color: theme.text }}>
                             {s.gamePoints ?? s.correct ?? 0} game points{s.gameMaxPoints || s.total ? ` / ${s.gameMaxPoints ?? s.total}` : ''} · play, not answer accuracy
                           </p>}
+                          {s.module === 'science' && isUnscoredSession(s, profileAgeGroup) && <p className="font-round mt-1 text-xs" style={{ color: theme.text }}>Guided investigation · no answer accuracy measured</p>}
                           {s.module === 'story' && <p className="font-round mt-1 text-xs" style={{ color: theme.text }}>Story activity · no reading accuracy measured{s.pagesViewed ? ` · ${s.pagesViewed} pages viewed` : ''}</p>}
                           {s.module === 'exercise' && <p className="font-round mt-1 text-xs" style={{ color: theme.text }}>Movement activity · no answer accuracy measured{s.exerciseSequencesPlayed ? ` · ${s.exerciseSequencesPlayed} exercise sequences played` : ''}</p>}
                         </div>
@@ -1219,13 +1220,13 @@ export default function ParentZone({ avatar, progress, progressReady = true, pro
                 const modProgress = progress[mod.id] || {}
                 const stars = modProgress.stars || 0
                 const played = modProgress.played || 0
-                const acc = isUnscoredModule(mod.id) ? null : modProgress.lastAccuracy
+                const acc = isUnscoredModule(mod.id, profileAgeGroup) ? null : modProgress.lastAccuracy
                 statsLine = `${stars} ${stars === 1 ? 'star' : 'stars'} · ${played} ${played === 1 ? 'play' : 'plays'}${acc != null ? ` · last ${acc}%` : ''}`
                 percent = growth ? Math.round((growth.level / growth.maxLevel) * 100) : Math.min(100, stars * 20)
               } else {
                 const score = getModuleScore(mod.id)
                 const modSessions = sessions.filter(s => s.module === mod.id)
-                const avgAcc = averageSessionAccuracy(modSessions)
+                const avgAcc = averageSessionAccuracy(modSessions, profileAgeGroup)
                 statsLine = `${score.score} stars · ${modSessions.length} sessions${avgAcc !== null ? ` · ${avgAcc}% avg` : ''}`
                 percent = score.percent
               }

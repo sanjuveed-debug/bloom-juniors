@@ -1,4 +1,4 @@
-import { isUnscoredModule } from './sessionAccuracy.js'
+import { isUnscoredSession } from './sessionAccuracy.js'
 
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
 
@@ -37,7 +37,7 @@ function updateJourneySkill(progress,skillId,patch) {
 }
 
 export function recordAdaptiveSession(progress,moduleId,session={}) {
-  if (isUnscoredModule(moduleId)) return progress
+  if (isUnscoredSession({ ...session, module: moduleId })) return progress
   const previous=getSkillJourney(progress,moduleId)
   const total=Math.max(1,Number(session.total)||1), correct=clamp(Number(session.correct)||0,0,total)
   const accuracy=correct/total, attempts=previous.attempts+total, allCorrect=previous.correct+correct

@@ -1,5 +1,43 @@
 # Bloom Juniors: Current State and Next
 
+## Guided science is participation, not a perfect test score - 2026-12-03
+
+Previous goal turn made verified production progress (b339025/5180fa40). Its next
+evidence issue is reproduced: a CuriousScience investigation was stored as
+total:1/correct:1/accuracy:100 regardless of prediction or reflection. Four new
+science-participation unit cases cover the actual consumers. Early science is
+now unscored in the real App completion callback; CuriousScience no longer
+supplies fictitious answer totals. The session still retains its lesson ID,
+duration, completion, foundation tags and original rewards. It no longer feeds
+an adaptive mastery update or an accuracy challenge.
+
+Shared session accuracy recognizes the known science investigation lesson IDs,
+so historical annotated records remain activity but are excluded from accuracy.
+Optional age context also excludes Early science legacy skill/mastery fallback
+from parent summaries/charts; ordinary Junior science quizzes remain assessed.
+Teacher cohort/week/area/term summaries and the actual classroom pupil overview
+exclude guided investigations from answer denominators while retaining sessions,
+days and rewards. No stored history, skill object or reward was rewritten.
+Parent session rows now explicitly say guided investigation/no answer accuracy.
+
+Weekly digest callers now pass their existing age band. Junior science gets the
+distinct Science Quest label, preserving its quiz score; Wonder Lab reports are
+unscored. Server HTML also suppresses cached Wonder Lab scores. Known tradeoff:
+old cached clients labelled Junior science Wonder Lab too, so those old report
+emails will show unscored until the client refreshes. Persisted quiz history is
+unchanged. Report auth, verified recipient, quota, idempotency and delivery
+handling were not altered. No email was sent to a real recipient.
+
+All 772 unit tests pass. The real-router science resume/completion/replay check
+also verifies new sessions have no total/correct/accuracy and no new science
+mastery entry. verify-science-evidence.mjs exercises both real parent routes:
+Early legacy perfect results do not reappear as mastery/accuracy, Junior results
+remain scored, and original history/rewards remain unchanged. Synthetic local
+data; APIs/external requests blocked. Unit tests exercise the actual classroom
+overview function and rendered report HTML, with email-provider mocks only.
+Final build, startup and release verification follow. Engagement and production
+cohort gains are not established by these repairs; goal stays active.
+
 ## Preserve unfinished science and remove child-menu interruptions - 2026-12-03
 
 Previous goal turn made verified production progress (3ddf892/8181e1cd). The

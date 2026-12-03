@@ -1,7 +1,10 @@
-export const isUnscoredModule = module => module === 'games' || module === 'story' || module === 'exercise'
+import { SCIENCE_INVESTIGATION_ORDER } from '../data/scienceInvestigationCurriculum.js'
 
-export function sessionAccuracy(session) {
-  if (!session || isUnscoredModule(session.module)) return null
+export const isUnscoredModule = (module, ageGroup) => module === 'games' || module === 'story' || module === 'exercise' || (module === 'science' && ageGroup === 'early')
+export const isUnscoredSession = (session, ageGroup) => isUnscoredModule(session?.module, ageGroup) || (session?.module === 'science' && SCIENCE_INVESTIGATION_ORDER.includes(session.foundationLessonId))
+
+export function sessionAccuracy(session, ageGroup) {
+  if (!session || isUnscoredSession(session, ageGroup)) return null
   const recorded = session.accuracy
   if (recorded !== null && recorded !== undefined && recorded !== '' && Number.isFinite(Number(recorded))) {
     return Math.max(0, Math.min(100, Number(recorded)))
@@ -12,7 +15,7 @@ export function sessionAccuracy(session) {
   return null
 }
 
-export function averageSessionAccuracy(sessions = []) {
-  const values = sessions.map(sessionAccuracy).filter(value => value !== null)
+export function averageSessionAccuracy(sessions = [], ageGroup) {
+  const values = sessions.map(session => sessionAccuracy(session, ageGroup)).filter(value => value !== null)
   return values.length ? Math.round(values.reduce((sum, value) => sum + value, 0) / values.length) : null
 }

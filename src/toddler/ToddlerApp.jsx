@@ -1368,7 +1368,7 @@ export default function ToddlerApp({ profileId, profileName, profileAgeGroup, on
 
   // Weekly digest
   useEffect(() => {
-    if (progressReady) void sendAutoDigest({ profileId, progress, profileName, parentEmail: guardianEmail })
+    if (progressReady) void sendAutoDigest({ profileId, progress, profileName, parentEmail: guardianEmail, ageGroup: 'toddler' })
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profileId, guardianEmail, progressReady])
 

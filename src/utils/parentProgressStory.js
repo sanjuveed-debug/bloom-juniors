@@ -89,7 +89,7 @@ function sessionTime(session) {
   return Number.isFinite(value) ? value : 0
 }
 
-function summariseSessions(sessions, from, to) {
+function summariseSessions(sessions, from, to, ageGroup) {
   const chosen = sessions.filter(session => {
     const at = sessionTime(session)
     return at >= from && at < to
@@ -100,26 +100,26 @@ function summariseSessions(sessions, from, to) {
     stars: chosen.reduce((sum, session) => sum + Math.max(0, Number(session.stars) || 0), 0),
     minutes: Math.round(chosen.reduce((sum, session) => sum + Math.max(0, Number(session.duration) || 0), 0) / 60),
     activeDays,
-    accuracy: averageSessionAccuracy(chosen),
+    accuracy: averageSessionAccuracy(chosen, ageGroup),
     items: chosen,
   }
 }
 
-function moduleEvidence(progress, sessions, module) {
+function moduleEvidence(progress, sessions, module, ageGroup) {
   const skill = progress?.learningJourney?.skills?.[module.id] || {}
   const saved = progress?.[module.id] || {}
   const playedSessions = sessions.filter(session => session.module === module.id)
-  const sessionAccuracy = averageSessionAccuracy(playedSessions)
-  const accuracy = isUnscoredModule(module.id) ? null : Number.isFinite(Number(skill.mastery)) && Number(skill.attempts) > 0
+  const sessionAccuracy = averageSessionAccuracy(playedSessions, ageGroup)
+  const accuracy = isUnscoredModule(module.id, ageGroup) ? null : Number.isFinite(Number(skill.mastery)) && Number(skill.attempts) > 0
     ? Number(skill.mastery)
     : sessionAccuracy ?? (saved.lastAccuracy != null && Number.isFinite(Number(saved.lastAccuracy)) ? Number(saved.lastAccuracy) : null)
   const evidence = Math.max(Number(skill.attempts) || 0, playedSessions.length, Number(saved.played) || 0)
   return { ...module, accuracy, evidence, played: Math.max(playedSessions.length, Number(saved.played) || 0) }
 }
 
-function chooseSkills(progress, allSessions, weekSessions, catalog) {
-  const evidence = catalog.map(module => moduleEvidence(progress, allSessions, module))
-  const learning = evidence.filter(item => !isUnscoredModule(item.id))
+function chooseSkills(progress, allSessions, weekSessions, catalog, ageGroup) {
+  const evidence = catalog.map(module => moduleEvidence(progress, allSessions, module, ageGroup))
+  const learning = evidence.filter(item => !isUnscoredModule(item.id, ageGroup))
   const practised = learning.filter(item => item.evidence > 0)
   const strongest = [...practised].sort((a, b) => (b.accuracy ?? 0) - (a.accuracy ?? 0) || b.evidence - a.evidence)[0] || null
   let developing = [...practised]
@@ -178,10 +178,10 @@ export function buildParentProgressStory(progress = {}, profileName = 'Your chil
   const sessions = Array.isArray(progress.sessions) ? progress.sessions : []
   const currentFrom = now - (7 * DAY_MS)
   const previousFrom = currentFrom - (7 * DAY_MS)
-  const current = summariseSessions(sessions, currentFrom, now + 1)
-  const previous = summariseSessions(sessions, previousFrom, currentFrom)
+  const current = summariseSessions(sessions, currentFrom, now + 1, age)
+  const previous = summariseSessions(sessions, previousFrom, currentFrom, age)
   const catalog = moduleCatalog(age)
-  const skills = chooseSkills(progress, sessions, current.items, catalog)
+  const skills = chooseSkills(progress, sessions, current.items, catalog, age)
   const companion = getCompanionBond(progress)
   const dream = getDreamProjectState(progress, age)
   const treasures = normaliseTreasureCollection(progress.treasureCollection)

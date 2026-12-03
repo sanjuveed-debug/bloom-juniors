@@ -472,7 +472,7 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
   }, [])
 
   useEffect(() => {
-    if (progressReady) void sendAutoDigest({ profileId, progress, profileName, parentEmail: guardianEmail })
+    if (progressReady) void sendAutoDigest({ profileId, progress, profileName, parentEmail: guardianEmail, ageGroup: 'early' })
   // run once per profile mount
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profileId, guardianEmail, progressReady])
@@ -591,7 +591,7 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
     }
     // Bonus award modules (dailygift, event) don't log game sessions
     const isBonusModule = module === 'dailygift' || module === 'event'
-    const unscored = isUnscoredModule(module)
+    const unscored = isUnscoredModule(module, 'early')
     const { total = 0, correct = 0, struggles = [], stayOnModule = false, suppressCompletionModal = false } = sessionData
     const coinDate = formatLocalDate()
     const coinAwarded = !isBonusModule && count > 0 &&

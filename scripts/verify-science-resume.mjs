@@ -58,6 +58,10 @@ try {
   assert.equal(done.scienceInvestigations.draft, null)
   assert.equal(done.scienceInvestigations.completed[lesson.id].reflection, 'changed')
   assert.equal(done.sessions.filter(item => item.module === 'science').length, 1)
+  const scienceSession = done.sessions.find(item => item.module === 'science')
+  for (const key of ['total', 'correct', 'accuracy']) assert.equal(Object.hasOwn(scienceSession, key), false)
+  assert.equal(scienceSession.foundationLessonId, lesson.id)
+  assert.equal(done.learningJourney?.skills?.science, undefined)
   const firstAt = done.scienceInvestigations.completed[lesson.id].completedAt
   await page.getByRole('button', { name: 'Investigate again', exact: true }).click()
   await home(); await page.reload()
