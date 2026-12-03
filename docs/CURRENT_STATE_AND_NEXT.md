@@ -1,5 +1,22 @@
 # Bloom Juniors: Current State and Next
 
+## Navigation outcome still untested - 2026-12-03
+
+The parent confirms the daughter has not tried the updated app yet. Her earlier
+feedback (getting lost mainly in the app menus, boredom, preference for animation)
+remains the reason for the released navigation changes; it is not feedback on
+the current release. Do not describe independent activity selection, enjoyment,
+completion or return use as improved until observed.
+
+Rechecked the connected Supabase project inventory: it still exposes only
+project-commit-staging, not Bloom's production project. No staging rows were
+queried or used as family outcome evidence. Real production cohort totals are
+still unavailable through this connection. The existing authenticated Founder
+Dashboard remains the intended aggregate report; do not bypass its authentication.
+Next outcome check is whether the child can choose and start an activity from
+Home without adult navigation help, then whether she finishes or chooses another.
+No further child feedback question is needed until the family tries this release.
+
 ## Guided science is participation, not a perfect test score - 2026-12-03
 
 Previous goal turn made verified production progress (b339025/5180fa40). Its next
