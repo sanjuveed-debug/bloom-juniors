@@ -5,7 +5,6 @@ import { clearGuestDiscoveries, importGuestDiscoveries, readGuestDiscoveries, sk
 import SimpleChildHome, { CHILD_ACTIVITIES } from './components/SimpleChildHome.jsx'
 import ActivityReady from './components/ActivityReady.jsx'
 import { useFirstSessionFunnel } from './hooks/useFirstSessionFunnel.js'
-import { pickNextEarly } from './utils/earlyNext.js'
 import ProfilePicnic from './components/ProfilePicnic.jsx'
 import React, { useState, useEffect, useCallback, useRef } from 'react'
 const ShadowDiscovery = React.lazy(() => import('./modules/ShadowDiscovery.jsx'))
@@ -44,7 +43,8 @@ import { bindReturnDeepLinkProfile, clearReturnDeepLink, consumeReturnDeepLinkTa
 import ReturnProfileChoice from './components/ReturnProfileChoice.jsx'
 import { awardBloomCoin, canEarnBloomCoin } from './utils/avatarWorkshop.js'
 import { hasCompletedFirstMission } from './utils/returnReminder.js'
-import { getGuidedStarterMission, getStarterPathCompletion, getStarterPathState } from './utils/starterPath.js'
+import { getChildJourney, getChildJourneyCompletion } from './utils/childJourney.js'
+import { getGuidedStarterMission } from './utils/starterPath.js'
 
 import LandingPage from './pages/LandingPage'
 import PilotPage from './pages/PilotPage'
@@ -572,9 +572,10 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
 
   const nextAfter = id => {
     if (classroomMode) return null
-    const nextId = pickNextEarly(progress, id)
+    const nextId = getChildJourney(progress, 'early', CHILD_ACTIVITIES).current?.id
+    if (nextId === id) return null
     const activity = CHILD_ACTIVITIES.find(item => item.id === nextId)
-    return activity ? { id: nextId, label: activity.name, icon: activity.symbol, onGo: () => navigate(nextId) } : null
+    return activity ? { id: nextId, label: activity.name, icon: activity.symbol, onGo: () => navigate(nextId, 'library') } : null
   }
   const finishNext = id => { const next = nextAfter(id); return next ? { nextLabel: `Next: ${next.label} →`, onNext: next.onGo } : {} }
 
@@ -642,8 +643,7 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
     // Use latest progress from ref to avoid stale-closure reads
     const latest = progressRef.current
     const firstMission = !hasCompletedFirstMission(latest)
-    const starterBefore = getStarterPathState(latest, 'early')
-    const starterAfter = getStarterPathCompletion(latest, 'early', module)
+
     if (firstMission && !isBonusModule) {
       update(p => ({
         ...p,
@@ -745,12 +745,7 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
             } : {}),
             eventId: learningEventId,
             firstMission,
-            starterPath: starterBefore.active ? {
-              completed: starterAfter.completed,
-              total: starterAfter.total,
-              nextTitle: starterAfter.module?.label || '',
-              complete: !starterAfter.active,
-            } : null,
+            starterPath: classroomMode ? null : getChildJourneyCompletion(latest, 'early', module, CHILD_ACTIVITIES),
             reward: coinAwarded ? '+1 Bloom Coin for your Avatar Workshop!' : 'Your learning journey is saved.',
           },
         }))
@@ -795,7 +790,7 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
       }
     }
     defer(() => setScreen(stayOnModule ? module : 'home'), 1500)
-  }, [addStars, logSession, tickChallenge, update, addSticker, speak, profileName, profileId, defer])
+  }, [addStars, logSession, tickChallenge, update, addSticker, speak, profileName, profileId, defer, classroomMode])
 
   const handleUpdateProgress = useCallback((patch) => {
     update(p => {

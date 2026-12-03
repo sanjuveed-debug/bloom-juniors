@@ -38,7 +38,7 @@ import HighFiveDelivery from '../components/HighFiveDelivery.jsx'
 import BloomAdventureHome from '../components/BloomAdventureHome.jsx'
 import BloomQuizShow from '../components/BloomQuizShow.jsx'
 import { hasCompletedFirstMission } from '../utils/returnReminder.js'
-import { getStarterPathCompletion, getStarterPathState } from '../utils/starterPath.js'
+import { getChildJourneyCompletion } from '../utils/childJourney.js'
 import ToddlerChoiceAdventure from '../components/ToddlerChoiceAdventure.jsx'
 import { recordInterestComplete, recordInterestExit, recordInterestStart } from '../utils/childInterest.js'
 import { consumeReturnDeepLinkTarget, getReturnDeepLinkTarget } from '../utils/returnDeepLink.js'
@@ -1399,8 +1399,7 @@ export default function ToddlerApp({ profileId, profileName, profileAgeGroup, on
       ? { firstTryCorrect: correct, supportedCorrect: total - correct, completedCorrect: total } : {}
     const coinAwarded = correct > 0 && canEarnBloomCoin(progress.avatarWorkshop, moduleId, today)
     const firstMission = !hasCompletedFirstMission(progress)
-    const starterBefore = getStarterPathState(progress, 'toddler')
-    const starterAfter = getStarterPathCompletion(progress, 'toddler', moduleId)
+
     if (coinAwarded) trackEvent('bloom_coin_earned', { module: moduleId, age_group: 'toddler' })
     update(p => {
       const firstToday = p[moduleId]?.lastPlayedDate !== today
@@ -1461,18 +1460,13 @@ export default function ToddlerApp({ profileId, profileName, profileAgeGroup, on
         eventId,
         reward,
         firstMission,
-        starterPath: starterBefore.active ? {
-          completed: starterAfter.completed,
-          total: starterAfter.total,
-          nextTitle: starterAfter.module?.label || '',
-          complete: !starterAfter.active,
-        } : null,
+        starterPath: classroomMode ? null : getChildJourneyCompletion(progress, 'toddler', moduleId),
       }}))
     }
-  }, [update, logSession, progress, profileId])
+  }, [update, logSession, progress, profileId, classroomMode])
 
   if (!classroomMode && screen === 'tiny-picnic') {
-    return <VoiceContext.Provider value="en-US-AnaNeural"><ActivityReady moduleId="tiny-picnic" onReady={activityStarted}><TinyPicnic progress={progress} update={update} onExplore={() => openModule('library')} onBack={() => openModule('home')} /></ActivityReady></VoiceContext.Provider>
+    return <VoiceContext.Provider value="en-US-AnaNeural"><ActivityReady moduleId="tiny-picnic" onReady={activityStarted}><TinyPicnic progress={progress} update={update} onNext={id => openModule(id, 'library')} onExplore={() => openModule('library')} onBack={() => openModule('home')} /></ActivityReady></VoiceContext.Provider>
   }
   if (!classroomMode && screen === 'library') return <VoiceContext.Provider value="en-US-AnaNeural"><ActivityLibrary ageGroup="toddler" progress={progress}
     onLaunch={id => openModule(id, 'library')} onHome={() => openModule('home')} onGuided={() => openModule('journey')}
@@ -1480,7 +1474,7 @@ export default function ToddlerApp({ profileId, profileName, profileAgeGroup, on
   if (!classroomMode && screen === 'home') {
     return <VoiceContext.Provider value="en-US-AnaNeural"><TinyHome profileName={profileName} progress={progress}
       onPlay={() => { if (progress.collectionAdventures?.tiny?.state?.phase === 'complete') update(p => applyCollectionAction(p, 'tiny', {type:'REPLAY'})); openModule('tiny-picnic') }}
-      onExplore={() => openModule('library')} onParents={parentPin || verifyParentPin ? () => openModule('parent') : undefined} onSwitchProfiles={onSwitchProfiles} /></VoiceContext.Provider>
+      onLaunch={id => openModule(id, 'library')} onExplore={() => openModule('library')} onParents={parentPin || verifyParentPin ? () => openModule('parent') : undefined} onSwitchProfiles={onSwitchProfiles} /></VoiceContext.Provider>
   }
 
   if (screen === 'avatar') {

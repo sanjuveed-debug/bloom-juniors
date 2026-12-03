@@ -1,6 +1,7 @@
 import { COLLECTION_ADVENTURES, getAdventurePath } from '../utils/collectionAdventure.js'
 import '../modules/collection-adventure.css'
 import React, { useState } from 'react'
+import ChildJourneyTrack from './ChildJourneyTrack.jsx'
 import BloomLogo from './BloomLogo.jsx'
 import ActivityArtwork from './ActivityArtwork.jsx'
 import YaagviCharacter from './YaagviCharacter.jsx'
@@ -50,14 +51,12 @@ function GuestDiscoveriesCard({ profileName, items, status, onKeep, onSkip }) {
 
 export default function SimpleChildHome({ profileName = 'Explorer', nextId = 'phonics', sessions = [], onLaunch, onParents, onSwitchProfiles, onMoreActivities, connected = false, hasPicnic = false, progress = {}, guestDiscoveries = [], guestImportStatus = '', onKeepGuest, onSkipGuest }) {
   const [tab, setTab] = useState('home')
-  const [greeting, setGreeting] = useState(0)
   const [category, setCategory] = useState('All')
-  const { speak, stopSpeaking, speaking } = useSpeech()
+  const { speak, stopSpeaking } = useSpeech()
   const activities = CHILD_ACTIVITIES.filter(item => connected || !COLLECTION_ADVENTURES[item.id])
   const path = getAdventurePath(progress)
   const resume = connected ? resumeDiscovery(progress) : null
   const next = activities.find(item => item.id === (resume?.id || nextId)) || activities[0]
-  const resuming = Boolean(resume) || path.find(step => step.id === next.id)?.inProgress || (next.id === 'picnic' && progress.picnic?.updatedAt > 0 && !hasPicnic)
   const discoveries = activities.filter(item => COLLECTION_ADVENTURES[item.id] ? Boolean(progress.collectionAdventures?.[item.id]?.state?.report) : item.id === 'picnic' ? hasPicnic : (item.id === 'story' && progress.storyAdventure?.report) || sessions.some(session => session.module === item.id && !['picnic-first', 'basket-first', 'snacks-first'].includes(session.activityId)))
   const changeTab = value => { stopSpeaking(); setTab(value); window.scrollTo({ top: 0, behavior: 'instant' }) }
   const launch = (id, guided) => { stopSpeaking(); onLaunch(id, guided) }
@@ -91,18 +90,7 @@ export default function SimpleChildHome({ profileName = 'Explorer', nextId = 'ph
         <div className="child-greeting"><div><p className="child-eyebrow">YOUR LITTLE CORNER OF BLOOM</p><h1>Hello, {profileName}.</h1></div><span className="child-age">Little Stars <span>4–6 years</span></span></div>
         {guestDiscoveries.length > 0 && onKeepGuest && <GuestDiscoveriesCard profileName={profileName} items={guestDiscoveries} status={guestImportStatus} onKeep={onKeepGuest} onSkip={onSkipGuest}/>}
         {guestImportStatus === 'saved' && <p className="child-guest-kept" role="status">Saved. <button onClick={() => changeTab('discoveries')}>See {profileName}’s discoveries →</button></p>}
-        <section className="child-adventure" aria-label="Your next activity">
-          <div className="child-next-picture" aria-hidden="true"><ActivityArtwork id={next.id}/></div>
-          <div className="child-mission">
-            <span className="child-kicker">{resume ? 'CONTINUE YOUR DISCOVERY' : sessions.length ? 'LET’S KEEP EXPLORING' : 'A GOOD PLACE TO BEGIN'}</span>
-            <span className={`child-subject ${next.color}`} aria-hidden="true">{next.symbol}</span>
-            <h2>{next.name}</h2><p>{resume?.note || next.note}</p>
-            <button className="child-start" onClick={() => launch(next.id, true)}>{resuming ? 'Continue adventure' : next.id === 'picnic' ? 'Play with Bumi' : sessions.length ? 'Continue adventure' : 'Let’s play'} <span aria-hidden="true">→</span></button>
-            <button className="child-listen" onClick={() => speaking ? stopSpeaking() : speak(`Hello ${profileName}. Let's try ${next.name}. ${next.note} Tap the big green button to begin.`)}>{speaking ? '■ Stop listening' : '♫ Hear Bumi'}</button>
-          </div>
-          <div className="child-guide"><span className="child-speech">{greeting ? 'Hello, explorer!' : 'Ready when you are.'}<br/>{greeting ? 'Good to see you.' : next.name}</span><button className="child-bumi-hello" aria-label="Say hello to Bumi" onClick={() => setGreeting(value => value + 1)}><YaagviCharacter reactionKey={greeting} state={greeting ? "wave" : "idle"} talking={speaking} size="100%"/></button></div>
-        </section>
-        <button className="child-story-shortcut" onClick={() => launch('story', false)}><span aria-hidden="true">▶</span> {progress.storyAdventure?.updatedAt && !progress.storyAdventure?.complete ? 'Continue Bumi’s story' : 'Watch & play with Bumi'} <span aria-hidden="true">→</span></button>
+        <ChildJourneyTrack progress={progress} activities={activities} profileName={profileName} onLaunch={id => launch(id, true)} onExplore={() => changeTab('explore')}/>
         <div className="child-below"><p><span aria-hidden="true">✦</span> One activity is a lovely start. Take your time.</p><button onClick={() => changeTab('explore')}>Choose something else <span aria-hidden="true">↗</span></button></div>
       </>}
       {tab === 'explore' && <>

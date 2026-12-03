@@ -34,7 +34,7 @@ import { PREMIUM_GATING_ENABLED, PREMIUM_KS2_MODULES } from '../config/premiumCo
 import { usePremium } from '../hooks/usePremium'
 import PremiumLockModal from '../components/PremiumLockModal'
 import { hasCompletedFirstMission } from '../utils/returnReminder.js'
-import { getStarterPathCompletion, getStarterPathState } from '../utils/starterPath.js'
+import { getChildJourneyCompletion } from '../utils/childJourney.js'
 import { questionSignature, recordAdaptiveSession } from '../utils/adaptiveLearning.js'
 import { buildGameResult } from '../utils/gameArena.js'
 import ModuleArrival from '../components/ModuleArrival'
@@ -716,8 +716,7 @@ export default function KS2App({ profileId, profileName, profileAgeGroup, onSwit
     const stars = pct >= 0.9 ? 3 : pct >= 0.6 ? 2 : 1
     const coinAwarded = correct > 0 && canEarnBloomCoin(progress.avatarWorkshop, moduleId, todayKey)
     const firstMission = !hasCompletedFirstMission(progress)
-    const starterBefore = getStarterPathState(progress, 'junior')
-    const starterAfter = getStarterPathCompletion(progress, 'junior', moduleId)
+
     if (coinAwarded) trackEvent('bloom_coin_earned', { module: moduleId, age_group: 'junior' })
 
     update(p => {
@@ -781,15 +780,10 @@ export default function KS2App({ profileId, profileName, profileAgeGroup, onSwit
         eventId,
         reward,
         firstMission,
-        starterPath: starterBefore.active ? {
-          completed: starterAfter.completed,
-          total: starterAfter.total,
-          nextTitle: starterAfter.module?.label || '',
-          complete: !starterAfter.active,
-        } : null,
+        starterPath: classroomMode ? null : getChildJourneyCompletion(progress, 'junior', moduleId),
       }}))
     }
-  }, [update, logSession, todayKey, profileId, progress])
+  }, [update, logSession, todayKey, profileId, progress, classroomMode])
 
   const handleGameDone = useCallback(({ game, points, maxPoints }) => {
     const result = buildGameResult(game, points, maxPoints)
@@ -831,7 +825,7 @@ export default function KS2App({ profileId, profileName, profileAgeGroup, onSwit
   }, [update, todayKey, profileId, progress])
 
   if (!classroomMode && screen === 'market') {
-    return <VoiceContext.Provider value="en-GB-SoniaNeural"><ActivityReady moduleId="market" onReady={activityStarted}><MarketMission progress={progress} update={update} onExplore={() => gatedNavigate('library')} onBack={() => gatedNavigate('home')} /></ActivityReady></VoiceContext.Provider>
+    return <VoiceContext.Provider value="en-GB-SoniaNeural"><ActivityReady moduleId="market" onReady={activityStarted}><MarketMission progress={progress} update={update} onNext={id => gatedNavigate(id, 'library')} onExplore={() => gatedNavigate('library')} onBack={() => gatedNavigate('home')} /></ActivityReady></VoiceContext.Provider>
   }
   if (screen === 'spirituality' && !progressReady) return <p role="status">Loading your saved choices...</p>
   if ((!classroomMode && screen === 'library') || (screen === 'spirituality' && !faithAvailable)) return <VoiceContext.Provider value="en-GB-SoniaNeural"><ActivityLibrary ageGroup="junior" progress={progress}
@@ -843,7 +837,7 @@ export default function KS2App({ profileId, profileName, profileAgeGroup, onSwit
   if (!classroomMode && screen === 'home') {
     return <MarketHome progress={progress} profileName={profileName}
       onPlay={() => { if (progress.marketMission?.state?.phase === 'complete') update(p => applyMarketAction(p, {type:'REPLAY'})); gatedNavigate('market') }}
-      onExplore={() => gatedNavigate('library')} onParents={parentPin || verifyParentPin ? () => gatedNavigate('parent') : undefined} onSwitchProfiles={onSwitchProfiles} />
+      onLaunch={id => gatedNavigate(id, 'library')} onExplore={() => gatedNavigate('library')} onParents={parentPin || verifyParentPin ? () => gatedNavigate('parent') : undefined} onSwitchProfiles={onSwitchProfiles} />
   }
 
   if (screen === 'avatar') return <ScreenEnter key={screen}><KS2AvatarSelector onSelect={handleAvatarSelect} /></ScreenEnter>

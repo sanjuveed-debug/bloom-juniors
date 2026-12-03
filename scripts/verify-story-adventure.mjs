@@ -138,6 +138,7 @@ try {
 
   // Real profile router, retained library, persistence, discoveries and parent PIN recap.
   await page.goto(`${origin}/test-picnic-profile.html`)
+  await page.getByRole('button', { name: 'Explore', exact: true }).click()
   await page.getByRole('button', { name: 'Watch & play with Bumi' }).click()
   await expect(scene('Bumi and the Giant Shadow')).toBeVisible()
   await button('Story library').click()

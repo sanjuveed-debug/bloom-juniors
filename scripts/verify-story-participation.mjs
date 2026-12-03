@@ -33,6 +33,7 @@ try {
   await expect(page.getByText('Learning Journey 🧭', { exact: true })).toHaveCount(0)
   await expect(page.getByText('100%', { exact: true })).toHaveCount(0)
   await page.goto(`${origin}/test-picnic-profile.html?profile=${profile}`)
+  await page.getByRole('button', { name: 'Explore', exact: true }).click()
   await page.getByRole('button', { name: 'Watch & play with Bumi', exact: false }).click()
   await page.getByRole('button', { name: 'Story library', exact: false }).click()
   const personal = page.getByRole('button').filter({ has: page.getByRole('heading', { name: /Review and/ }) }).first()

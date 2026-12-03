@@ -306,8 +306,8 @@ export default function FounderDashboard({ onBack, onLogout, initialData = null,
 
         <div className="mt-4">
           <Section
-            title="Seven-step starter path"
-            subtitle={`Profiles created since ${data.starterPath?.trackingStartedAt || '2026-08-06'}; each rate is from the previous completed step`}
+            title="First seven learning completions"
+            subtitle={`Profiles created since ${data.starterPath?.trackingStartedAt || '2026-08-06'}; saved learning sessions, including repeat practice`}
           >
             <div className="grid border border-slate-200 sm:grid-cols-7">
               {(data.starterPath?.funnel || []).map((step, index) => (
@@ -319,7 +319,7 @@ export default function FounderDashboard({ onBack, onLogout, initialData = null,
                 </div>
               ))}
             </div>
-            <p className="mt-3 font-round text-xs font-bold text-slate-500">This shows exactly which starter step families stop after. It uses aggregate session counts and returns no child identifiers.</p>
+            <p className="mt-3 font-round text-xs font-bold text-slate-500">These are aggregate learning-session counts, not distinct stops on the new adventure trail. No child identifiers are returned.</p>
           </Section>
         </div>
 

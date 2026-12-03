@@ -4,7 +4,8 @@ import YaagviCharacter from '../components/YaagviCharacter.jsx'
 import { useSpeech } from '../hooks/useSpeech.js'
 import { applyCollectionAction, normalizeCollection, COLLECTION_ADVENTURES } from '../utils/collectionAdventure.js'
 import './tiny-picnic.css'
-import TinyPicnicScene from '../components/TinyPicnicScene.jsx'
+import ChildJourneyTrack from '../components/ChildJourneyTrack.jsx'
+import { getChildJourney } from '../utils/childJourney.js'
 
 const config = COLLECTION_ADVENTURES.tiny
 export function PicnicObject({ kind, colour = '#e8ad45', mat = false }) {
@@ -13,29 +14,23 @@ export function PicnicObject({ kind, colour = '#e8ad45', mat = false }) {
   </svg>
 }
 
-export function TinyHome({ profileName, progress, onPlay, onExplore, onParents, onSwitchProfiles }) {
+export function TinyHome({ profileName, progress, onPlay, onLaunch, onExplore, onParents, onSwitchProfiles }) {
   const [journal, setJournal] = useState(false)
-  const { speak, speaking, stopSpeaking, primeSpeech } = useSpeech()
-  const { state, updatedAt } = normalizeCollection(progress.collectionAdventures?.tiny, 'tiny')
-  const resume = updatedAt > 0 && state.phase !== 'complete'
+  const { state } = normalizeCollection(progress.collectionAdventures?.tiny, 'tiny')
   return <main className="tiny-page"><div className="tiny-shell">
     <header className="tiny-nav"><span className="tiny-brand">bloom<span> Tiny Stars</span></span><div><button onClick={onSwitchProfiles} aria-label="Switch profiles">Profiles</button>{onParents && <button onClick={onParents}>Parents</button>}</div></header>
     <section className="tiny-home">
       <p className="tiny-eyebrow">A LITTLE DISCOVERY WITH BUMI</p><h1>{journal ? 'Look what you found!' : `Hello, ${profileName || 'little explorer'}!`}</h1>
-      {journal ? <div className="tiny-journal"><div className="tiny-still-life"><PicnicObject kind="plate"/><PicnicObject kind="napkin" colour="#df8469"/></div><h2>{state.report ? 'Round edges. Four corners.' : 'Your picnic is waiting.'}</h2><p>{state.report ? 'You matched and sorted our picnic shapes. Can you spot them at home?' : 'Play with Bumi to make your first discovery here.'}</p><button className="tiny-primary" onClick={() => setJournal(false)}>Back to play</button></div> : <>
-        <TinyPicnicScene speaking={speaking}/>
-        <h2>Bumi's picnic shapes</h2><p>Can you find one like mine?</p>
-        <button className="tiny-primary" onClick={() => { primeSpeech(); onPlay() }}><span aria-hidden="true">▶ </span>{resume ? 'Keep playing' : state.report ? 'Play again' : 'Let’s play'}</button>
-        <button className="tiny-voice" onClick={() => speaking ? stopSpeaking() : speak('Hello! Can you find one like mine? Tap the big play button to join my picnic.')} aria-label={speaking ? 'Stop voice' : 'Hear Bumi'}>{speaking ? '■ Stop voice' : '♫ Hear Bumi'}</button>
-      </>}
+      {journal ? <div className="tiny-journal"><div className="tiny-still-life"><PicnicObject kind="plate"/><PicnicObject kind="napkin" colour="#df8469"/></div><h2>{state.report ? 'Round edges. Four corners.' : 'Your picnic is waiting.'}</h2><p>{state.report ? 'You matched and sorted our picnic shapes. Can you spot them at home?' : 'Play with Bumi to make your first discovery here.'}</p><button className="tiny-primary" onClick={() => setJournal(false)}>Back to play</button></div> : <ChildJourneyTrack ageGroup="toddler" progress={progress} profileName={profileName} onLaunch={id => id === 'tiny-picnic' ? onPlay() : onLaunch(id)} onExplore={onExplore}/>}
     </section>
     <nav className="tiny-bottom" aria-label="Tiny Stars activities"><button onClick={onExplore}><span aria-hidden="true">◒</span>Explore</button><button onClick={() => setJournal(j => !j)}><span aria-hidden="true">▤</span>{journal ? 'Home' : 'My discoveries'}</button></nav>
   </div></main>
 }
 
-export default function TinyPicnic({ progress, update, onBack, onExplore }) {
+export default function TinyPicnic({ progress, update, onBack, onExplore, onNext }) {
   const { state } = normalizeCollection(progress.collectionAdventures?.tiny, 'tiny')
   const round = config.rounds[state.round]
+  const nextStop = getChildJourney(progress, 'toddler').current
   const [demonstrating, setDemonstrating] = useState(false)
   const [voiceOn, setVoiceOn] = useState(true)
   const { speak, speaking, stopSpeaking } = useSpeech()
@@ -53,7 +48,7 @@ export default function TinyPicnic({ progress, update, onBack, onExplore }) {
     <section className="tiny-game">
       <div className="tiny-progress" aria-label={`${complete ? 4 : state.round} of 4 turns discovered`}>{config.rounds.map((_, i) => <span key={i} className={complete || i < state.round || (i === state.round && success) ? 'found' : ''}/>)}</div>
       <div className="tiny-guide"><YaagviCharacter size={105} state={success || complete ? 'celebrate' : demonstrating ? 'point' : state.feedback === 'retry' ? 'think' : 'idle'} reactionKey={`${state.round}-${state.attempts}-${demonstrating}`} talking={speaking}/><div><h1>{complete ? 'Our picnic is ready!' : round.title}</h1><p role="status" aria-live="polite">{message}</p></div></div>
-      {complete ? <div className="tiny-finish"><div className="tiny-still-life"><PicnicObject kind="plate"/><PicnicObject kind="napkin" colour="#df8469"/></div><h2>Try it together</h2><p>{config.prompt}</p><AdventureFinishChoices nextLabel="Choose another activity" onContinue={() => { stopSpeaking(); onExplore?.() }} onFinish={() => { stopSpeaking(); onBack() }} onReplay={() => { setDemonstrating(false); dispatch({type:'REPLAY'}) }}/></div> : <>
+      {complete ? <div className="tiny-finish"><div className="tiny-still-life"><PicnicObject kind="plate"/><PicnicObject kind="napkin" colour="#df8469"/></div><h2>Try it together</h2><p>{config.prompt}</p><AdventureFinishChoices nextLabel={nextStop ? `Next: ${nextStop.name}` : 'Explore more'} onContinue={() => { stopSpeaking(); nextStop && onNext ? onNext(nextStop.id) : onExplore?.() }} onFinish={() => { stopSpeaking(); onBack() }} onReplay={() => { setDemonstrating(false); dispatch({type:'REPLAY'}) }}/></div> : <>
         <div className="tiny-target"><PicnicObject kind={round.object} colour={round.colour}/><span>{round.mode === 'match' ? 'Find one like mine' : 'Where does it belong?'}</span></div>
         <div className="tiny-choices" aria-label={round.mode === 'match' ? 'Choose a matching object' : 'Choose a shape mat'}>{round.labels.map((kind, i) => <button key={kind} aria-label={round.mode === 'sort' ? `${kind === 'plate' ? 'Round' : 'Square'} mat` : `Choose ${kind}`} className={`${demonstrating && round.targets[i] ? 'tiny-hint' : ''} ${success && round.targets[i] ? 'tiny-matched' : ''}`} disabled={success || demonstrating} onClick={() => dispatch({type:'CHOOSE',index:i})}><PicnicObject kind={kind} colour={round.colour} mat={round.mode === 'sort'}/>{round.mode === 'sort' && success && round.targets[i] === 1 && <span className="tiny-sorted"><PicnicObject kind={round.object} colour={round.colour}/></span>}<span className="tiny-choice-label">{success && round.targets[i] ? '✓ ' : ''}{round.mode === 'sort' ? kind === 'plate' ? 'Round' : 'Square' : kind === 'plate' ? 'Plate' : 'Napkin'}</span></button>)}</div>
         <div className="tiny-game-actions">{success ? <button className="tiny-primary" onClick={next}>{state.round === 3 ? 'Our picnic is ready ★' : 'Next picture →'}</button> : demonstrating ? <button className="tiny-primary" onClick={() => setDemonstrating(false)}>My turn →</button> : <button className="tiny-help" onClick={() => { dispatch({type:'HELP'}); setDemonstrating(true) }}>☝ Show me</button>}

@@ -1,4 +1,5 @@
 import test from 'node:test'
+import { getChildJourneyCompletion } from '../src/utils/childJourney.js'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import vm from 'node:vm'
@@ -117,7 +118,7 @@ test('actual early-app callback preserves story rewards/history but cannot log o
     update: fn => { progress = fn(progress) }, screenEntryRef: { current: null }, isUnscoredModule,
     logSession: session => sessions.push(session), recordAdaptiveSession: () => { throw Error('Story pages must not adapt reading mastery') },
     recordInterestComplete: value => value, tickChallenge() {}, hasCompletedFirstMission: () => true,
-    getStarterPathState: () => ({ active: false }), getStarterPathCompletion: () => ({}), MONSTERS: [],
+    classroomMode: false, getChildJourneyCompletion, CHILD_ACTIVITIES: [], MONSTERS: [],
     window: { dispatchEvent: event => events.push(event) }, CustomEvent: class { constructor(type, value) { this.type = type; this.detail = value.detail } },
   })
   complete('story', 3, { total: 6, correct: 6, storyId: 'synthetic', storyTitle: 'Synthetic story', pagesViewed: 6, phonicsFound: 2 })

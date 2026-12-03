@@ -84,6 +84,7 @@ try {
   await expect(page.getByRole('heading', { name: 'How can we change a shadow?', exact: true })).toBeVisible()
   assert.equal(new URL(page.url()).searchParams.has('target'), false)
   await page.goto(`${origin}/test-picnic-profile.html?profile=synthetic-story-return`)
+  await page.getByRole('button', { name: 'Explore', exact: true }).click()
   await page.getByRole('button', { name: 'Watch & play with Bumi' }).click()
   await page.getByRole('button', { name: 'Watch & listen The story plays itself', exact: true }).click()
   for (let scene = 0; scene < 7; scene++) {

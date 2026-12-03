@@ -8,7 +8,7 @@ import './game-complete.css'
 
 const COPY = {
   toddler: { eyebrow: 'YOU FINISHED!', title: 'Happy treasure dance!', replay: 'Play again' },
-  early: { eyebrow: 'TRAIL COMPLETE', title: 'You moved the adventure!', replay: 'Replay this game' },
+  early: { eyebrow: 'STOP EXPLORED', title: 'You moved the adventure!', replay: 'Replay this game' },
   junior: { eyebrow: 'MISSION COMPLETE', title: 'Expedition progress saved!', replay: 'Retry this mission' },
 }
 const SPARKLES = [[8, 18], [19, 64], [31, 12], [43, 74], [58, 18], [69, 66], [82, 13], [91, 55]]
@@ -24,7 +24,7 @@ export default function GameCompleteReveal({ ageGroup = 'early', place, icon, re
   const { track, clearAll } = useVisibilityTimers()
   const summary = getCompletionSummary(result)
   const nextTitle = result.starterPath?.complete
-    ? 'Your full Bloom journey is ready.'
+    ? 'You explored this trail. Take a break, or explore more.'
     : result.starterPath?.nextTitle || (nextActivity ? `${nextActivity.icon} ${nextActivity.label}` : 'Choose another adventure whenever you are ready.')
   const closeWith = action => {
     dialog.current.close()
@@ -110,7 +110,7 @@ export default function GameCompleteReveal({ ageGroup = 'early', place, icon, re
         <div hidden={phase < 2}>
           <p data-testid="completion-next-preview" className="mt-4 font-round text-sm font-bold text-[#694021]">{nextTitle}</p>
           {result.starterPath && <div data-testid="starter-path-completion" className="mt-3 rounded-xl bg-white/60 p-3">
-            <div className="flex justify-between gap-3 font-round text-xs font-black text-[#542045]"><span>Starter path</span><span>{result.starterPath.completed} of {result.starterPath.total}</span></div>
+            <div className="flex justify-between gap-3 font-round text-xs font-black text-[#542045]"><span>Your adventure trail</span><span>{result.starterPath.completed} of {result.starterPath.total}</span></div>
             <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#ead8e3]"><div className="h-full rounded-full bg-[#e83f83]" style={{ width: `${Math.max(0, Math.min(100, (result.starterPath.completed / (result.starterPath.total || 1)) * 100))}%` }}/></div>
           </div>}
           {result.firstMission && <p data-testid="first-mission-return-preview" className="mt-3 font-round text-sm text-[#7b543d]">Come back when you are ready. Missing a day never removes your progress. A grown-up can choose a gentle reminder in the parent area.</p>}

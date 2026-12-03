@@ -64,10 +64,9 @@ try {
     await page.evaluate(() => localStorage.removeItem('yaagvi_progress_v1'))
     await page.goto(fixture)
     await expect.poll(types).toEqual(['activation_dashboard_view'])
-    if (age === 'early') await page.getByRole('button', { name: /Watch & play with Bumi/ }).click()
-    else await page.getByRole('button', { name: age === 'tiny' ? /Let.*play/ : /^Start mission/ }).click()
+    await page.getByRole('region', { name: 'Your next activity' }).locator('.bloom-trail-start').click()
     await expect.poll(types).toEqual(['activation_dashboard_view', 'activation_primary_tap', 'activation_activity_started'])
-    assert.equal((await activation())[2].module, age === 'tiny' ? 'tiny-picnic' : age === 'early' ? 'story' : 'market')
+    assert.equal((await activation())[2].module, age === 'tiny' ? 'tiny-picnic' : age === 'early' ? 'picnic' : 'market')
     assert.deepEqual(errors, [])
     await page.close()
   }
