@@ -1,5 +1,33 @@
 # Bloom Juniors: Current State and Next
 
+## Return reminders respect recorded visits in all age apps - 2026-12-03
+
+The post-story journey audit found another concrete mismatch: reminder
+eligibility checked only lastLoginDate, which the Early app writes. Tiny and
+Junior record profile opens in retention telemetry instead. A new regression
+reproduced a saved open being classified due rather than visited_today with an
+old login date. Completed activities/story visits in a tab that stayed open
+could have the same mismatch. The shared eligibility check now also considers
+lastVisit, valid session dates, saved open events, validated Bumi story start/end
+events and the original valid story ending. It uses the latest finite positive
+non-future timestamp in the saved reminder timezone. General updatedAt, invalid
+story IDs, unknown events and zero/future timestamps do not establish a visit.
+
+This only adds suppression for recorded visits; it does not enable reminders,
+change consent/recipient verification, channel selection, quotas, delivery
+idempotency, message content or progress. No heartbeat or new stored record was
+introduced, and delivery still depends on saved cloud evidence being available.
+Unrecorded/offline activity is not verified by this repair.
+
+754 unit tests pass, with four new cases covering saved visit sources,
+Dubai/Honolulu midnight boundaries, malformed/future evidence and an actual
+daily-reminder handler run with three synthetic age profiles. That handler
+returns visitedToday=3/due=0/sent=0 using only its three mocked reads, with no
+provider/auth request or progress write. Existing due-delivery and consent/
+idempotency/budget tests still pass. No real cron or message send was invoked.
+Production build passes; release checks pending. Actual delivery, devices and
+family engagement/return gains remain unverified. Goal stays active.
+
 ## Torch control stays attached during camera motion - 2026-12-03
 
 A follow-up to the direct-touch release found its ring was positioned outside

@@ -1,6 +1,7 @@
 import { formatLocalDate } from './date.js'
 import { normalizePushSubscription } from './pushSubscription.js'
-import { normalizeStoryAdventure } from './storyAdventure.js'
+import { normalizeStoryAdventure, STORY_ADVENTURE_ID } from './storyAdventure.js'
+import { normalizeRetentionTelemetry } from './retentionTelemetry.js'
 
 export const DEFAULT_RETURN_REMINDER_TIME = '18:00'
 
@@ -83,6 +84,18 @@ export function getReturnReminderEligibility(progress = {}, now = new Date()) {
   const local = getZonedDateTime(now, reminder.timezone)
   if (reminder.lastSentDate === local.date) return { due: false, reason: 'already_sent', local }
   if (String(progress.lastLoginDate || '') === local.date) return { due: false, reason: 'visited_today', local }
+  const activityTimes = [
+    progress.lastVisit,
+    normalizeStoryAdventure(progress.storyAdventure).report?.at,
+    ...(Array.isArray(progress.sessions) ? progress.sessions : []).filter(session => session?.module).map(session => session.date),
+    ...normalizeRetentionTelemetry(progress.retentionTelemetry).events.filter(event => event.type === 'open' ||
+      (event.module === STORY_ADVENTURE_ID && ['shadow_story_started', 'shadow_story_completed'].includes(event.type))).map(event => event.at),
+  ]
+  const lastActivityAt = activityTimes.reduce((latest, value) => {
+    const at = Number(value)
+    return Number.isFinite(at) && at > 0 && at <= now.getTime() ? Math.max(latest, at) : latest
+  }, 0)
+  if (lastActivityAt && getZonedDateTime(new Date(lastActivityAt), reminder.timezone).date === local.date) return { due: false, reason: 'visited_today', local }
   if (local.time < reminder.time) return { due: false, reason: 'before_time', local }
   return { due: true, reason: 'due', local }
 }

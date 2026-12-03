@@ -8,6 +8,7 @@ import {
   hasCompletedFirstMission,
   shouldOfferFirstMissionReturnSetup,
   shouldSendReturnReminder,
+  getReturnReminderEligibility,
 } from '../src/utils/returnReminder.js'
 import { onRequestPost, reminderHtml } from '../functions/api/daily-reminders.js'
 import { emailLedger } from './helpers/email-ledger.js'
@@ -133,6 +134,53 @@ test('sends only after the selected local time when there was no visit today', (
   ), false)
 })
 
+test('recorded profile opens and completed/story activity suppress reminders despite an old login date', () => {
+  const now = new Date('2026-07-25T18:00:00Z'), at = now.getTime() - 1000
+  const states = [
+    { retentionTelemetry: { events: [{ type: 'open', date: '2026-07-25', at }] } },
+    { sessions: [{ module: 'reading', date: at }] },
+    { lastVisit: at },
+    { storyAdventure: { report: { id: 'bumi-giant-shadow', at, mode: 'watch' } } },
+    { retentionTelemetry: { events: [{ type: 'shadow_story_started', module: 'bumi-giant-shadow', date: '2026-07-25', at }] } },
+    { retentionTelemetry: { events: [{ type: 'shadow_story_completed', module: 'bumi-giant-shadow', date: '2026-07-25', at }] } },
+  ]
+  for (const activity of states) {
+    const progress = { ...dueProgress, ...activity }, before = structuredClone(progress)
+    assert.equal(getReturnReminderEligibility(progress, now).reason, 'visited_today')
+    assert.equal(shouldSendReturnReminder(progress, now), false)
+    assert.deepEqual(progress, before)
+  }
+})
+
+test('saved activity uses the reminder timezone across midnight rather than its original date label', () => {
+  for (const [timezone, now, at, reason] of [
+    ['Asia/Dubai', '2026-07-25T20:30:00Z', '2026-07-25T20:10:00Z', 'visited_today'],
+    ['Asia/Dubai', '2026-07-25T20:30:00Z', '2026-07-25T19:59:00Z', 'due'],
+    ['Pacific/Honolulu', '2026-07-26T04:30:00Z', '2026-07-25T23:30:00Z', 'visited_today'],
+  ]) {
+    const progress = { ...dueProgress, returnReminder: { ...dueProgress.returnReminder, timezone, time: '00:00' }, retentionTelemetry: { events: [{ type: 'open', date: '2026-07-25', at: Date.parse(at) }] } }
+    assert.equal(getReturnReminderEligibility(progress, new Date(now)).reason, reason)
+  }
+})
+
+test('invalid, future and general save timestamps do not invent a visit or hide a valid current visit', () => {
+  const now = new Date('2026-07-25T18:00:00Z'), at = now.getTime() - 1000, future = at + 86400000
+  const invalid = {
+    updatedAt: at, lastVisit: Infinity,
+    sessions: [{ date: at }, { module: 'math', date: Infinity }, { module: 'math', date: future }],
+    storyAdventure: { updatedAt: at, report: { id: 'invalid', at, mode: 'play' } },
+    retentionTelemetry: { events: [
+      { type: 'shadow_story_started', module: 'invalid', date: '2026-07-25', at },
+      { type: 'open', date: '2026-07-25', at: 0 },
+      { type: 'open', date: '2026-07-26', at: future },
+      { type: 'unknown', date: '2026-07-25', at },
+    ] },
+  }
+  assert.equal(getReturnReminderEligibility({ ...dueProgress, ...invalid }, now).reason, 'due')
+  assert.equal(getReturnReminderEligibility({ ...dueProgress, ...invalid, lastVisit: at }, now).reason, 'visited_today')
+  assert.equal(getReturnReminderEligibility({ ...dueProgress, sessions: {} }, now).reason, 'due')
+})
+
 test('marks a reminder as sent once for the local calendar day', () => {
   const now = new Date('2026-07-25T18:15:00Z')
   const next = markReturnReminderSent(dueProgress, now)
@@ -157,6 +205,35 @@ test('daily reminder endpoint rejects requests without the cron secret', async (
     env: { CRON_SECRET: 'a'.repeat(32) },
   })
   assert.equal(response.status, 401)
+})
+
+test('daily reminder endpoint skips recorded Tiny, Junior and story visits before any provider or progress write', async () => {
+  const originalFetch = globalThis.fetch, calls = [], at = Date.now()
+  const profiles = ['toddler', 'junior', 'early'].map((age_group, i) => ({ id: `child-${i}`, user_id: 'family-visited', age_group }))
+  const rows = profiles.map((profile, i) => ({ user_id: profile.user_id, profile_id: profile.id, updated_at: new Date(at).toISOString(), progress: {
+    ...dueProgress, returnReminder: { ...dueProgress.returnReminder, time: '00:00' },
+    ...(i < 2 ? { retentionTelemetry: { events: [{ type: 'open', date: new Date(at).toISOString().slice(0, 10), at }] } } : applyStoryAdventure({}, { type: 'START', mode: 'watch' }, at)),
+  } }))
+  const before = structuredClone(rows)
+  globalThis.fetch = async (url, options = {}) => {
+    const href = String(url); calls.push({ href, method: options.method || 'GET' })
+    assert.equal(options.method || 'GET', 'GET', 'visited progress must not be patched')
+    if (href.includes('/child_progress?')) return Response.json(rows)
+    if (href.includes('/child_profiles?')) return Response.json(profiles)
+    if (href.includes('/guardian_profiles?')) return Response.json([{ user_id: 'family-visited', school_id: null }])
+    throw new Error(`Unexpected provider/auth request: ${href}`)
+  }
+  try {
+    const response = await onRequestPost({ request: new Request('https://example.com/api/daily-reminders', { method: 'POST', headers: { Authorization: `Bearer ${'a'.repeat(32)}` } }),
+      env: { CRON_SECRET: 'a'.repeat(32), SUPABASE_URL: 'https://project.invalid', SUPABASE_SERVICE_ROLE_KEY: 'synthetic-service', RESEND_API_KEY: 'synthetic-email', EMAIL_LEDGER: emailLedger() } })
+    assert.equal(response.status, 200)
+    const result = await response.json()
+    assert.equal(result.checked, 3); assert.equal(result.due, 0); assert.equal(result.sent, 0)
+    assert.equal(result.pushSent, 0); assert.equal(result.failed, 0)
+    assert.equal(result.eligibility.visitedToday, 3)
+    assert.equal(calls.length, 3)
+    assert.deepEqual(rows, before)
+  } finally { globalThis.fetch = originalFetch }
 })
 
 test('daily reminder endpoint emails due families and records delivery', async () => {
