@@ -1,5 +1,36 @@
 # Bloom Juniors: Current State and Next
 
+## Early family settings cover maps and stale recommendations - 2026-12-03
+
+The ages 4-6 audit found the analogous gap after the Junior repair: Temple Isle
+was not filtered by family settings, and a saved dailyChallenge=sacred could
+still appear in Recommended even when hideSacred was true. The browser
+regression reproduced two Sacred Stories labels in that hidden profile's feed.
+The Early map and Recommended now use the shared saved hide/pause/preview rule.
+Daily Mission resolves only among allowed cards. The activity router rejects
+disallowed Sacred Stories before tap/start tracking and suppresses its content
+and arrival screen until progress is ready and permits it. If a newly hydrated
+or saved preference pauses an open story, it returns to Home. Existing allowed
+access, story progress and reward history are retained; no migration occurs.
+
+747 unit tests, the production build and public account-config preflight pass.
+The new scripts/verify-early-family-content.mjs checks the real map and route
+with all four hide/pause/preview choices, a stale guided launch into the actual
+router, no new interest/reward/session record, normal allowed entry and a saved
+pause arriving while the module is open. Browser voice/cloud/auth boundaries are
+synthetic or blocked; no family data or email is read/sent by this check.
+The full new browser check passes, including actual Sacred Stories arrival and
+content through a guided launcher and a saved pause while it is open. The
+three-age first-session funnel browser regression also passes: home/tap/rendered
+start remain distinct, lazy/arrival waits and reload deduplication are retained,
+and browsing creates no session/reward. Release verification pending.
+
+The measurement audit found all current production trackActivityComplete callers
+pass profileId; existing exact-day analytics tests pass in the full suite.
+This is code/test evidence only. Actual founder activation/completion/D1/D7
+figures, production signed-in cloud preference changes and physical devices
+remain unverified. No retention improvement is claimed. Goal stays active.
+
 ## Junior family-content settings at every entry - 2026-12-03
 
 A new browser regression reproduced an old spirituality link opening World

@@ -13,6 +13,7 @@ const MixingLab = React.lazy(() => import('./modules/MixingLab.jsx'))
 const FoundationPractice = React.lazy(() => import('./modules/FoundationPractice.jsx'))
 import { PRACTICE_IDS } from './utils/foundationPractice.js'
 import { preservesGuidedDestination } from './utils/guidedNavigation.js'
+import { isFaithContentAvailable } from './utils/foundationProfile.js'
 import { AnimatePresence, motion } from 'framer-motion'
 
 import { useProgress, loadStoredForProfile } from './hooks/useProgress'
@@ -323,6 +324,7 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
   const [returnTarget] = useState(() => getReturnDeepLinkTarget(profileAgeGroup || 'early', window.location.search, profileId))
   useEffect(() => { if (returnTarget) consumeReturnDeepLinkTarget(profileAgeGroup || 'early', profileId) }, [returnTarget, profileAgeGroup, profileId])
   const [screen, setScreen] = useState(returnTarget || 'splash')
+  const faithAvailable = progressReady && isFaithContentAvailable(progress)
   const { activityTapped, activityStarted } = useFirstSessionFunnel({ profileId, ageGroup: 'early', progress, ready: progressReady, update, homeVisible: screen === 'home', classroomMode })
   const [moduleArrival, setModuleArrival] = useState(returnTarget || null)
   const [newMonster, setNewMonster] = useState(null)
@@ -530,6 +532,7 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
   const GATE_FREE_SCREENS = new Set([...PRACTICE_IDS, 'picnic-sharing', 'shadow-discovery', 'float-discovery', 'mixing-lab', 'basket', 'snacks', 'picnic', 'phonics', 'math', 'story', 'tricky', 'shapes', 'logic'])
 
   const navigate = useCallback((to, interestSource = 'choice') => {
+    if (to === 'sacred' && !faithAvailable) return
     if (GAME_SCREENS.includes(to)) activityTapped(to)
     stopAllSpeech('navigation')
     resume()
@@ -561,7 +564,11 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
       setModuleArrival(null)
     }
     setScreen(to)
-  }, [resume, progress, sessionLocked, update, activityTapped])
+  }, [resume, progress, sessionLocked, update, activityTapped, faithAvailable])
+
+  useEffect(() => {
+    if (screen === 'sacred' && progressReady && !faithAvailable) navigate('home')
+  }, [screen, progressReady, faithAvailable, navigate])
 
   const nextAfter = id => {
     if (classroomMode) return null
@@ -809,7 +816,7 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
       {progress.avatar && screen !== 'splash' && <FloatingParticles avatar={progress.avatar} />}
 
       <AnimatePresence>
-        {moduleArrival && screen === moduleArrival && (
+        {moduleArrival && screen === moduleArrival && (moduleArrival !== 'sacred' || faithAvailable) && (
           <ModuleArrival
             moduleId={moduleArrival}
             profileName={profileName}
@@ -1009,7 +1016,8 @@ export function AppWithProfile({ profileId, profileName, profileAgeGroup, parent
           onUpdateProgress={handleUpdateProgress} />
       </Screen>
 
-      <Screen id="sacred" current={screen} onActivityReady={moduleArrival === screen ? undefined : activityStarted} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')}>
+      {screen === 'sacred' && !progressReady && <p role="status">Loading your saved choices...</p>}
+      <Screen id="sacred" current={faithAvailable ? screen : null} onActivityReady={moduleArrival === screen ? undefined : activityStarted} progress={progress} onUpdateProgress={update} onMap={() => navigate('home')}>
         <SacredStories avatar={progress.avatar}
           profileName={profileName}
           profileId={profileId}

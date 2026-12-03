@@ -31,6 +31,7 @@ import HighFiveDelivery from './HighFiveDelivery.jsx'
 import BloomAdventureHome from './BloomAdventureHome.jsx'
 import AvatarWorkshop, { AvatarWorkshopButton } from './AvatarWorkshop.jsx'
 import { PRACTICE_ACTIVITIES } from '../utils/foundationPractice.js'
+import { isFaithContentAvailable } from '../utils/foundationProfile.js'
 
 // ── Module registry ───────────────────────────────────────────────────────────
 const PREMIUM_IDS = new Set(['worldgk','science','planets','anatomy','sacred','shapes','shop','logic'])
@@ -698,7 +699,7 @@ function getAdventureAccess(adventure) {
 function FS2AdventureMap({ progress, dailyAdventure, onNavigate }) {
   const { availableIds, completedIds, pathById, nextId } = getAdventureAccess(dailyAdventure)
 
-  const enriched = FS2_MAP_LOCATIONS.map(loc => {
+  const enriched = FS2_MAP_LOCATIONS.filter(loc => loc.id !== 'sacred' || isFaithContentAvailable(progress)).map(loc => {
     const inPath = pathById.has(loc.id)
     // The daily trail recommends a route; it must never hide the rest of the library.
     const locked = false
@@ -1030,9 +1031,9 @@ function ForYouFeed({ theme, progress, challenges, arcadeStatus, dailyAdventure,
 
   const unlockedModules = MODULES.filter(m =>
     !(m.id === 'arcade' && !arcadeStatus.unlocked) &&
-    !(m.id === 'sacred' && progress.hideSacred)
+    (m.id !== 'sacred' || isFaithContentAvailable(progress))
   )
-  const todayModule = MODULE_MAP[progress.dailyChallenge] || unlockedModules[getTodayIndex(unlockedModules.length)]
+  const todayModule = unlockedModules.find(module => module.id === progress.dailyChallenge) || unlockedModules[getTodayIndex(unlockedModules.length)]
   const lowScoreModule = unlockedModules
     .filter(m => ['learn', 'explore'].includes(m.section))
     .sort((a, b) => (progress[a.id]?.score || 0) - (progress[b.id]?.score || 0))[0]
