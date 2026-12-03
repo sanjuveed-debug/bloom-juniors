@@ -1,5 +1,40 @@
 # Bloom Juniors: Current State and Next
 
+## Junior picnic planning has a visible four-friend model - 2026-12-03
+
+The market mission asked for fruit and a drink for four friends, but its basket
+showed counters and a text list. It now reuses the existing item illustrations
+to show four place settings, empty slots and all surplus items. The pure
+marketPlaceSettings helper expands the normalized basket without changing it;
+extra fruit/drinks remain visible instead of being silently capped at four.
+The model does not calculate or reveal the cost/change answers. Each place has
+an accessible description of its contents and what is missing.
+
+The motion gate is state indication on an occasional quantity change: only a
+new item gets a small 160ms native opacity/transform entrance for pointer input.
+Existing food stays still; keyboard input cancels prior pointer motion and
+updates immediately, as does reduced motion. No animation loop, asset library,
+new stored field, score, hint flag or reward was added. The actual 320px check
+also exposed pre-existing header/quantity overflow. The narrow layout now wraps
+the header and puts the count above two 44px quantity controls.
+
+755 unit tests pass, including a new representation check for empty, mixed and
+maximum baskets, every extra item and immutable inputs. The new real-router
+verify-market-places.mjs passes missing/excess visuals, finite pointer motion,
+stable old items, keyboard/reduced behavior, 320/390/1366 fit, enlarged new empty
+slot text, and a complete exact-budget mission with original first-response,
+session and zero-extra-reward evidence. The mobile model screenshot was visually
+inspected. Existing full market UAT also passes quantity errors, typed-answer
+reload, over-budget revision, hints, mixed basket/cost/change/reason, parent PIN/
+recap, replay and current picture Explore. Its optional origin and Explore check
+were updated. Browser data/voice are synthetic or API/external traffic blocked;
+no account or provider action occurred. Production build, all-seven guest static
+dependency checks and public account-config preflight pass.
+
+Release verification pending. Signed-in production interaction, physical-device
+feel, real-child understanding and completion/return gains remain unverified.
+Goal stays active.
+
 ## Free sample startup avoids eager account code - 2026-12-03
 
 A fresh isolated production story trace showed the free page loaded the

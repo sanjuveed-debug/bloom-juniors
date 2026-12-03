@@ -15,6 +15,11 @@ export const marketTotals = counts => ({
   cost: MARKET_ITEMS.reduce((sum,item)=>sum+counts[item.id]*item.price,0),
   fruit: counts.apple+counts.banana, drink: counts.water+counts.juice,
 })
+export function marketPlaceSettings(counts) {
+ const items=group=>MARKET_ITEMS.filter(item=>item.group===group).flatMap(item=>Array(counts[item.id]).fill(item.id))
+ const fruit=items('fruit'),drink=items('drink')
+ return {friends:Array.from({length:4},(_,i)=>({fruit:fruit[i]||null,drink:drink[i]||null})),extra:[...fruit.slice(4),...drink.slice(4)]}
+}
 export const marketReasons = counts => {const {cost}=marketTotals(counts);return MARKET_REASONS.filter(r=>r.id==='enjoy'||r.id==='save'&&cost<12||r.id==='use'&&cost===12||r.id==='mix'&&counts.apple>0&&counts.banana>0)}
 export const newMarket = () => ({version:1,phase:'plan',counts:{apple:0,banana:0,water:0,juice:0},answer:'',attempts:{plan:0,total:0,change:0},helped:{plan:false,total:false,change:false},lastKeys:{plan:null,total:null,change:null},feedback:null,report:null})
 const validCounts=c=>c&&MARKET_ITEMS.every(i=>Number.isInteger(c[i.id])&&c[i.id]>=0&&c[i.id]<=4)

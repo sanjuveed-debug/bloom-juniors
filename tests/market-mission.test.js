@@ -1,8 +1,21 @@
 ﻿import test from 'node:test'
 import assert from 'node:assert/strict'
-import {applyMarketAction,marketTotals,marketReasons,normalizeMarket,mergeMarket} from '../src/utils/marketMission.js'
+import {applyMarketAction,marketTotals,marketReasons,normalizeMarket,mergeMarket,marketPlaceSettings} from '../src/utils/marketMission.js'
 import {mergeProgress} from '../src/services/cloudStore.js'
 const act=(p,type,extra={})=>applyMarketAction(p,{type,...extra},(p.marketMission?.updatedAt||0)+1)
+test('four picnic places show missing items, mixed choices and every extra without changing the basket',()=>{
+ for(const counts of [{apple:0,banana:0,water:0,juice:0},{apple:2,banana:1,water:1,juice:2},{apple:4,banana:4,water:4,juice:4}]){
+  const before={...counts},view=marketPlaceSettings(counts)
+  assert.equal(view.friends.length,4)
+  const shown=[...view.friends.flatMap(friend=>[friend.fruit,friend.drink]).filter(Boolean),...view.extra]
+  for(const [id,count]of Object.entries(counts))assert.equal(shown.filter(value=>value===id).length,count)
+  assert.deepEqual(counts,before)
+ }
+ const mixed=marketPlaceSettings({apple:2,banana:1,water:1,juice:2})
+ assert.deepEqual(mixed.friends,[{fruit:'apple',drink:'water'},{fruit:'apple',drink:'juice'},{fruit:'banana',drink:'juice'},{fruit:null,drink:null}])
+ assert.deepEqual(mixed.extra,[])
+ assert.equal(marketPlaceSettings({apple:4,banana:4,water:4,juice:4}).extra.length,8)
+})
 function basket(counts,p={}){for(const [id,n]of Object.entries(counts))for(let i=0;i<n;i++)p=act(p,'QUANTITY',{id,delta:1});return p}
 function answer(p,n){return act(act(p,'ANSWER',{value:String(n)}),'CHECK')}
 function finish(p){p=act(p,'CHECK_PLAN');const cost=marketTotals(p.marketMission.state.counts).cost;p=answer(p,cost);p=answer(p,12-cost);return act(p,'FINISH',{reason:'enjoy'})}

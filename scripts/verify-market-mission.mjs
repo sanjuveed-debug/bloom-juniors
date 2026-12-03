@@ -2,13 +2,14 @@ import {chromium,expect} from '@playwright/test'
 import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
 await mkdir('tmp',{recursive:true})
+const origin=process.argv[2]||'http://127.0.0.1:5173'
 const browser=await chromium.launch({headless:true})
 try{
  const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'})
  const errors=[];page.on('pageerror',e=>errors.push(e.message))
  await page.route('**/*',r=>{const u=new URL(r.request().url());return u.hostname!=='127.0.0.1'||u.pathname.startsWith('/api/')?r.abort():r.continue()})
  const b=name=>page.getByRole('button',{name,exact:true})
- await page.goto('http://127.0.0.1:5173/test-market-profile.html')
+ await page.goto(`${origin}/test-market-profile.html`)
  await expect(b('Start mission \u2192')).toBeVisible({timeout:30000})
  await page.screenshot({path:'tmp/market-home-mobile.png',fullPage:true})
  await b('Start mission \u2192').click();await b('Check my basket \u2192').click()
@@ -47,7 +48,7 @@ try{
  await page.reload();await b('Try a different plan \u2192').click()
  await expect(page.getByLabel('Apples selected')).toHaveText('0')
  await b('\u2190 My missions').click();await b('Explore all subjects \u2197').click()
- await expect(b('Back to my missions')).toBeVisible();await b('Back to my missions').click()
+ await expect(page.getByRole('heading',{name:'What shall we try?',exact:true})).toBeVisible();await b('Home').click()
  assert.deepEqual(errors,[])
  console.log('PASS: real KS2 router/progress; quantity errors, typed-answer reload, over-budget revision, cost/change, hints, reason, discovery, parent PIN/recap, replay and legacy Explore. Mobile fit and no runtime errors. External requests blocked.')
 }finally{await browser.close()}
