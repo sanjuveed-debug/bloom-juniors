@@ -1,4 +1,4 @@
-// Gives each free sample its own HTML page at build time.
+// Gives each distinct public page its own HTML at build time.
 //
 // Why: the site is one page app, so every address used to return the same
 // index.html with the homepage's title, description and canonical link
@@ -13,6 +13,16 @@ import { join } from 'node:path'
 const SITE = 'https://bloomjuniors.com'
 
 export const LANDING_PAGES = [
+  {
+    path: '/curriculum-map',
+    title: 'Curriculum Map for Ages 3-9 | Bloom Juniors',
+    description: 'Explore Bloom Juniors learning modules for ages 3 to 9, with a curriculum map for families and teachers covering early language, maths and discovery.',
+  },
+  {
+    path: '/privacy',
+    title: 'Privacy Policy | Bloom Juniors',
+    description: 'Read the Bloom Juniors privacy policy, including information about parent accounts, child learning progress, storage and data deletion requests.',
+  },
   {
     path: '/play/story',
     title: 'Bumi and the Giant Shadow: Animated Story | Bloom Juniors',

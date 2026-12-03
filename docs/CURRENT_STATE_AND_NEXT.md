@@ -1,5 +1,41 @@
 # Bloom Juniors: Current State and Next
 
+## Public canonical audit and corrected parent document pages - 2026-12-03
+
+A read-only connected-mail review found historical Search Console notices for
+Page with redirect and Alternate page with proper canonical tag. The messages
+did not identify affected URLs, so they cannot prove that a particular current
+page is broken. Google's documentation also distinguishes intentional redirects/
+duplicates from actual indexing faults:
+https://support.google.com/webmasters/answer/7440203?hl=en . No Search Console
+validation, indexing request or account-setting change was performed.
+
+A fresh HTTP audit of all 15 live sitemap URLs found a specific current error:
+/curriculum-map and /privacy returned 200 but declared the homepage as canonical
+and reused its title. The other 13 sitemap pages had matching self canonicals,
+200 responses and no noindex. The two document pages now use the existing static
+landing-page generator for their own title, description, canonical and sharing
+metadata. Their sitemap modification dates reflect this metadata repair. Page
+content, legal-policy wording, redirects and application behavior are unchanged.
+
+739 unit tests pass (the existing page/sitemap checks now cover both documents),
+and the production build passes. New scripts/verify-public-canonicals.mjs checks
+every advertised sitemap page against its built or live HTML: one self canonical,
+unique title and no noindex, plus a direct 200 without redirect on live checks.
+All 15 built pages pass. A production-preview browser check verifies both public
+documents render without an account and keep their own canonicals after actual
+service-worker-controlled reloads, with external/API calls blocked. Public
+account configuration preflight also passes. The temporary preview was closed.
+
+Release verification pending. Current activation/completion/return cohort figures
+were not obtained from connected mail; reminder delivery or a usage-notification
+email is not reliable cohort/retention evidence. Updated desktop discovery showed
+the browser host unavailable and the Bloom Edge window minimized; the documented
+launch action did not restore access. No auth bypass or mail mutation was used.
+A pending question asks for current founder totals or recent parent feedback.
+Next: use that evidence to choose the next product change. Google indexing,
+traffic gains and real-family outcomes remain unverified. Goal stays active.
+
 ## Counting Falls becomes a responsive counting scene - 2026-12-03
 
 The Tiny number picture counter previously toggled counted objects off on a
