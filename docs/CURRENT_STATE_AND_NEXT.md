@@ -25,9 +25,15 @@ include modulepreload as well as script-initiated JS. Baseline first-screen
 observations around 1.7s were single unthrottled runs and do not prove phone
 performance. Offline precaching remains unchanged: it may fetch account assets
 in the background, but the guest page no longer imports/parses that SDK.
-Total background download reduction is not claimed. Release/live browser
-verification pending. Real phone startup, signed-in production auth and
-activation/completion/return improvements remain unverified. Goal stays active.
+Total background download reduction is not claimed. Source commit 9567f9e is
+pushed and deployed as ca23061d to bloomjuniors.com. Live shared/age-app assets
+and account config match the tested build. The live seven-entry/on-demand
+Parent Setup browser check passes and independently reports the same 327,676
+decoded story-page JS bytes. Guest entry/assets/service worker/fixture exclusion
+and public story ending/account/free links/reload/replay pass. No sign-in or
+account creation was performed. The temporary production preview was stopped.
+Real phone startup, signed-in production auth and activation/completion/return
+improvements remain unverified. Goal stays active.
 
 ## Return reminders respect recorded visits in all age apps - 2026-12-03
 
