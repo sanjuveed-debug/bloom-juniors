@@ -50,5 +50,5 @@ try{
  await b('\u2190 My missions').click();await b('Explore all subjects \u2197').click()
  await expect(page.getByRole('heading',{name:'What shall we try?',exact:true})).toBeVisible();await b('Home').click()
  assert.deepEqual(errors,[])
- console.log('PASS: real KS2 router/progress; quantity errors, typed-answer reload, over-budget revision, cost/change, hints, reason, discovery, parent PIN/recap, replay and legacy Explore. Mobile fit and no runtime errors. External requests blocked.')
+ console.log('PASS: real KS2 router/progress; quantity errors, typed-answer reload, over-budget revision, cost/change, hints, reason, discovery, parent PIN/recap, replay and picture Explore. Mobile fit and no runtime errors. External requests blocked.')
 }finally{await browser.close()}

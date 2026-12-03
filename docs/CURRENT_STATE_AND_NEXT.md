@@ -31,9 +31,14 @@ were updated. Browser data/voice are synthetic or API/external traffic blocked;
 no account or provider action occurred. Production build, all-seven guest static
 dependency checks and public account-config preflight pass.
 
-Release verification pending. Signed-in production interaction, physical-device
-feel, real-child understanding and completion/return gains remain unverified.
-Goal stays active.
+Source commit 3cfa916 is pushed and deployed as 1bd18524 to bloomjuniors.com.
+Live main/Junior JS and CSS/service worker match the tested build, and fixture
+exclusion passes. Shared/age-app bundles and production account configuration
+also match. All seven live guest entries and on-demand Parent Setup render with
+external/APIs blocked; story-page decoded JavaScript remains 327,676 bytes.
+No production account was created. Signed-in production interaction,
+physical-device feel, real-child understanding and completion/return gains
+remain unverified. Goal stays active.
 
 ## Free sample startup avoids eager account code - 2026-12-03
 
