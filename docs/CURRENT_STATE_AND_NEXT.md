@@ -31,6 +31,17 @@ boundary regressions pass. All 779 unit tests pass. Synthetic profiles only;
 account/provider calls blocked. Physical devices, Safari and real-device voice
 have not been tested; this is not proof of activation/retention or child approval.
 
+Released and pushed as c622a6e on feature/design-principles-20260911. Production
+is deployment edd65231 (https://edd65231.bloom-juniors.pages.dev) on
+https://bloomjuniors.com. The production build and the 40 entry layout checks
+pass; seven guest entries still load without eager App/Supabase code (story
+startup 328,377 decoded JS bytes). Production public configuration passed the
+zero-row database preflight. Live shared/all-age/library/parent/founder/story
+bundles, entry assets and service worker match the tested build; local review
+fixtures are excluded. Entry is /assets/main-PsnNqifu.js and trail code is
+/assets/App-CuWuWX8n.js. Existing open sessions intentionally keep their current
+service worker until every Bloom tab closes; reopen the app to receive updates.
+
 ## Bumi's visible adventure trail - 2026-12-03
 
 Fresh founder feedback: the app still feels scattered when children log in and
