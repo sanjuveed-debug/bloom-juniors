@@ -17,7 +17,16 @@ touch/cancel/mouse/keyboard/reduced-motion/watch-exclusion checks and full story
 direction/hidden/pause/watch-replay/ending checks pass at 320/390/1366px. All 750
 unit tests pass. Browser checks use isolated storage, controlled voice and
 blocked APIs/external traffic. Production build and public account-config
-preflight pass. Release checks pending.
+preflight pass. Source commit 7dd00ae is pushed and deployed as 2396ff9c to
+bloomjuniors.com. Live shared/age-app assets and account configuration exactly
+match the tested build. The intermediate-camera and ordinary touch regressions
+pass against production, with voice/APIs blocked. Guest entry/assets, service
+worker and test-fixture exclusion pass. The initial ending check timed out
+waiting for load after its reload navigated; a fresh full ending/link/reload/
+replay check passed on retry, without another deployment. The cause of that
+first timeout is unproven. The handoff verifier now records pending public
+resources, document readiness and ending visibility before rethrowing any
+future reload failure; it still fails on a timeout.
 Physical-device feel and actual child engagement/retention remain unverified.
 Goal stays active.
 

@@ -6,6 +6,13 @@ const browser = await chromium.launch({ headless: true })
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
   const errors = []
+  const pending = new Map()
+  page.on('request', request => {
+    const url = new URL(request.url())
+    if (url.origin === origin && !url.pathname.startsWith('/api/')) pending.set(request, url.pathname)
+  })
+  page.on('requestfinished', request => pending.delete(request))
+  page.on('requestfailed', request => pending.delete(request))
   page.on('pageerror', error => errors.push(error.message))
   await page.route('**/*', route => {
     const url = new URL(route.request().url())
@@ -23,7 +30,10 @@ try {
   await handoff.scrollIntoViewIfNeeded()
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
   await handoff.screenshot({ path: 'tmp/story-parent-handoff-mobile.png' })
-  await page.reload()
+  await page.reload().catch(async error => {
+    console.log(JSON.stringify({ phase: 'ending reload', pending: [...pending.values()], readyState: await page.evaluate(() => document.readyState).catch(() => 'unavailable'), endingVisible: await handoff.isVisible().catch(() => false) }))
+    throw error
+  })
   await expect(handoff).toBeVisible()
   await page.getByRole('button', { name: 'Play again', exact: true }).click()
   await expect(handoff).toHaveCount(0)
