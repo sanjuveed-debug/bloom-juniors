@@ -1,5 +1,36 @@
 # Bloom Juniors: Current State and Next
 
+## Phone and tablet layout pass - 2026-12-03
+
+Founder has not yet tried the new adventure trail and requested child-friendly
+layouts across phones and tablets. Shared activity headers now put the complete
+activity title on its own row on narrow phones and wrap their controls rather
+than squeezing the title away. Companion controls have 44px touch areas. The
+Parent Zone PIN Back control is in normal document flow so the lock/keypad cannot
+cover it on short screens; PIN verification and lockout rules are unchanged.
+
+My Body now offers the existing labelled part buttons during quizzes as well as
+exploration, with 44px heights as an alternative to small diagram regions. X-ray
+no longer exposes overlapping outer-body hit regions; starting a quiz restores
+the body view and quiz choices remain available. Wrong answers still allow a
+retry before progressing. Voice failure notices reserve their measured height at
+the end of the page so the final answers can scroll clear of the notice; the
+message itself does not intercept game taps and its Close button remains usable.
+
+Verification: 373 real-router layout checks cover all three ages at 15 viewport
+sizes (320x480 through portrait/landscape tablets and 1280x800), including Home,
+library, PIN, collapsed/expanded parent reports, every non-sensitive catalogue
+activity at four orientations, expanded maths panels and body/X-ray/quiz views.
+The checks test horizontal overflow, 44px standard controls and actual hit-test
+reachability after scrolling. Small diagram regions use equivalent full-size
+labelled controls. All checks pass with no runtime errors. Another 40 checks
+cover seven guest entries and Parent Setup at five phone/tablet sizes with a
+forced voice failure and verify the notice cannot obscure their controls.
+Separate body quiz interaction, story voice-failure/resume, journey and parent
+boundary regressions pass. All 779 unit tests pass. Synthetic profiles only;
+account/provider calls blocked. Physical devices, Safari and real-device voice
+have not been tested; this is not proof of activation/retention or child approval.
+
 ## Bumi's visible adventure trail - 2026-12-03
 
 Fresh founder feedback: the app still feels scattered when children log in and

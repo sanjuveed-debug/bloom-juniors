@@ -61,6 +61,7 @@ function BodySVG({ selected, onSelect, mode }) {
 
   // Large invisible tap target
   const Hit = ({ id, shape, ...props }) => {
+    if (mode === 'xray' && !['brain', 'heart', 'lungs', 'spine'].includes(id)) return null
     const interactionProps = {
       role: 'button',
       tabIndex: 0,
@@ -348,7 +349,7 @@ export default function BodyParts({ avatar, onAddStars, onBack, profileName }) {
     missedRef.current = false
     strugglesRef.current = []
     setQuiz(q); setQIdx(0); setScore(0); setFeedback(null); setDone(false); setSelected(null)
-    setScreen('quiz')
+    setMode('body'); setScreen('quiz')
     speak(`Quiz time! ${q[0].question}`, { mood: 'question' })
   }
 
@@ -412,7 +413,7 @@ export default function BodyParts({ avatar, onAddStars, onBack, profileName }) {
 
   const xrayParts = ['brain', 'heart', 'lungs', 'spine']
   const bodyParts = ['head','eyes','ears','nose','mouth','neck','shoulders','chest','tummy','arms','hands','legs','knees','feet']
-  const currentParts = mode === 'xray' ? xrayParts : bodyParts
+  const currentParts = screen === 'quiz' ? bodyParts : mode === 'xray' ? xrayParts : bodyParts
 
   return (
     <div className="min-h-screen flex flex-col"
@@ -525,16 +526,16 @@ export default function BodyParts({ avatar, onAddStars, onBack, profileName }) {
           </AnimatePresence>
 
           {/* Part chip pills */}
-          {screen === 'explore' && (
+          {(
             <div className="rounded-2xl p-3" style={{ background: theme.card }}>
               <p className="font-bubble text-xs mb-2" style={{ color: theme.primary }}>
-                {mode === 'xray' ? '🦴 Tap to explore inside' : '🧍 Tap to explore'}
+                {screen === 'quiz' ? 'Choose a body part' : mode === 'xray' ? '🦴 Tap to explore inside' : '🧍 Tap to explore'}
               </p>
               <div className="flex flex-wrap gap-2">
                 {currentParts.map(id => (
                   <motion.button key={id} whileTap={{ scale: 0.9 }}
                     onClick={() => handleTap(id)}
-                    className="px-3 py-1.5 rounded-full font-round text-xs font-bold"
+                    className="min-h-11 px-3 py-1.5 rounded-full font-round text-xs font-bold"
                     style={{
                       background: selected === id ? PARTS[id].colour : PARTS[id].colour + '33',
                       color: selected === id ? '#1F2937' : theme.text,

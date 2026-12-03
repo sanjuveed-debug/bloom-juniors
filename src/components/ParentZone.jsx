@@ -475,10 +475,10 @@ export default function ParentZone({ avatar, progress, progressReady = true, pro
   // PIN screen
   if (!unlocked) {
     return (
-      <div className="bloom-parent min-h-screen flex flex-col items-center justify-center p-6"
+      <div className="bloom-parent min-h-screen flex flex-col items-center justify-center gap-4 p-4 sm:p-6"
         style={{ background: `linear-gradient(160deg, ${theme.bg}, ${theme.card})` }}>
         <motion.button whileTap={{ scale: 0.9 }} onClick={onBack} aria-label="Back to adventures"
-          className="absolute top-12 left-4 w-10 h-10 rounded-full flex items-center justify-center shadow"
+          className="self-start shrink-0 w-11 h-11 rounded-full flex items-center justify-center shadow"
           style={{ background: theme.card, color: theme.text }}>←</motion.button>
 
         <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-xs">

@@ -189,7 +189,7 @@ export default function AdventureModuleFrame({ moduleId, ageGroup='early', progr
       <div className="adventure-frame-nav mx-auto flex max-w-6xl items-center gap-3">
         <button onClick={onMap} className="flex min-h-11 shrink-0 items-center gap-2 rounded-xl border-2 border-[#7a3818]/15 bg-white/80 px-3 font-round text-sm font-black"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3Z"/></svg>Home</button>
         <motion.button whileTap={{scale:.9}} onClick={hearCurrentScreen} className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-[#7a3818]/15 bg-white/80 text-xl" aria-label={speaking?'Speaking instructions':'Hear this screen'}>{speaking?'🔊':'🔈'}</motion.button>
-        <div className="min-w-0 flex-1"><p className="font-round text-[10px] font-black uppercase tracking-[.18em] text-[#a34820]">{toddler?'Today’s little adventure':junior?'Expedition mission':'Bumi’s discovery trail'}</p><p className="truncate font-bubble text-lg text-[#351407]">{icon} {place}</p></div>
+        <div className="adventure-frame-title min-w-0 flex-1"><p className="font-round text-[10px] font-black uppercase tracking-[.18em] text-[#a34820]">{toddler?'Today’s little adventure':junior?'Expedition mission':'Bumi’s discovery trail'}</p><p className="font-bubble text-lg text-[#351407]">{icon} {place}</p></div>
         <TreasureLoadoutBadge collection={progress?.treasureCollection} moduleId={moduleId} onOpen={()=>setTreasurePicker(true)}/>
         <CompanionBadge progress={progress} ageGroup={ageGroup} moduleId={moduleId} onActivatePower={activateCompanionPower}/>
       </div>
