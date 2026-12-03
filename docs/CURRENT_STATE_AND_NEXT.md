@@ -31,8 +31,15 @@ visually inspected for ring/torch alignment. Existing verify-story-direction.mjs
 passes camera direction, pause/hidden freezing, button/keyboard experiments,
 play ending and controlled watch replay. Voice/APIs/external traffic are blocked
 or controlled; no account or completion was created in the direct-touch check.
-Release verification pending. Physical Safari/Android touch feel and real-child
-completion/return improvement remain unverified. Goal stays active.
+Public account-config preflight passes. Source commit f32645c is pushed and
+deployed as 8518b7aa to bloomjuniors.com. Live shared/age-app bundles and account
+configuration exactly match the tested build. The same direct-touch browser
+check passes against production at all three sizes, with actual bundled voice
+APIs blocked (the dev voice stub does not intercept production bundles). Live
+guest entry/assets/service worker/fixture exclusion and public story ending,
+parent/free links and reload/replay pass. No signed-in account was used.
+Physical Safari/Android touch feel and real-child completion/return improvement
+remain unverified. Goal stays active.
 
 ## Early family settings cover maps and stale recommendations - 2026-12-03
 
