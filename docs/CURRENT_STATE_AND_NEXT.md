@@ -27,8 +27,12 @@ documents render without an account and keep their own canonicals after actual
 service-worker-controlled reloads, with external/API calls blocked. Public
 account configuration preflight also passes. The temporary preview was closed.
 
-Release verification pending. Current activation/completion/return cohort figures
-were not obtained from connected mail; reminder delivery or a usage-notification
+Published source `959a75f` on the existing feature branch to
+https://5d9dcb83.bloom-juniors.pages.dev / https://bloomjuniors.com/.
+All 15 live sitemap pages pass the canonical/title/direct-200/no-noindex audit.
+Live guest entry, main/service-worker assets, fixture exclusion and public account
+configuration pass. Current activation/completion/return cohort figures were not
+obtained from connected mail; reminder delivery or a usage-notification
 email is not reliable cohort/retention evidence. Updated desktop discovery showed
 the browser host unavailable and the Bloom Edge window minimized; the documented
 launch action did not restore access. No auth bypass or mail mutation was used.
