@@ -19,8 +19,12 @@ restoring settings, and a controlled progress-readiness delay for both paused
 and allowed content. No World Faiths content renders before readiness. Existing
 child/profile-specific story/picnic/market return checks also pass. Cloud/auth,
 voice and external services are synthetic or blocked in those browser checks.
-Release verification pending. Actual cloud hydration on signed-in production,
-physical devices and retention improvement remain unverified. Goal stays active.
+Source commit 233bd1f is pushed and deployed as b71cefcd to bloomjuniors.com.
+Live shared/age-app bundles and production account configuration exactly match
+the tested build. Guest entry/assets/service worker and test-fixture exclusion
+pass, as does the live mobile public story ending/account/free-link/reload/replay
+check. Actual cloud hydration on signed-in production, physical devices and
+retention improvement remain unverified. Goal stays active.
 
 ## Return reminders resume the current home activities - 2026-12-03
 
