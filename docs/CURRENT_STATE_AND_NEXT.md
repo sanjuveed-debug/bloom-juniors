@@ -38,6 +38,19 @@ overview function and rendered report HTML, with email-provider mocks only.
 Final build, startup and release verification follow. Engagement and production
 cohort gains are not established by these repairs; goal stays active.
 
+Source 9501efa is pushed and deployed as aed8ba07 to bloomjuniors.com. Final
+production build, account-config zero-row preflight, static guest graph and
+all-seven built-preview guest/on-demand Parent Setup checks pass. Live shared,
+all-age, library and parent report bundles match the tested build; changed lazy
+CuriousScience-B2iuYp_k.js and ClassroomDashboard-DnhXjmTv.js were also checked
+byte-for-byte. Guest/Junior entry/service worker/fixture exclusion pass. Seven
+live guest entries and Parent Setup pass with APIs/external traffic blocked;
+story JS remains 328,054 decoded bytes. An unauthenticated empty live report
+request returns 401 with no recipient supplied. Main is /assets/main-Doo3L4PA.js.
+The temporary preview was stopped. Production sign-in, real report delivery,
+actual child understanding and activation/completion/return improvements remain
+unverified; no real report was sent or private production record read.
+
 ## Preserve unfinished science and remove child-menu interruptions - 2026-12-03
 
 Previous goal turn made verified production progress (3ddf892/8181e1cd). The
