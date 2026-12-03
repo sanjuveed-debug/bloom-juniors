@@ -31,9 +31,14 @@ profile in eligible returns. Founder desktop/mobile/privacy/feedback UAT passes
 with a story-return active-count assertion and APIs/external traffic blocked.
 All data in those checks is synthetic, including the existing reactivation UI
 stub; no real email or account query was performed. Production build passes.
-Release verification pending. Signed-in production aggregate response, physical
-devices and real activation/completion/return improvement remain unverified.
-Goal stays active.
+Public account-config preflight passes. Source commit dd62fd1 is pushed and
+deployed as 73910832 to bloomjuniors.com. Live shared/age-app/Founder bundles and
+account configuration exactly match the tested build. Guest entry/assets,
+service worker and fixture exclusion pass. The live founder endpoint returns
+401 Authentication required without credentials and returns no report/family
+data in that check. Signed-in production aggregate response, physical devices
+and real activation/completion/return improvement remain unverified. Goal stays
+active.
 
 ## Touch the animation: the story torch - 2026-12-03
 
