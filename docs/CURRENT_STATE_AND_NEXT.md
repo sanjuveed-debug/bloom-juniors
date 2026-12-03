@@ -34,9 +34,16 @@ the picture-card library afterward. Existing foreign-account/age/classroom
 cases also pass. Provider requests and external/cloud traffic are blocked; no
 real reminder was sent. Production build and public account-config preflight pass.
 
-Release verification pending. Actual signed-in production cloud return, email/
-push delivery, physical devices and improvements in family return use remain
-unverified. Current founder outcome figures are still requested. Goal stays active.
+Source commit 49ee25e is pushed and deployed as b4187c1d to bloomjuniors.com.
+Live app bundles, public account configuration, guest assets/service worker and
+all 15 public canonicals pass. The initial public story check timed out at entry;
+a fresh diagnostic then showed the expected entry with no failed HTTP responses
+or browser errors, and the full mobile ending/account/free-link/reload/replay
+check passed on retry. No additional deployment was needed.
+
+Actual signed-in production cloud return, email/push delivery, physical devices
+and improvements in family return use remain unverified. Current founder outcome
+figures are still requested. Goal stays active.
 
 ## Public canonical audit and corrected parent document pages - 2026-12-03
 
