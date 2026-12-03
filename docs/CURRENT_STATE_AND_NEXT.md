@@ -1,5 +1,52 @@
 # Bloom Juniors: Current State and Next
 
+## Bumi's visible adventure trail - 2026-12-03
+
+Fresh founder feedback: the app still feels scattered when children log in and
+choose alone; a visible sequence of activities is needed. Home now uses the
+shared ChildJourneyTrack in all three age bands. A compact Now/Next/Then picture
+preview and one primary activity sit above a winding numbered trail. Bumi marks
+the current stop; completed stops show checks and replay, upcoming stops preview
+the route without competing launch buttons. Explore remains available through
+the child navigation. Start and Hear Bumi both fit above navigation at 320px.
+
+The initial trails contain 8 Tiny, 12 Early and 5 Junior existing activities.
+They have an explicit explored/end state, with a break or optional exploration,
+not an endless forced loop. No new progress schema, completion, reward, daily
+reset or content lock is introduced. getChildJourney derives known discoveries
+from validated picnic/collection/market/story reports and dated module sessions.
+Collection-generated maths/shapes sessions cannot falsely complete separate
+Number World/Shape River stops; repeated sessions do not skip different subjects.
+Saved Early discoveries, including science drafts, remain the next activity when
+resumable and are shown on the trail. No stored history was rewritten.
+
+Tiny picnic and Junior market finishes offer the actual next trail activity.
+Early discovery next actions, standard completion summaries and the Parent Zone
+overview agree with Home's route. Shared activity frames use the same catalogue
+titles (e.g. Reading instead of switching to Book Kingdom). The founder's old
+seven-session metric is explicitly labelled learning completions including
+repeat practice, not distinct stops on the new trail. Its stored analytics and
+API/auth are unchanged. Optional legacy guided adventures remain in Explore.
+
+All 779 unit tests pass, including seven new trail cases and the actual story
+callback regression. Actual-router checks cover all three ages at 320/390/1366,
+visible start and voice controls, keyboard/reduced motion, Tiny completion/Next/
+reload/launch, Market completion/Next into Reading, replay, parent PIN/recaps,
+parent/Home next-title agreement, first-session event deduplication and science
+resume. No provider traffic or real family data was used. Final production build,
+zero-row public-config preflight, static guest graph, seven built-preview guest
+entries and on-demand Parent Setup pass; story JS remains 328,054 decoded bytes.
+Source 09bacc5 plus title-consistency fix 4611997 is pushed and published as
+67ad32dd at bloomjuniors.com. Live shared, all-age, library, parent and founder
+bundles match the final build; the trail's App-Bd-NReAr.js/App-DaNAMoyy.css were
+also checked byte-for-byte. Main is /assets/main-C9eZRUrV.js. Guest/Junior entry,
+service worker and test-fixture exclusion checks pass. Seven live guest routes
+and on-demand Parent Setup pass with APIs/external traffic blocked; live account
+configuration matches the tested production bundle. No real account was created
+and no private family data was read. Actual child response, real-device voice
+playback and cohort improvements remain unverified; these checks do not establish
+enjoyment or retention gains. The temporary production preview was stopped.
+
 ## Navigation outcome still untested - 2026-12-03
 
 The parent confirms the daughter has not tried the updated app yet. Her earlier
