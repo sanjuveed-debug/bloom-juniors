@@ -25,8 +25,14 @@ daily-reminder handler run with three synthetic age profiles. That handler
 returns visitedToday=3/due=0/sent=0 using only its three mocked reads, with no
 provider/auth request or progress write. Existing due-delivery and consent/
 idempotency/budget tests still pass. No real cron or message send was invoked.
-Production build passes; release checks pending. Actual delivery, devices and
-family engagement/return gains remain unverified. Goal stays active.
+Production build and public account-config preflight pass. Source commit
+5b89a10 is pushed and deployed as b8b16d15 to bloomjuniors.com; Wrangler compiled
+and published the Functions bundle. Frontend assets were unchanged by the
+server-only eligibility logic and match the tested build. Live account config,
+guest entry/assets/service worker/fixture exclusion and public story ending,
+account/free links and reload/replay pass. No live cron/provider delivery was
+invoked to test suppression. Actual delivery, devices and family engagement/
+return gains remain unverified. Goal stays active.
 
 ## Torch control stays attached during camera motion - 2026-12-03
 
