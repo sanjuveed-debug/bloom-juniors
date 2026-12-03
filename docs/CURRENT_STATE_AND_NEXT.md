@@ -1,5 +1,26 @@
 # Bloom Juniors: Current State and Next
 
+## Torch control stays attached during camera motion - 2026-12-03
+
+A follow-up to the direct-touch release found its ring was positioned outside
+the camera layer. Quick scene changes could leave a moving picture under a
+stationary control. A new intermediate-frame browser regression, with the
+actual camera slowed for inspection, reproduced about 27px of drift at 390px.
+The native control and hint now belong to the same moving layer as the SVG.
+The decorative Bumi wrapper ignores pointer input so it cannot intercept the
+torch when their regions overlap. No new animation, timing, dependency, stored
+field, narration, scoring or reward behavior was added or changed.
+
+verify-story-control-camera.mjs now checks alignment within 2px while the camera
+is still zoomed, native hit testing and pause/resume. It passes. Existing direct
+touch/cancel/mouse/keyboard/reduced-motion/watch-exclusion checks and full story
+direction/hidden/pause/watch-replay/ending checks pass at 320/390/1366px. All 750
+unit tests pass. Browser checks use isolated storage, controlled voice and
+blocked APIs/external traffic. Production build and public account-config
+preflight pass. Release checks pending.
+Physical-device feel and actual child engagement/retention remain unverified.
+Goal stays active.
+
 ## Story participation belongs in active/return days - 2026-12-03
 
 Outcome access was revalidated: the connected Supabase project list still only

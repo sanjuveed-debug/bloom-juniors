@@ -116,13 +116,13 @@ export default function StoryShadowStage({ position = 0, off = false, pose = 'id
       <g fill="#f2d5ad"><path d="M320 71Q435 117 591 64" fill="none" stroke="#9e8d83" strokeWidth="3"/>{[[335,78],[397,92],[460,94],[526,83],[584,68]].map(([x,y]) => <circle key={x} cx={x} cy={y} r="6"/>)}</g>
       <g transform="translate(67 410) rotate(-8)"><rect width="77" height="13" rx="4" fill="#bd888c"/><rect x="7" y="-13" width="73" height="12" rx="3" fill="#e0b86d"/><rect x="2" y="-27" width="68" height="13" rx="3" fill="#7ea998"/></g>
     </svg>
-    </div>
     {onPositionChange && !preview && !paused && !off && <>
       <input className="story-stage-torch-control" type="range" min="0" max="100" value={position}
         aria-label="Move torch in the picture" aria-valuetext={`${position}% closer to the paper rabbit`}
         aria-describedby={`${id}-torch-hint`} onChange={moveTorch}/>
       <span id={`${id}-torch-hint`} className="story-stage-torch-hint">Drag the torch ↔</span>
     </>}
+    </div>
     <div ref={actor} className="story-stage-bumi" data-testid="story-actor">
       <BumiCharacter state={actingPose} reactionKey={`${scene}-${actingPose}-${off}`} size="100%" talking={talking} paused={paused} attentionTarget={attentionTarget} autoIdle={1600}/>
     </div>
