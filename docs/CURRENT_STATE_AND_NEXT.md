@@ -1,5 +1,34 @@
 # Bloom Juniors: Current State and Next
 
+## Free sample startup avoids eager account code - 2026-12-03
+
+A fresh isolated production story trace showed the free page loaded the
+Supabase SDK despite needing no account. Tracing the built entry found it
+imported Vite's preload helper from the manually grouped Supabase chunk. The
+installed Vite source identifies that helper as \0vite/preload-helper.js. One
+manualChunks condition now keeps it in the existing shared React vendor chunk,
+which every page already needs. No dependency, new chunk category, auth flow,
+guest record or PWA cache policy was added or removed.
+
+The built production graph check verify-guest-startup.mjs reproduced the eager
+dependency before the change and now verifies the entry and all seven free
+samples have no static Supabase import/re-export path. It uses the installed
+Rollup parser. verify-guest-startup-browser.mjs opens all seven actual built
+guest routes, verifies rendered headings with no Supabase/App chunk request,
+then opens Parent Setup and verifies its SDK loads on demand without creating
+an account. APIs/external traffic are blocked. Both checks pass. All 754 unit
+tests, production build and public account-config preflight pass.
+
+The baseline live story loaded 497,638 decoded JavaScript bytes; the new built
+preview loaded 327,676 (169,962 fewer, about 34%). Both resource inventories
+include modulepreload as well as script-initiated JS. Baseline first-screen
+observations around 1.7s were single unthrottled runs and do not prove phone
+performance. Offline precaching remains unchanged: it may fetch account assets
+in the background, but the guest page no longer imports/parses that SDK.
+Total background download reduction is not claimed. Release/live browser
+verification pending. Real phone startup, signed-in production auth and
+activation/completion/return improvements remain unverified. Goal stays active.
+
 ## Return reminders respect recorded visits in all age apps - 2026-12-03
 
 The post-story journey audit found another concrete mismatch: reminder

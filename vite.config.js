@@ -22,7 +22,8 @@ export default defineConfig(({ command, mode }) => {
       input: { main: 'index.html', meetYaagvi: 'meet-yaagvi.html', meetYaagviDirect: 'blog/meet-yaagvi/index.html' },
       output: {
         manualChunks(id) {
-          if (id.includes('node_modules/react/') || id.includes('node_modules/react-dom/')) return 'react-vendor'
+          // Guest entries need the loader helper without loading the optional account SDK.
+          if (id === '\0vite/preload-helper.js' || id.includes('node_modules/react/') || id.includes('node_modules/react-dom/')) return 'react-vendor'
           if (id.includes('node_modules/framer-motion/')) return 'motion'
           if (id.includes('node_modules/@supabase/')) return 'supabase'
         },
