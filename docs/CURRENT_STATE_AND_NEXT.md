@@ -17,7 +17,15 @@ Verification: 792 unit tests pass. New `scripts/verify-login-layout.mjs` passes
 landscape. Submit is aligned with the PIN and in the viewport after typing it;
 keypad/delete, Enter, rejected credentials and expired-session recovery pass
 with synthetic callbacks and external/API traffic blocked. Physical mobile
-keyboards and Safari are not verified. Production release details follow.
+keyboards and Safari are not verified.
+
+Released source `ab8241b` to production deployment `c7452aae` at
+https://c7452aae.bloom-juniors.pages.dev and https://bloomjuniors.com;
+main `/assets/main-D3OVOesJ.js`. Production build, staged secret scan, public
+configuration and zero-row health read pass. Live app/style bundles for all ages,
+parent/founder/library/story chunks, HTML, service worker and guest assets match
+the tested build; test fixtures are excluded. Guest startup's static account-SDK
+isolation check passes. No real account was signed in during verification.
 
 ## Returning-child experience and remembered questions - 2026-12-03
 
