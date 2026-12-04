@@ -119,7 +119,7 @@ export default function FounderDashboard({ onBack, onLogout, initialData = null,
         headers: { Authorization: `Bearer ${token}` },
       })
       const body = await response.json().catch(() => ({}))
-      if (!response.ok) throw new Error(body.error || `Retention request failed (HTTP ${response.status}). Please retry.`)
+      if (!response.ok) throw new Error(body.error ? `${body.error}${body.diagnostic ? ` Reference: ${body.diagnostic}` : ''}` : `Retention request failed (HTTP ${response.status}). Please retry.`)
       if (request !== loadRequest.current) return
       setData(body)
       setStatus('ready')

@@ -94,7 +94,10 @@ test('exhausted or repeated source pages never produce partial totals or start a
       assert.equal(result.body.eligible, undefined)
       assert.deepEqual(result.sent, [])
       assert.ok(result.calls.length <= 21)
-      if (!campaign) assert.match(result.body.error, /No partial totals/)
+      if (!campaign) {
+        assert.match(result.body.error, /No partial totals/)
+        assert.match(result.body.diagnostic, /^(child_profiles|child_progress|guardian_profiles|auth_accounts):(incomplete_page|invalid_identity|read_limit|source_http_error|invalid_json|source_unavailable)$/)
+      }
     }
   }
 })

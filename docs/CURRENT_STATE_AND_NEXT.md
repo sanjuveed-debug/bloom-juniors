@@ -45,6 +45,16 @@ The allowed Bloom InPrivate window (7212496) is minimized. Pending user request:
 restore that window for direct network-error inspection. The prior safe runtime
 tail targets the older `4d9cbbd6` deployment, so reconnect it for further logs.
 
+Restored Bloom window inspection confirmed repeated HTTP 502 responses in the
+DevTools console. Further browser work stopped automatically because the tool
+could not determine the current URL confidently; do not treat that as a fixed
+dashboard. Safe source diagnostics now classify failed profile/progress/guardian/
+Auth reads into fixed codes (incomplete page, invalid identity, read limit, HTTP,
+JSON or unavailable), log only source/code and return a reference to the
+authenticated founder. No raw error body, email, identifier or credential is
+logged/returned. Complete-snapshot/no-partial-totals behavior is retained.
+Thirty focused API tests and the cohort/error/retry browser regression pass.
+
 ## Login and unlock action visibility - 2026-12-04
 
 Founder screenshots showed the full number keypad pushing Unlock and Log In
