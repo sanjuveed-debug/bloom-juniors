@@ -66,7 +66,7 @@ export async function readRows(url, serviceKey, table, select, budget) {
       || (remaining !== undefined && total !== remaining)
       || (page.length ? Number(range?.[1]) !== 0 || Number(range?.[2]) !== page.length - 1 : total !== 0 || range?.[1] !== undefined)) throw new Error('Incomplete founder source page')
     for (const row of page) {
-      if (!row || keys.some(key => typeof row[key] !== 'string' || !row[key])) throw new Error('Invalid founder source identity')
+      if (!row || keys.some(key => typeof row[key] !== 'string' || !row[key])) throw Object.assign(new Error('Invalid founder source identity'), { identityTypes: keys.map(key => `${key}:${typeof row?.[key]}`) })
       const id = JSON.stringify(keys.map(key => row[key]))
       if (seen.has(id)) throw new Error('Repeated founder source page')
       seen.add(id)
@@ -90,7 +90,8 @@ export async function readAuthUsers(url, serviceKey, budget) {
       || users.length + body.users.length > expected || (!body.users.length && users.length < expected)) throw new Error('Incomplete founder account page')
     total = expected
     for (const user of body.users) {
-      if (!user || typeof user.id !== 'string' || !user.id || seen.has(user.id)) throw new Error('Invalid or repeated founder account identity')
+      if (!user || typeof user.id !== 'string' || !user.id) throw Object.assign(new Error('Invalid founder account identity'), { identityTypes: [`id:${typeof user?.id}`] })
+      if (seen.has(user.id)) throw new Error('Repeated founder account page')
       seen.add(user.id)
       users.push({ id: user.id, created_at: user.created_at, email: user.email, email_confirmed_at: user.email_confirmed_at,
         user_metadata: user.user_metadata && typeof user.user_metadata === 'object' ? user.user_metadata : {} })

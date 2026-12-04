@@ -28,12 +28,13 @@ export async function onRequestGet({ request, env }) {
   const read = (source, promise) => promise.catch(error => {
     const message = String(error?.message || '')
     const reason = message.startsWith('Incomplete founder') ? 'incomplete_page'
-      : message.startsWith('Invalid') || message.startsWith('Repeated') ? 'invalid_identity'
+      : message.startsWith('Repeated') ? 'repeated_page'
+      : message.startsWith('Invalid') ? 'invalid_identity'
       : message.includes('read budget') ? 'read_limit'
       : message === 'Founder source read failed' ? 'source_http_error'
       : error?.name === 'SyntaxError' ? 'invalid_json' : 'source_unavailable'
     if (!failedSource) { failedSource = source; failure = reason }
-    console.error('Founder retention source failed', { source, reason })
+    console.error('Founder retention source failed', { source, reason, ...(Array.isArray(error?.identityTypes) ? { identityTypes: error.identityTypes } : {}) })
     throw error
   })
   try {
