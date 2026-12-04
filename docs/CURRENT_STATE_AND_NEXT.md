@@ -1,86 +1,36 @@
 # Bloom Juniors: Current State and Next
 
-## Founder retention report performance - 2026-12-04
+## Founder retention dashboard restored - 2026-12-04
 
-Founder reported the retention dashboard unavailable. Anonymous live endpoint
-reads still return 401. Read-only log capture was established; no account
-credentials were copied, no records changed and no campaign was sent.
-Found excessive date formatting in the report: synthetic 44-profile/20-session,
-90-day snapshot constructed 81,929 Intl formatters and took about 20 seconds
-locally. Report-scoped formatter/date caching reduces this to one formatter and
-about 120 ms, preserving timezone/calendar-day rules and complete-source reads.
-The cache is discarded after each report; it cannot mix timezones or retain data
-across requests. Invalid dates and UTC fallback remain supported.
+Founder confirmed "Dashboard loads now" after Retry. Production runtime logs
+independently confirm HTTP 200, outcome ok, 36 ms CPU, no exceptions or source
+diagnostics. The dashboard outage is resolved. Source ea2eb8b is deployed as
+82a5c4b8 at https://82a5c4b8.bloom-juniors.pages.dev / https://bloomjuniors.com.
 
-793 unit tests pass, including a regression for one formatter/distinct timestamp
-and Dubai-versus-UTC boundaries. Synthetic dashboard browser checks pass cohort
-filters, stale response handling, error/retry, campaign guards and mobile/desktop
-layout. Production build passes. Live signed-in success still needs verification;
-performance reproduction alone does not establish the production failure cause.
+Root cause: the shared founder source reader used redirect: 'error', which the
+deployment's Cloudflare compatibility settings reject before sending a request.
+It now uses redirect: 'manual' and rejects non-success responses, preserving
+protection against forwarding service credentials. No permissions or compatibility
+date changed. A real local Worker probe reproduced the old TypeError and verified
+table/Auth reads and 302 rejection after the fix. The earlier coarse diagnostic
+mistook "Invalid redirect value" for invalid identity data; no corrupt IDs were
+established. Source failures now have fixed privacy-safe references; raw error
+bodies, account emails, identifiers and credentials are never logged or returned.
 
-Published source `d76750b` to production `4d9cbbd6` at
-https://4d9cbbd6.bloom-juniors.pages.dev / https://bloomjuniors.com.
-The Functions bundle contains the report change; public app assets are unchanged
-and byte-for-byte live checks pass. Anonymous report access remains 401. Founder
-was asked to Retry after deployment; signed-in success is pending. A local
-sanitized runtime stream records only endpoint path, HTTP status, runtime outcome,
-CPU time and exception details, excluding headers and family records.
+Also retained report-scoped date formatter/timestamp caching: a synthetic
+44-profile/20-session, 90-day report fell from 81,929 formatters/about 20 seconds
+to one formatter/about 120 ms. That slowdown was separate from the outage.
+Timezones, complete-source pagination, no-partial-totals and founder allowlisting
+remain intact. Caches are discarded between reports. HTML HTTP failures show
+their status rather than only a generic error.
 
-Founder confirmed the error persists after that deployment. Do not describe the
-performance optimization as resolving the outage. No signed-in attempt appeared
-in the new deployment's log capture; anonymous requests with the exact days and
-Dubai timezone query still return 401 JSON. The InPrivate Edge dashboard window
-was minimized when inspected; founder was asked to restore it for network
-diagnosis. FounderDashboard now includes the HTTP status when a failed response
-is not JSON, preserving the server's own JSON errors. Synthetic cohort browser
-checks cover HTML 503, Retry recovery, and all prior reporting/campaign guards.
-
-Diagnostic source `972917f` published to `a9f91b39` at
-https://a9f91b39.bloom-juniors.pages.dev / https://bloomjuniors.com.
-Live bundles match; FounderDashboard is `FounderDashboard-BGrgnj49.js`.
-Anonymous endpoint access remains 401. Signed-in failure remains unresolved.
-Automatic approval review rejected binding the separate personal Edge window
-because unrelated private tabs might be exposed; do not work around that block.
-The allowed Bloom InPrivate window (7212496) is minimized. Pending user request:
-restore that window for direct network-error inspection. The prior safe runtime
-tail targets the older `4d9cbbd6` deployment, so reconnect it for further logs.
-
-Restored Bloom window inspection confirmed repeated HTTP 502 responses in the
-DevTools console. Further browser work stopped automatically because the tool
-could not determine the current URL confidently; do not treat that as a fixed
-dashboard. Safe source diagnostics now classify failed profile/progress/guardian/
-Auth reads into fixed codes (incomplete page, invalid identity, read limit, HTTP,
-JSON or unavailable), log only source/code and return a reference to the
-authenticated founder. No raw error body, email, identifier or credential is
-logged/returned. Complete-snapshot/no-partial-totals behavior is retained.
-Thirty focused API tests and the cohort/error/retry browser regression pass.
-
-Source diagnostic commit `40da87a` deployed as `36d703d8` at
-https://36d703d8.bloom-juniors.pages.dev / https://bloomjuniors.com. Build and live
-bundle checks pass (initial asset propagation needed one recheck). Anonymous
-report remains 401. Zero-row public-key queries validate every selected column
-on all three source tables, with 200 and `*/0`; no family rows were read.
-The sanitized runtime stream now targets this deployment and includes only the
-fixed `Founder retention source failed` console entries. Founder was asked for
-one Retry after this deployment; the signed-in error source is still pending.
-
-Root cause reproduced in the local Cloudflare Worker runtime: source reads used
-`redirect: 'error'`, which the deployment compatibility settings reject with
-`TypeError: Invalid redirect value` before sending any request. The coarse
-diagnostic initially misclassified that "Invalid" prefix as an identity failure;
-it was not evidence of corrupt IDs. `841a5b9`/`ef0f5ae9` refined identity-type
-diagnostics; the actual fix uses `redirect: 'manual'` and retains the existing
-`!response.ok` rejection, so redirects cannot forward the service credential.
-No compatibility-date or permission changes are required. The real Worker probe
-now reads a synthetic table and Auth page and rejects a 302 without following.
-794 unit tests pass, including manual-mode/redirect rejection. Diagnostic matching
-now recognizes only "Invalid founder" validation errors as identity failures.
-
-Root-fix source `ea2eb8b` is live as production `82a5c4b8` at
-https://82a5c4b8.bloom-juniors.pages.dev / https://bloomjuniors.com. Build,
-live bundle and anonymous 401 checks pass. No campaign was sent or family record
-changed. The runtime stream targets this deployment. Founder was asked for the
-final signed-in Retry; do not claim observed restoration until its result arrives.
+794 unit tests pass, including redirect rejection and formatter/date-boundary
+regressions. Synthetic browser checks pass cohort filtering, stale responses,
+JSON/HTML errors and Retry, campaign guards and mobile/desktop layout. Production
+build/live bundles match; anonymous report access remains 401. Zero-row queries
+validate all selected columns without family reads. No family record was changed
+and no campaign was sent; campaign delivery was not exercised. Runtime inspection
+is finished and the temporary local Worker probe and log stream are stopped.
 
 ## Login and unlock action visibility - 2026-12-04
 
