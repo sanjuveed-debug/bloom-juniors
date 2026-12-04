@@ -1,5 +1,53 @@
 # Bloom Juniors: Current State and Next
 
+## Fresh content expansion and older-game memory - 2026-12-04
+
+Source 29a1ad4 is pushed to feature/design-principles-20260911 and deployed as
+40e380bf at https://40e380bf.bloom-juniors.pages.dev / https://bloomjuniors.com.
+Live authored-content, legacy-game, mission, trail and age-app assets match the
+tested build; guest release/config checks pass and anonymous founder access is
+still 401. Founder retention root-cause fix below remains unchanged.
+
+Bumi now has 36 missions per age (108 total), across six chapters. Original IDs,
+order, reports and question identities are preserved: finishing the previous 18
+continues at mission 19. Added 18 authored situations per age: patterns and
+measurement, ramp tests, germination and pollination, compost sorting, three
+evidence-based mysteries, postcards/weather/invitations, leftovers and fair
+swaps, mirrors, day/night models and reflective materials. New rounds reuse
+the existing accessible choice/count/order/word interactions and evidence rules;
+these are new situations, not titles applied to the first 18. Library totals
+and chapter headings derive from the collection instead of hardcoded counts.
+
+Older modes now use the existing per-child learningHistory and unseen-first /
+least-recent selection: Sound Buttons blending, all three quiz shows, Junior
+Quest Dash/Sky Tower/Word Builder/Memory Vault, Balloon Burst, Shadow Match and
+Rocket Count. Exposure saves before completion, including leaving mid-game.
+Question identity follows the actual word/prompt/picture/count, not round index
+or shuffled options. Junior maths now has 484 arithmetic prompts (six per run),
+Word Builder 36 words (four per run); memory boards require distinct answers.
+Balloon targets cover A-Z and 1-10 plus the existing colour/star waves. Quiz
+selection prefers unseen eligible generated candidates. Familiar sets display
+practice wording. Session selections stay fixed during progress updates. Fixed
+the quiz flex layout overflowing at 320px, including the Junior game wrapper.
+
+Verification: 801 unit tests pass, including original-18 migration, new-content
+identity, exact arithmetic, unambiguous pairs, word-bank exhaustion and quiz
+history. verify-expanded-content.mjs completes every added mission in real age
+routers: 324 screen checks across 320px portrait, 667px landscape and 390px;
+original reports and saved rounds survive. verify-legacy-freshness.mjs mounts
+the real games with the routers' progress contract: 11 leave/reload/unseen-item
+flows pass at 320px and landscape. Existing seven question-memory/router flows
+also pass. Production build and seven guest entries/parent setup pass without
+eager account SDK loading; no accounts/providers called. Preview is stopped.
+
+Limits: this remains a finite authored collection, with honest review after its
+end; creative/motor games are repeatable play, not new lesson banks. Previously
+unrecorded legacy exposure cannot be reconstructed. Existing history retention
+is bounded at 4,096 items, and quiz candidates are generated per eligible round;
+neither is an infinite-content guarantee. Withdrawn Early memory/slice games stay
+withdrawn. Real family cross-device sync, physical devices and the daughter's
+reaction were not exercised in this release; improved retention is unproven.
+
 ## Founder retention dashboard restored - 2026-12-04
 
 Founder confirmed "Dashboard loads now" after Retry. Production runtime logs
