@@ -22,6 +22,30 @@ import { founderRows, founderUsers } from './helpers/founder-source.js'
 
 const noon = day => new Date(`2026-07-${String(day).padStart(2, '0')}T12:00:00Z`).getTime()
 
+test('report date formatting is reused across daily totals without changing timezone boundaries', () => {
+  const original = Intl.DateTimeFormat
+  let constructions = 0, formats = 0
+  Intl.DateTimeFormat = function (...args) {
+    constructions++
+    const formatter = new original(...args)
+    return { formatToParts: value => { formats++; return formatter.formatToParts(value) } }
+  }
+  try {
+    const at = '2026-07-25T22:00:00Z'
+    const source = {
+      profiles: [{ id: 'one', user_id: 'parent', age_group: 'early', created_at: at }],
+      progressRows: [{ profile_id: 'one', user_id: 'parent', progress: { sessions: [{ module: 'phonics', date: Date.parse(at) }] } }],
+    }
+    const dubai = buildFounderRetentionReport(source, { now: new Date(noon(27)), timezone: 'Asia/Dubai', rangeDays: 90 })
+    assert.equal(constructions, 1)
+    assert.equal(formats, 2, 'each distinct timestamp is formatted once per report')
+    assert.equal(dubai.daily.find(day => day.date === '2026-07-26').completions, 1)
+    const utc = buildFounderRetentionReport(source, { now: new Date(noon(27)), timezone: 'UTC', rangeDays: 90 })
+    assert.equal(utc.daily.find(day => day.date === '2026-07-25').completions, 1)
+    assert.equal(utc.summary.firstMission, dubai.summary.firstMission)
+  } finally { Intl.DateTimeFormat = original }
+})
+
 test('signup cohort filters every report input by auth signup rather than recent child or progress creation', () => {
   const authUsers = [
     { id: 'new', created_at: '2026-07-25T12:00:00Z', email: 'new@family.invalid' },

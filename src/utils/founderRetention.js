@@ -23,20 +23,27 @@ export function isValidSignupSince(value) {
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
 }
 
-function dateKey(value, timezone = 'UTC') {
-  const date = value instanceof Date ? value : new Date(value)
-  if (Number.isNaN(date.getTime())) return ''
+function reportDateKey(timezone) {
+  let formatter
   try {
-    const parts = new Intl.DateTimeFormat('en-CA', {
+    formatter = new Intl.DateTimeFormat('en-CA', {
       timeZone: timezone,
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',
-    }).formatToParts(date)
+    })
+  } catch { /* Invalid timezones retain the UTC fallback. */ }
+  const dates = new Map()
+  return value => {
+    const date = value instanceof Date ? value : new Date(value)
+    const timestamp = date.getTime()
+    if (Number.isNaN(timestamp)) return ''
+    if (dates.has(timestamp)) return dates.get(timestamp)
+    const parts = formatter?.formatToParts(date)
     const get = type => parts.find(part => part.type === type)?.value || ''
-    return `${get('year')}-${get('month')}-${get('day')}`
-  } catch {
-    return date.toISOString().slice(0, 10)
+    const key = parts ? `${get('year')}-${get('month')}-${get('day')}` : date.toISOString().slice(0, 10)
+    dates.set(timestamp, key)
+    return key
   }
 }
 
@@ -114,6 +121,7 @@ export function buildFounderRetentionReport({
   signupSince = '',
 } = {}) {
   const safeTimezone = String(timezone || 'UTC').slice(0, 80)
+  const dateKey = reportDateKey(safeTimezone)
   const today = dateKey(now, safeTimezone)
   if (!isValidSignupSince(signupSince)) throw new RangeError('Invalid signup cohort date')
   if (signupSince) {

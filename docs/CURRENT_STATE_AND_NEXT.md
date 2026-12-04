@@ -1,5 +1,23 @@
 # Bloom Juniors: Current State and Next
 
+## Founder retention report performance - 2026-12-04
+
+Founder reported the retention dashboard unavailable. Anonymous live endpoint
+reads still return 401. Read-only log capture was established; no account
+credentials were copied, no records changed and no campaign was sent.
+Found excessive date formatting in the report: synthetic 44-profile/20-session,
+90-day snapshot constructed 81,929 Intl formatters and took about 20 seconds
+locally. Report-scoped formatter/date caching reduces this to one formatter and
+about 120 ms, preserving timezone/calendar-day rules and complete-source reads.
+The cache is discarded after each report; it cannot mix timezones or retain data
+across requests. Invalid dates and UTC fallback remain supported.
+
+793 unit tests pass, including a regression for one formatter/distinct timestamp
+and Dubai-versus-UTC boundaries. Synthetic dashboard browser checks pass cohort
+filters, stale response handling, error/retry, campaign guards and mobile/desktop
+layout. Production build passes. Live signed-in success still needs verification;
+performance reproduction alone does not establish the production failure cause.
+
 ## Login and unlock action visibility - 2026-12-04
 
 Founder screenshots showed the full number keypad pushing Unlock and Log In
