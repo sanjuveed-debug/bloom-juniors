@@ -55,6 +55,15 @@ authenticated founder. No raw error body, email, identifier or credential is
 logged/returned. Complete-snapshot/no-partial-totals behavior is retained.
 Thirty focused API tests and the cohort/error/retry browser regression pass.
 
+Source diagnostic commit `40da87a` deployed as `36d703d8` at
+https://36d703d8.bloom-juniors.pages.dev / https://bloomjuniors.com. Build and live
+bundle checks pass (initial asset propagation needed one recheck). Anonymous
+report remains 401. Zero-row public-key queries validate every selected column
+on all three source tables, with 200 and `*/0`; no family rows were read.
+The sanitized runtime stream now targets this deployment and includes only the
+fixed `Founder retention source failed` console entries. Founder was asked for
+one Retry after this deployment; the signed-in error source is still pending.
+
 ## Login and unlock action visibility - 2026-12-04
 
 Founder screenshots showed the full number keypad pushing Unlock and Log In
