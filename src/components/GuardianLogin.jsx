@@ -73,8 +73,6 @@ export default function GuardianLogin({ guardianName, guardianEmail = '', authEr
     setPrSuccess('')
   }
 
-  const pinDots = pin.padEnd(4, '·')
-
   const handlePin = (digit) => {
     if (loading || pin.length >= 4) return
     setPin(p => p + digit)
@@ -225,7 +223,7 @@ export default function GuardianLogin({ guardianName, guardianEmail = '', authEr
 
   return (
     <div
-      className="bloom-account min-h-screen overflow-y-auto flex flex-col items-center justify-center px-4 py-10"
+      className="bloom-account guardian-login min-h-screen overflow-y-auto flex flex-col items-center px-4 py-4 sm:py-6"
       style={{ background: BG }}
     >
       <motion.div
@@ -233,8 +231,8 @@ export default function GuardianLogin({ guardianName, guardianEmail = '', authEr
         className="relative z-10 w-full max-w-sm"
       >
         {/* Header */}
-        <div className="text-center mb-8">
-          <motion.div className="text-6xl mb-3 inline-block"
+        <div className="guardian-login-heading text-center mb-4">
+          <motion.div className="text-3xl mb-1 inline-block"
             animate={{ rotate: [0, 10, -10, 0] }}
             transition={{ duration: 3, repeat: Infinity, repeatDelay: 2 }}>
             🛡️
@@ -250,21 +248,13 @@ export default function GuardianLogin({ guardianName, guardianEmail = '', authEr
           )}
         </div>
 
-        <div className="w-full rounded-3xl p-6 space-y-5" style={CARD_STYLE}>
+        <div className="w-full rounded-3xl p-4 space-y-3 sm:p-5" style={CARD_STYLE}>
 
           {sessionExpired && (
             <div ref={recoveryRef} role="status" className="rounded-2xl p-4 font-round text-sm" style={{ background: '#FFF7ED', color: TEXT }}>
               <strong className="block mb-1">Sign in again to continue</strong>
-              Your saved sign-in has expired. Enter your account password below. Your PIN is still filled in; you can correct it if needed.
+              Enter your account password. Your email and PIN are still filled in.
             </div>
-          )}
-
-          {guardianName && !fullLogin && (
-            <button type="button" disabled={loading} onClick={() => { setFullLogin(true); setError(''); setPin('') }}
-              className="w-full rounded-2xl py-3 font-round text-sm font-bold"
-              style={{ background: '#FFF7ED', color: TEXT_MUTED }}>
-              Sign in with email and password
-            </button>
           )}
 
           {fullLogin && (
@@ -280,7 +270,7 @@ export default function GuardianLogin({ guardianName, guardianEmail = '', authEr
                 placeholder="name@example.com"
                 inputMode="email"
                 autoComplete="email"
-                className="w-full rounded-2xl px-4 py-3 font-round outline-none"
+                className="w-full rounded-2xl px-4 py-2 font-round outline-none"
                 style={INPUT_STYLE}
               />
             </div>
@@ -298,7 +288,7 @@ export default function GuardianLogin({ guardianName, guardianEmail = '', authEr
                 onKeyDown={e => e.key === 'Enter' && pin.length === 4 && handleLogin()}
                 placeholder="Your account password"
                 autoComplete="current-password"
-                className="w-full rounded-2xl px-4 py-3 font-round outline-none"
+                className="w-full rounded-2xl px-4 py-2 font-round outline-none"
                 style={INPUT_STYLE}
               />
             </div>
@@ -310,24 +300,43 @@ export default function GuardianLogin({ guardianName, guardianEmail = '', authEr
             <motion.div
               animate={shaking ? { x: [-8, 8, -6, 6, -4, 4, 0] } : {}}
               transition={{ duration: 0.4 }}
-              className="flex justify-center gap-4 mb-4">
+              className="flex items-stretch gap-2 mb-2">
               <input id="guardian-login-pin" type="password" inputMode="numeric"
                 autoComplete="off" maxLength={4} pattern="[0-9]{4}" value={pin}
                 disabled={loading} aria-describedby="guardian-pin-help"
                 onChange={e => { setPin(e.target.value.replace(/\D/g, '').slice(0, 4)); setError('') }}
                 onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); handleLogin() } }}
-                className="w-full rounded-2xl px-4 py-3 text-center outline-none focus:ring-2 focus:ring-orange-700"
-                style={{ ...INPUT_STYLE, maxWidth: 240, fontSize: 28, letterSpacing: '0.65em' }} />
+                className="min-w-0 w-full rounded-2xl px-2 py-2 text-center outline-none focus:ring-2 focus:ring-orange-700"
+                style={{ ...INPUT_STYLE, fontSize: 24, letterSpacing: '0.35em' }} />
+              <motion.button
+                whileTap={{ scale: 0.97 }}
+                onClick={handleLogin}
+                disabled={loading}
+                className="shrink-0 px-4 py-2 rounded-2xl font-bubble text-white text-lg disabled:opacity-60"
+                style={{ background: PRIMARY }}>
+                {loading ? 'Checking...' : fullLogin ? 'Log In' : 'Unlock'}
+              </motion.button>
             </motion.div>
 
-            <p id="guardian-pin-help" className="font-round text-xs text-center mb-3" style={{ color: TEXT_MUTED }}>Type four digits or use the buttons below.</p>
+            <p id="guardian-pin-help" className="font-round text-xs text-center mb-2" style={{ color: TEXT_MUTED }}>Type four digits, then {fullLogin ? 'log in' : 'unlock'} or press Enter.</p>
+            <AnimatePresence>
+              {(error || authError || notice) && (
+                <motion.p role="status" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+                  className="font-round text-sm text-center mb-2"
+                  style={{ color: notice && !error && !authError ? '#15803D' : '#DC2626' }}>
+                  {error || authError || notice}
+                </motion.p>
+              )}
+            </AnimatePresence>
             {/* Numpad */}
-            <div className="grid grid-cols-3 gap-3">
+            <details open={!fullLogin}>
+            <summary className="min-h-12 cursor-pointer py-3 font-round text-sm font-bold" style={{ color: TEXT_MUTED }}>Number keypad</summary>
+            <div className="grid grid-cols-3 gap-2">
               {[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map((k, i) => (
                 k === '' ? <div key={i} /> :
                 <motion.button key={i} disabled={loading} whileTap={{ scale: 0.88 }}
                   onClick={() => k === '⌫' ? handleDelete() : handlePin(String(k))}
-                  className="py-4 rounded-2xl font-bubble text-xl"
+                  className="py-2 rounded-2xl font-bubble text-xl"
                   style={{
                     background: k === '⌫' ? 'rgba(220,38,38,0.08)' : '#FFF7ED',
                     border: '1px solid rgba(66,32,6,0.14)',
@@ -337,28 +346,8 @@ export default function GuardianLogin({ guardianName, guardianEmail = '', authEr
                 </motion.button>
               ))}
             </div>
+            </details>
           </div>
-
-          {/* Error */}
-          <AnimatePresence>
-            {(error || authError || notice) && (
-              <motion.p initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-                className="font-round text-sm text-center"
-                style={{ color: notice && !error && !authError ? '#15803D' : '#DC2626' }}>
-                {error || authError || notice}
-              </motion.p>
-            )}
-          </AnimatePresence>
-
-          {/* Login button */}
-          <motion.button
-            whileTap={{ scale: 0.97 }}
-            onClick={handleLogin}
-            disabled={loading}
-            className="w-full py-4 rounded-2xl font-bubble text-white text-xl disabled:opacity-60"
-            style={{ background: PRIMARY, boxShadow: '0 8px 22px rgba(194,65,12,0.3)' }}>
-            {loading ? 'Checking...' : fullLogin ? 'Log In' : 'Unlock'}
-          </motion.button>
 
           {guardianName && !sessionExpired && (
             <button

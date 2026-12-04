@@ -1,5 +1,24 @@
 # Bloom Juniors: Current State and Next
 
+## Login and unlock action visibility - 2026-12-04
+
+Founder screenshots showed the full number keypad pushing Unlock and Log In
+below the entered PIN and, on email login, below all three fields. Both actions
+now sit beside the PIN input. The optional number keypad starts expanded for
+PIN-only unlock and collapsed for full email/password login. Removed the
+duplicate email-login switch above the PIN (Use a different account remains).
+Reduced header/card spacing and keypad height, keeping 48px touch targets; short
+screens use a smaller header. Errors appear beside the entry controls before
+the optional keypad. Expired-session recovery still preserves email/PIN and
+focuses the password. Validation, verification and lockout rules are unchanged.
+
+Verification: 792 unit tests pass. New `scripts/verify-login-layout.mjs` passes
+14 PIN/full-login layouts at seven phone/tablet/desktop sizes, including short
+landscape. Submit is aligned with the PIN and in the viewport after typing it;
+keypad/delete, Enter, rejected credentials and expired-session recovery pass
+with synthetic callbacks and external/API traffic blocked. Physical mobile
+keyboards and Safari are not verified. Production release details follow.
+
 ## Returning-child experience and remembered questions - 2026-12-03
 
 Founder asked to build the connected product fix for repeated content and no

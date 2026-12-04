@@ -37,6 +37,7 @@ body :is(.bloom-account,.bloom-parent) :is(button,input,select){min-height:48px}
 body :is(.bloom-account,.bloom-parent) button{white-space:normal}
 body :is(.bloom-account,.bloom-parent) :is(.shadow-lg,.shadow-xl,.shadow-2xl){box-shadow:0 4px 18px #233e350a;border:1px solid var(--bloom-border)}
 body .bloom-account>.fixed.pointer-events-none{display:none}
+@media(max-height:600px){body .guardian-login{padding-block:12px}.guardian-login-heading{margin-bottom:8px}.guardian-login-heading>div{display:none}.guardian-login-heading h1{font-size:1.5rem;line-height:1.2}}
 body .bloom-parent>div:first-child{flex-wrap:wrap;gap:12px;padding-bottom:24px}
 body .bloom-parent>div:first-child button{min-width:48px}
 body .bloom-parent>.overflow-x-auto{flex-wrap:wrap;overflow:visible;gap:8px}
