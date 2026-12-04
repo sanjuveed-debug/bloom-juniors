@@ -35,6 +35,16 @@ diagnosis. FounderDashboard now includes the HTTP status when a failed response
 is not JSON, preserving the server's own JSON errors. Synthetic cohort browser
 checks cover HTML 503, Retry recovery, and all prior reporting/campaign guards.
 
+Diagnostic source `972917f` published to `a9f91b39` at
+https://a9f91b39.bloom-juniors.pages.dev / https://bloomjuniors.com.
+Live bundles match; FounderDashboard is `FounderDashboard-BGrgnj49.js`.
+Anonymous endpoint access remains 401. Signed-in failure remains unresolved.
+Automatic approval review rejected binding the separate personal Edge window
+because unrelated private tabs might be exposed; do not work around that block.
+The allowed Bloom InPrivate window (7212496) is minimized. Pending user request:
+restore that window for direct network-error inspection. The prior safe runtime
+tail targets the older `4d9cbbd6` deployment, so reconnect it for further logs.
+
 ## Login and unlock action visibility - 2026-12-04
 
 Founder screenshots showed the full number keypad pushing Unlock and Log In
