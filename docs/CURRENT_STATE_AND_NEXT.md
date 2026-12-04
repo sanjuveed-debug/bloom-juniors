@@ -26,6 +26,15 @@ was asked to Retry after deployment; signed-in success is pending. A local
 sanitized runtime stream records only endpoint path, HTTP status, runtime outcome,
 CPU time and exception details, excluding headers and family records.
 
+Founder confirmed the error persists after that deployment. Do not describe the
+performance optimization as resolving the outage. No signed-in attempt appeared
+in the new deployment's log capture; anonymous requests with the exact days and
+Dubai timezone query still return 401 JSON. The InPrivate Edge dashboard window
+was minimized when inspected; founder was asked to restore it for network
+diagnosis. FounderDashboard now includes the HTTP status when a failed response
+is not JSON, preserving the server's own JSON errors. Synthetic cohort browser
+checks cover HTML 503, Retry recovery, and all prior reporting/campaign guards.
+
 ## Login and unlock action visibility - 2026-12-04
 
 Founder screenshots showed the full number keypad pushing Unlock and Log In

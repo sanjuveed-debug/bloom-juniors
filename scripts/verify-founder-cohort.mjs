@@ -18,7 +18,7 @@ const browser = await chromium.launch({ headless: true })
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
   const errors = [], requests = [], sends = []
-  let held, failNext = false
+  let held, failNext = false, failHtml = false
   page.on('pageerror', error => errors.push(error.message))
   await page.route('**/*', async route => {
     const url = new URL(route.request().url())
@@ -32,6 +32,7 @@ try {
     if (url.pathname === '/api/founder-retention') {
       assert.equal(route.request().headers().authorization, 'Bearer synthetic-founder-token')
       requests.push(url)
+      if (failHtml) return route.fulfill({ status: 503, contentType: 'text/html', body: '<h1>Service unavailable</h1>' })
       if (failNext) return route.fulfill({ status: 502, json: { error: 'Could not load a complete retention snapshot. No partial totals are shown. Please retry.' } })
       if (requests.length === 1) { held = route; return }
       const report = buildFounderRetentionReport(source, { now, timezone: 'UTC', rangeDays: Number(url.searchParams.get('days')), signupSince: url.searchParams.get('signupSince') || '' })
@@ -79,6 +80,10 @@ try {
   await expect(page.getByText('No partial totals are shown.', { exact: false })).toBeVisible()
   await expect(page.getByTestId('founder-retention-dashboard')).toHaveCount(0)
   failNext = false
+  failHtml = true
+  await page.getByRole('button', { name: 'Retry', exact: true }).click()
+  await expect(page.getByText('Retention request failed (HTTP 503). Please retry.', { exact: true })).toBeVisible()
+  failHtml = false
   await page.getByRole('button', { name: 'Retry', exact: true }).click()
   await expect(cohort).toBeVisible()
   assert.deepEqual(sends, [])
