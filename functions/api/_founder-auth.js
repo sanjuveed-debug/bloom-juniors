@@ -38,7 +38,7 @@ async function sourcePage(url, serviceKey, budget, headers = {}) {
   budget.remaining -= 1
   const response = await fetch(url, {
     headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}`, ...headers },
-    signal: AbortSignal.timeout(8000), redirect: 'error',
+    signal: AbortSignal.timeout(8000), redirect: 'manual',
   })
   if (!response.ok) throw new Error('Founder source read failed')
   return response

@@ -33,7 +33,7 @@ async function snapshot({ campaign = false, count = 1605, size = 333, repeat = f
       return Response.json([row])
     }
     assert.equal(init.headers.Prefer, 'count=exact')
-    assert.equal(init.redirect, 'error')
+    assert.equal(init.redirect, 'manual')
     assert.ok(init.signal)
     const table = url.pathname.split('/').at(-1)
     let rows = table === 'child_profiles' ? profiles : table === 'guardian_profiles' ? guardians : progress
@@ -135,4 +135,19 @@ test('missing/malformed metadata, changing counts and duplicate Auth users fail 
 test('a verified empty page remains a legitimate empty snapshot', async () => {
   await pages([founderRows([])], async () => assert.deepEqual(await readRows(env.SUPABASE_URL, 'synthetic', 'child_profiles', 'id', { remaining: 1 }), []))
   await pages([founderUsers([])], async () => assert.deepEqual(await readAuthUsers(env.SUPABASE_URL, 'synthetic', { remaining: 1 }), []))
+})
+
+test('source reads use the Workers-supported manual mode and reject redirects without following them', async () => {
+  const original = globalThis.fetch
+  let calls = 0
+  globalThis.fetch = async (_url, init) => {
+    calls++
+    assert.equal(init.redirect, 'manual')
+    return new Response(null, { status: 302, headers: { Location: 'https://untrusted.invalid' } })
+  }
+  try {
+    await assert.rejects(readRows(env.SUPABASE_URL, 'synthetic', 'child_profiles', 'id', { remaining: 1 }), /Founder source read failed/)
+    await assert.rejects(readAuthUsers(env.SUPABASE_URL, 'synthetic', { remaining: 1 }), /Founder source read failed/)
+    assert.equal(calls, 2)
+  } finally { globalThis.fetch = original }
 })

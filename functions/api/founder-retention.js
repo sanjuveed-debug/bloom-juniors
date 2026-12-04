@@ -29,7 +29,7 @@ export async function onRequestGet({ request, env }) {
     const message = String(error?.message || '')
     const reason = message.startsWith('Incomplete founder') ? 'incomplete_page'
       : message.startsWith('Repeated') ? 'repeated_page'
-      : message.startsWith('Invalid') ? 'invalid_identity'
+      : message.startsWith('Invalid founder') ? 'invalid_identity'
       : message.includes('read budget') ? 'read_limit'
       : message === 'Founder source read failed' ? 'source_http_error'
       : error?.name === 'SyntaxError' ? 'invalid_json' : 'source_unavailable'

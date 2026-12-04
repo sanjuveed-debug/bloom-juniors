@@ -64,6 +64,18 @@ The sanitized runtime stream now targets this deployment and includes only the
 fixed `Founder retention source failed` console entries. Founder was asked for
 one Retry after this deployment; the signed-in error source is still pending.
 
+Root cause reproduced in the local Cloudflare Worker runtime: source reads used
+`redirect: 'error'`, which the deployment compatibility settings reject with
+`TypeError: Invalid redirect value` before sending any request. The coarse
+diagnostic initially misclassified that "Invalid" prefix as an identity failure;
+it was not evidence of corrupt IDs. `841a5b9`/`ef0f5ae9` refined identity-type
+diagnostics; the actual fix uses `redirect: 'manual'` and retains the existing
+`!response.ok` rejection, so redirects cannot forward the service credential.
+No compatibility-date or permission changes are required. The real Worker probe
+now reads a synthetic table and Auth page and rejects a 302 without following.
+794 unit tests pass, including manual-mode/redirect rejection. Diagnostic matching
+now recognizes only "Invalid founder" validation errors as identity failures.
+
 ## Login and unlock action visibility - 2026-12-04
 
 Founder screenshots showed the full number keypad pushing Unlock and Log In
