@@ -1,3 +1,7 @@
+import { ARCADE_MATHS, SPELLING_WORDS, freshMathsPairs } from '../../utils/legacyPracticeContent.js'
+import { pickFreshQuestions, recordLearning } from '../../utils/learningHistory.js'
+import { useQuestionHistory } from '../../hooks/useQuestionHistory.js'
+import QuestionFreshness from '../../components/QuestionFreshness.jsx'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import confetti from '../../lib/celebrate.js'
@@ -9,14 +13,6 @@ import { advanceQuestFrame, buildGameResult } from '../../utils/gameArena.js'
 const pick = (items) => items[Math.floor(Math.random() * items.length)]
 const randomInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min
 
-const QUEST_QUESTIONS = [
-  { q: '7 x 8', a: 56, wrong: [54, 58, 64] },
-  { q: '63 / 7', a: 9, wrong: [7, 8, 12] },
-  { q: '15 + 28', a: 43, wrong: [33, 41, 46] },
-  { q: '90 - 37', a: 53, wrong: [47, 57, 63] },
-  { q: '6 x 9', a: 54, wrong: [45, 56, 63] },
-  { q: '12 x 4', a: 48, wrong: [36, 44, 52] },
-]
 
 function FinishScreen({ theme, title, score, total = score, onDone }) {
   const lockedRef = useRef(false)
@@ -41,9 +37,9 @@ function FinishScreen({ theme, title, score, total = score, onDone }) {
   )
 }
 
-function QuestDashGame({ theme, onDone }) {
+function QuestDashGame({ theme, onDone, progress, update }) {
   const lanes = [18, 50, 82]
-  const questions = useMemo(() => seededShuffle([...QUEST_QUESTIONS], dailySeedFor('questdash')), [])
+  const questions = useState(() => pickFreshQuestions(ARCADE_MATHS, { history: progress?.learningHistory, moduleId: 'games-maths', keyOf: item => item.q, size: 6, seed: Date.now() }))[0]
   const [lane, setLane] = useState(1)
   const [items, setItems] = useState([])
   const itemsRef = useRef([])
@@ -57,6 +53,7 @@ function QuestDashGame({ theme, onDone }) {
   const nextId = useRef(0)
   const timersRef = useRef([])
   const question = questions[questionIndex]
+  useQuestionHistory('games-maths', finished ? null : question.q, update)
 
   useEffect(() => () => { timersRef.current.forEach(clearTimeout); timersRef.current = [] }, [])
 
@@ -137,13 +134,13 @@ function QuestDashGame({ theme, onDone }) {
     }
   }, [finished, health])
 
-  if (finished) return <FinishScreen theme={theme} title="Quest Dash Complete" score={score} total={QUEST_QUESTIONS.length * 25} onDone={onDone} />
+  if (finished) return <FinishScreen theme={theme} title="Quest Dash Complete" score={score} total={questions.length * 25} onDone={onDone} />
 
   return (
     <div className="w-full max-w-md mx-auto">
       <div className="flex items-center justify-between mb-3">
         <div>
-          <p className="font-bubble text-white text-lg">Quest Dash</p>
+          <p className="font-bubble text-white text-lg">Quest Dash</p><QuestionFreshness progress={progress} moduleId="games-maths" ids={questions.map(item => item.q)} />
           <p className="font-round text-white/55 text-xs">Move lanes and collect answers</p>
         </div>
         <div className="font-round text-white/70 text-xs text-right">
@@ -209,14 +206,15 @@ function QuestDashGame({ theme, onDone }) {
   )
 }
 
-function TowerBuilderGame({ theme, onDone }) {
-  const questions = useMemo(() => seededShuffle([...QUEST_QUESTIONS], dailySeedFor('tower')), [])
+function TowerBuilderGame({ theme, onDone, progress, update }) {
+  const questions = useState(() => pickFreshQuestions(ARCADE_MATHS, { history: progress?.learningHistory, moduleId: 'games-maths', keyOf: item => item.q, size: 6, seed: Date.now() }))[0]
   const [step, setStep] = useState(0)
   const [blocks, setBlocks] = useState([])
   const [score, setScore] = useState(0)
   const [penalty, setPenalty] = useState(0)
   const [feedback, setFeedback] = useState(null)
   const current = questions[step]
+  useQuestionHistory('games-maths', current.q, update)
   const options = useMemo(() => [current.a, ...current.wrong].sort(() => Math.random() - 0.5), [current])
   const lockedRef = useRef(false)
   const completedRef = useRef(false)
@@ -262,7 +260,7 @@ function TowerBuilderGame({ theme, onDone }) {
     <div className="w-full max-w-md mx-auto flex flex-col gap-5">
       <div className="flex items-center justify-between">
         <div>
-          <p className="font-bubble text-white text-lg">Sky Tower</p>
+          <p className="font-bubble text-white text-lg">Sky Tower</p><QuestionFreshness progress={progress} moduleId="games-maths" ids={questions.map(item => item.q)} />
           <p className="font-round text-white/55 text-xs">Build by choosing the right block</p>
         </div>
         <p className="font-round text-white/70 text-xs">Game points {Math.max(0, score - penalty)}</p>
@@ -324,10 +322,9 @@ function TowerBuilderGame({ theme, onDone }) {
   )
 }
 
-const SPELL_WORDS = ['rocket', 'planet', 'castle', 'bridge', 'jungle', 'thunder']
 
-function WordForgeGame({ theme, onDone }) {
-  const words = useRef(seededShuffle([...SPELL_WORDS], dailySeedFor('wordforge')).slice(0, 4)).current
+function WordForgeGame({ theme, onDone, progress, update }) {
+  const words = useState(() => pickFreshQuestions(SPELLING_WORDS, { history: progress?.learningHistory, moduleId: 'games-spelling', size: 4, seed: Date.now() }))[0]
   const [wordIndex, setWordIndex] = useState(0)
   const [built, setBuilt] = useState('')
   const [selectedIndices, setSelectedIndices] = useState([])
@@ -335,6 +332,7 @@ function WordForgeGame({ theme, onDone }) {
   const [penalty, setPenalty] = useState(0)
   const [feedback, setFeedback] = useState(null)
   const word = words[wordIndex]
+  useQuestionHistory('games-spelling', word, update)
   const letters = useMemo(() => word.split('').sort(() => Math.random() - 0.5), [word])
   const wordLockedRef = useRef(false)
   const completedRef = useRef(false)
@@ -385,7 +383,7 @@ function WordForgeGame({ theme, onDone }) {
     <div className="w-full max-w-md mx-auto flex flex-col gap-5">
       <div className="flex items-center justify-between">
         <div>
-          <p className="font-bubble text-white text-lg">Word Builder</p>
+          <p className="font-bubble text-white text-lg">Word Builder</p><QuestionFreshness progress={progress} moduleId="games-spelling" ids={words} />
           <p className="font-round text-white/55 text-xs">Tap letters in the correct order</p>
         </div>
         <p className="font-round text-white/70 text-xs">Game points {Math.max(0, score - penalty)}</p>
@@ -451,15 +449,8 @@ function WordForgeGame({ theme, onDone }) {
   )
 }
 
-function MemoryGame({ theme, onDone }) {
-  const pairs = [
-    ['7 x 8', '56'],
-    ['9 x 6', '54'],
-    ['63 / 7', '9'],
-    ['12 x 4', '48'],
-    ['90 - 37', '53'],
-    ['15 + 28', '43'],
-  ]
+function MemoryGame({ theme, onDone, progress, update }) {
+  const [pairs] = useState(() => freshMathsPairs(progress?.learningHistory, Date.now()))
   const [deck, setDeck] = useState(() => seededShuffle(
     pairs.flatMap(([question, answer], pairId) => [
       { id: `${pairId}-q`, pairId, label: question, flipped: false, matched: false },
@@ -488,6 +479,7 @@ function MemoryGame({ theme, onDone }) {
     const card = deck.find((item) => item.id === id)
     if (!card || card.flipped || card.matched) return
 
+    update?.(p => recordLearning(p, 'games-maths', pairs[card.pairId][0]))
     const updated = deck.map((item) => item.id === id ? { ...item, flipped: true } : item)
     const nextSelected = [...selected, id]
     setDeck(updated)
@@ -526,7 +518,7 @@ function MemoryGame({ theme, onDone }) {
   return (
     <div className="flex flex-col items-center gap-4">
       <div className="text-center">
-        <p className="font-bubble text-white text-lg">Memory Vault</p>
+        <p className="font-bubble text-white text-lg">Memory Vault</p><QuestionFreshness progress={progress} moduleId="games-maths" ids={pairs.map(item => item[0])} />
         <p className="font-round text-white/60 text-sm">Match each question with its answer. Moves: {moves}</p>
       </div>
       <div className="grid grid-cols-3 gap-3 w-full max-w-sm">
@@ -827,7 +819,7 @@ const GAMES = [
   { id: 'memory', label: 'Memory Vault', badge: 'BRAIN', desc: 'Match maths questions with answers' },
 ]
 
-export default function GamesModule({ theme, onBack, gamesUnlocked, played = 0, onComplete }) {
+export default function GamesModule({ theme, onBack, gamesUnlocked, played = 0, onComplete, progress, update }) {
   const [game, setGame] = useState(null)
   const [result, setResult] = useState(null)
   const gameCompleteCalledRef = useRef(false)
@@ -878,11 +870,11 @@ export default function GamesModule({ theme, onBack, gamesUnlocked, played = 0, 
         </div>
         <div className="flex-1 flex flex-col items-center justify-center px-5 py-8">
           {game === 'maze' && <MazeMunchGame theme={theme} onDone={handleDone} />}
-          {game === 'quest' && <QuestDashGame theme={theme} onDone={handleDone} />}
-          {game === 'tower' && <TowerBuilderGame theme={theme} onDone={handleDone} />}
-          {game === 'forge' && <WordForgeGame theme={theme} onDone={handleDone} />}
-          {game === 'memory' && <MemoryGame theme={theme} onDone={handleDone} />}
-          {game === 'quiz' && <BloomQuizShow ageGroup="junior" played={played} onBack={() => setGame(null)} onComplete={({ correct, total }) => handleDone(correct, total)} />}
+          {game === 'quest' && <QuestDashGame progress={progress} update={update} theme={theme} onDone={handleDone} />}
+          {game === 'tower' && <TowerBuilderGame progress={progress} update={update} theme={theme} onDone={handleDone} />}
+          {game === 'forge' && <WordForgeGame progress={progress} update={update} theme={theme} onDone={handleDone} />}
+          {game === 'memory' && <MemoryGame progress={progress} update={update} theme={theme} onDone={handleDone} />}
+          {game === 'quiz' && <BloomQuizShow progress={progress} update={update} ageGroup="junior" played={played} onBack={() => setGame(null)} onComplete={({ correct, total }) => handleDone(correct, total)} />}
         </div>
       </div>
     )

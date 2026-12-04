@@ -18,10 +18,26 @@ function finish(p,id,{help=false,wrong=false}={}){
   }
   return p
 }
-test('54 age-specific missions have solvable, distinct content and accessible counter limits',()=>{
+test('families who completed the original 18 continue at mission 19 with their reports intact',()=>{
+  for(const age of ['toddler','early','junior']){
+    const ids=missionIdsFor(age)
+    let progress={}
+    for(const id of ids.slice(0,18))progress=finish(progress,id)
+    const saved=JSON.parse(JSON.stringify(progress)),trail=getMissionTrail(saved,age)
+    assert.equal(trail.completed,18)
+    assert.equal(trail.total,36)
+    assert.equal(trail.current.id,ids[18])
+    assert.deepEqual(saved.bumiMissions,progress.bumiMissions)
+    const prior=new Set(ids.slice(0,18).flatMap(id=>[1,2,3].flatMap(level=>getBumiMission(id,level).rounds.map(round=>round.historyId))))
+    for(const id of ids.slice(18))for(const level of [1,2,3]){
+      assert.ok(getBumiMission(id,level).rounds.filter(round=>!prior.has(round.historyId)).length>=2,`${id}: new tasks, not a renamed old mission`)
+    }
+  }
+})
+test('108 age-specific missions have solvable, distinct content and accessible counter limits',()=>{
   const positions=new Set()
-  assert.equal(BUMI_MISSION_IDS.length,54)
-  assert.equal(new Set(BUMI_MISSION_IDS).size,54)
+  assert.equal(BUMI_MISSION_IDS.length,108)
+  assert.equal(new Set(BUMI_MISSION_IDS).size,108)
   for(const id of BUMI_MISSION_IDS)for(const level of [1,2,3]){
     const mission=getBumiMission(id,level)
     assert.equal(mission.rounds.length,3)
@@ -111,9 +127,9 @@ test('every collection has an honest finite end; review is explicit and content 
     for(const id of missionIdsFor(age))p=finish(p,id)
     const trail=getMissionTrail(p,age)
     assert.equal(trail.current,null)
-    assert.equal(trail.completed,18)
-    assert.equal(trail.total,18)
-    assert.equal(p.sessions.length,18)
+    assert.equal(trail.completed,36)
+    assert.equal(trail.total,36)
+    assert.equal(p.sessions.length,36)
     const a=getBumiMission(`mission-${age}-garden-0`),b=getBumiMission(`mission-${age}-garden-1`)
     assert.equal(a.rounds[0].historyId,b.rounds[0].historyId,'Same question stays familiar in a different mission')
   }

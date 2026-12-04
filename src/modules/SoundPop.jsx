@@ -1104,6 +1104,8 @@ export default function SoundPop({ avatar, progress, onAddStars, onBack, profile
   const [blendScore,   setBlendScore]   = useState(0)
   const [blendDone,    setBlendDone]    = useState(false)
 
+  useQuestionHistory('phonics-blend', mode === 'blend' && !blendDone ? blendWord?.word : null, onUpdateProgress)
+
   const startBlend = () => {
     roundHadWrongRef.current = false
     choiceLockedRef.current = false
@@ -1112,9 +1114,7 @@ export default function SoundPop({ avatar, progress, onAddStars, onBack, profile
     setWrongSounds([])
     const pool = getBlendPool(sessionsPlayed)
     blendPoolRef.current = pool
-    const guidedWord = pool.find(item => item.word === 'map')
-    const remainingWords = shuffle(pool.filter(item => item.word !== guidedWord?.word))
-    blendSessionRef.current = [guidedWord, ...remainingWords].filter(Boolean).slice(0, BLEND_ROUNDS)
+    blendSessionRef.current = pickFreshQuestions(pool, { history: progressRef.current?.learningHistory, moduleId: 'phonics-blend', keyOf: item => item.word, size: BLEND_ROUNDS, seed: Date.now() })
     setMode('blend')
     setBlendRound(0)
     setBlendScore(0)
@@ -1429,6 +1429,7 @@ export default function SoundPop({ avatar, progress, onAddStars, onBack, profile
             <p className="font-round text-xs font-bold opacity-60" style={{ color: theme.text }}>
               Word {blendRound + 1}/{BLEND_ROUNDS}
             </p>
+            <QuestionFreshness progress={progress} moduleId="phonics-blend" ids={blendSessionRef.current.map(item => item.word)} />
             <div className="flex gap-1 justify-center mt-1">
               {Array.from({ length: blendScore }).map((_, i) => (
                 <motion.span key={i} initial={{ scale: 0 }} animate={{ scale: 1 }} className="text-sm">⭐</motion.span>

@@ -3,7 +3,7 @@ import LessonHeader from '../components/LessonHeader.jsx'
 import YaagviCharacter from '../components/YaagviCharacter.jsx'
 import { useSpeech } from '../hooks/useSpeech.js'
 import { useActivityNarration } from '../hooks/useActivityNarration.js'
-import { getBumiMission, isBumiMission } from '../utils/bumiMissionContent.js'
+import { BUMI_CHAPTER_COUNT, getBumiMission, isBumiMission } from '../utils/bumiMissionContent.js'
 import { normalizeMission, applyMission, getMissionTrail, missionLevel, missionFreshness } from '../utils/bumiMissions.js'
 import './bumi-mission.css'
 
@@ -43,7 +43,7 @@ export default function BumiMission({ id = 'bumi-missions', ageGroup = 'early', 
     <LessonHeader title="Bumi’s next adventures" voice={voice} onBack={onBack}/>
     <section className="bumi-mission-card">
       {!mission?<><h1 ref={title} tabIndex={-1}>Every mission explored!</h1><p>There are no unseen missions left in this collection. You can take a break or practise a favourite from your trail.</p><button className="mission-primary" onClick={onBack}>Back to my trail</button></>:<>
-        <div className="mission-heading"><p>CHAPTER {mission.chapter+1} OF 3 · {state.report?'FAMILIAR MISSION':freshness.toUpperCase()}</p><h1 ref={title} tabIndex={-1}>{mission.title}</h1></div>
+        <div className="mission-heading"><p>CHAPTER {mission.chapter+1} OF {BUMI_CHAPTER_COUNT} · {state.report?'FAMILIAR MISSION':freshness.toUpperCase()}</p><h1 ref={title} tabIndex={-1}>{mission.title}</h1></div>
         <MissionScene mission={mission} observed={state.phase==='observe'||state.phase==='complete'} count={count}/>
         {state.phase==='intro'?<><button className="mission-primary" onClick={()=>dispatch({type:'START'})}>{state.report?'Practise this mission':'Help Bumi'}</button><p className="mission-small">Three little challenges. Your place stays saved.</p><p className="mission-story">{mission.intro}</p></>:state.phase==='complete'?<>
           <h2>Look what you worked out!</h2><p>You tried your ideas, checked what happened and helped Bumi. Your discovery is saved.</p>

@@ -1,3 +1,7 @@
+import { pickFreshQuestions } from './learningHistory.js'
+
+export const quizQuestionKey = question => `${question.prompt}:${question.visual || ''}`
+
 function hashSeed(value = '') {
   return String(value).split('').reduce((hash, char) => ((hash * 33) ^ char.charCodeAt(0)) >>> 0, 2166136261)
 }
@@ -99,13 +103,19 @@ function juniorQuestion(index, level, random) {
   }
 }
 
-export function createBloomQuiz(ageGroup = 'early', { played = 0, seed = new Date().toISOString().slice(0, 10) } = {}) {
+export function createBloomQuiz(ageGroup = 'early', { played = 0, seed = new Date().toISOString().slice(0, 10), history = {} } = {}) {
   const normalizedAge = ageGroup === 'toddler' || ageGroup === 'junior' ? ageGroup : 'early'
   const level = Math.max(1, Math.min(8, 1 + Math.floor((Number(played) || 0) / 2)))
   const total = normalizedAge === 'toddler' ? 5 : 7
   const random = randomFrom(hashSeed(`${normalizedAge}:${seed}:${played}`))
   const factory = normalizedAge === 'toddler' ? toddlerQuestion : normalizedAge === 'junior' ? juniorQuestion : earlyQuestion
-  return Array.from({ length: total }, (_, index) => factory(index, level, random)).map(question => ({
+  const selected = new Set()
+  return Array.from({ length: total }, (_, index) => {
+    const pool = Array.from({ length: 128 }, () => factory(index, level, random)).filter(question => !selected.has(quizQuestionKey(question)))
+    const question = pickFreshQuestions(pool, { history, moduleId: `quiz-${normalizedAge}`, keyOf: quizQuestionKey, size: 1, seed: hashSeed(`${seed}:${index}`) })[0]
+    selected.add(quizQuestionKey(question))
+    return question
+  }).map(question => ({
     ...question,
     options: [...new Set(question.options.map(String))],
     answer: String(question.answer),

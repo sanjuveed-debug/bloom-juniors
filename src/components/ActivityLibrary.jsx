@@ -53,7 +53,7 @@ export default function ActivityLibrary({ ageGroup, progress, onLaunch, onHome, 
         {activities.map(item => <article className="child-activity" key={item.id}>
           <button className="activity-library-open" aria-label={`Play ${item.label}`} onClick={() => leave(() => onLaunch(item.id))}>
             <div className="child-tile-art"><ActivityArtwork id={item.id} /></div>
-            <div className="child-tile-label"><h2>{item.label}</h2><span>{item.id==='bumi-missions'?`${getMissionTrail(progress,ageGroup).completed} of 18 missions explored. ${IDEAS[item.id]}`:IDEAS[item.id]}</span></div>
+            <div className="child-tile-label"><h2>{item.label}</h2><span>{item.id==='bumi-missions'?`${getMissionTrail(progress,ageGroup).completed} of ${getMissionTrail(progress,ageGroup).total} missions explored. ${IDEAS[item.id]}`:IDEAS[item.id]}</span></div>
           </button>
           <button className="activity-library-hear" aria-label={`Hear about ${item.label}`} onClick={() => { primeSpeech(); speak(`${item.label}. ${IDEAS[item.id]} Tap the picture to play.`) }}>Hear <span aria-hidden="true">♫</span></button>
         </article>)}

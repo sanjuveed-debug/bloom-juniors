@@ -1,3 +1,7 @@
+import { balloonVariants } from '../utils/legacyPracticeContent.js'
+import { pickFreshQuestions, recordLearning } from '../utils/learningHistory.js'
+import { useQuestionHistory } from '../hooks/useQuestionHistory.js'
+import QuestionFreshness from '../components/QuestionFreshness.jsx'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import confetti from '../lib/celebrate.js'
@@ -974,15 +978,17 @@ function MemoryMission({ theme, profileName, speak, onBack, onComplete, level = 
   )
 }
 
-function BalloonBurst({ theme, profileName, speak, onBack, onComplete }) {
+function BalloonBurst({ theme, profileName, speak, onBack, onComplete, progress, onUpdateProgress }) {
+  const [waves] = useState(() => pickFreshQuestions(balloonVariants(BALLOON_WAVES), { history: progress?.learningHistory, moduleId: 'arcade-balloons', size: 4, seed: Date.now() }))
   const [waveIndex, setWaveIndex] = useState(0)
   const [poppedIds, setPoppedIds] = useState([])
   const [mistakes, setMistakes] = useState(0)
   const [mistakesByWave, setMistakesByWave] = useState({})
   const [waveComplete, setWaveComplete] = useState(false)
   const [wrongId, setWrongId] = useState(null)
-  const wave = BALLOON_WAVES[waveIndex]
-  const totalTargets = BALLOON_WAVES.reduce((sum, item) => sum + item.balloons.filter(balloon => balloon.correct).length, 0)
+  const wave = waves[waveIndex]
+  useQuestionHistory('arcade-balloons', wave.id, onUpdateProgress)
+  const totalTargets = waves.reduce((sum, item) => sum + item.balloons.filter(balloon => balloon.correct).length, 0)
 
   useEffect(() => {
     setPoppedIds([])
@@ -1006,7 +1012,7 @@ function BalloonBurst({ theme, profileName, speak, onBack, onComplete }) {
 
       const targetCount = wave.balloons.filter(item => item.correct).length
       if (nextPopped.length === targetCount) {
-        if (waveIndex === BALLOON_WAVES.length - 1) {
+        if (waveIndex === waves.length - 1) {
           speak(`Amazing ${profileName || 'superstar'}! You burst every right balloon!`, { mood: 'celebrate' })
         } else {
           speak('Wave clear! Another one is floating in.', { mood: 'celebrate' })
@@ -1026,18 +1032,18 @@ function BalloonBurst({ theme, profileName, speak, onBack, onComplete }) {
     setTimeout(() => setWrongId(null), 360)
   }, [poppedIds, profileName, speak, wave, waveComplete, waveIndex])
 
-  const totalCorrect = BALLOON_WAVES
+  const totalCorrect = waves
     .slice(0, waveIndex)
     .reduce((sum, item) => sum + item.balloons.filter(balloon => balloon.correct).length, 0) + poppedIds.length
 
   const finishedAllWaves =
-    waveIndex === BALLOON_WAVES.length - 1 &&
+    waveIndex === waves.length - 1 &&
     poppedIds.length === wave.balloons.filter(balloon => balloon.correct).length
 
   if (finishedAllWaves) {
     const accuracy = (totalTargets + mistakes) > 0 ? Math.round((totalTargets / (totalTargets + mistakes)) * 100) : 0
     const stars = getBalloonReward(accuracy)
-    const struggles = BALLOON_WAVES
+    const struggles = waves
       .filter(item => (mistakesByWave[item.id] || 0) >= 2)
       .map(item => item.title)
 
@@ -1109,8 +1115,9 @@ function BalloonBurst({ theme, profileName, speak, onBack, onComplete }) {
         title="Balloon Burst"
         subtitle={wave.prompt}
         onBack={onBack}
-        badge={`${waveIndex + 1}/${BALLOON_WAVES.length}`}
+        badge={`${waveIndex + 1}/${waves.length}`}
       />
+      <QuestionFreshness progress={progress} moduleId="arcade-balloons" ids={waves.map(item => item.id)} />
 
       <div className="px-4">
         <div
@@ -2012,8 +2019,8 @@ function InventorBlocks({ theme, profileName, speak, onBack, onComplete }) {
 const SHADOW_POOL = ['🦋', '🐘', '🦒', '🐙', '🦀', '🐢', '🦜', '🐳', '🦔', '🐊', '🦓', '🐝']
 const SHADOW_ROUNDS = [3, 4, 4]
 
-function buildShadowRound(pairCount) {
-  const pool = [...SHADOW_POOL].sort(() => Math.random() - 0.5).slice(0, pairCount)
+function buildShadowRound(pairCount, history) {
+  const pool = pickFreshQuestions(SHADOW_POOL, { history, moduleId: 'arcade-shadow', size: pairCount, seed: Date.now() })
   const shuffle = (a) => [...a].sort(() => Math.random() - 0.5)
   return {
     animals: shuffle(pool.map(e => ({ id: e, emoji: e }))),
@@ -2021,11 +2028,18 @@ function buildShadowRound(pairCount) {
   }
 }
 
-function ShadowMatch({ theme, profileName, speak, onBack, onComplete, level = 1 }) {
+function ShadowMatch({ theme, profileName, speak, onBack, onComplete, level = 1, progress, onUpdateProgress }) {
   // Higher levels add more pairs per round (capped at 6 per column)
   const [rounds] = useState(() => SHADOW_ROUNDS.map(n => Math.min(6, n + Math.min(2, level - 1))))
   const [roundIdx, setRoundIdx] = useState(0)
-  const [board, setBoard] = useState(() => buildShadowRound(Math.min(6, SHADOW_ROUNDS[0] + Math.min(2, level - 1))))
+  const [board, setBoard] = useState(() => buildShadowRound(rounds[0], progress?.learningHistory))
+  const historyRef = useRef(progress?.learningHistory)
+  historyRef.current = progress?.learningHistory
+  const updateRef = useRef(onUpdateProgress)
+  updateRef.current = onUpdateProgress
+  useEffect(() => {
+    updateRef.current?.(p => board.animals.reduce((next, item) => recordLearning(next, 'arcade-shadow', item.id), p))
+  }, [board])
   const [matched, setMatched] = useState(new Set())
   const [selAnimal, setSelAnimal] = useState(null)
   const [selShadow, setSelShadow] = useState(null)
@@ -2053,7 +2067,7 @@ function ShadowMatch({ theme, profileName, speak, onBack, onComplete, level = 1 
           speak('Round complete! Here comes a trickier one!', { mood: 'celebrate' })
           setTimeout(() => {
             setRoundIdx(r => r + 1)
-            setBoard(buildShadowRound(rounds[roundIdx + 1]))
+            setBoard(buildShadowRound(rounds[roundIdx + 1], historyRef.current))
             setMatched(new Set())
           }, 1200)
         }
@@ -2104,6 +2118,7 @@ function ShadowMatch({ theme, profileName, speak, onBack, onComplete, level = 1 
       <ArcadeHeader theme={{ ...theme, card: 'rgba(255,255,255,0.12)', text: 'white' }}
         title="Shadow Match" subtitle={`Round ${roundIdx + 1} of ${rounds.length}`} onBack={onBack}
         badge={`${matched.size}/${rounds[roundIdx]}`} />
+      <QuestionFreshness progress={progress} moduleId="arcade-shadow" ids={board.animals.map(item => item.id)} />
 
       <div className="px-5 pt-2 grid grid-cols-2 gap-5">
         <div className="flex flex-col gap-3">
@@ -2151,11 +2166,15 @@ function ShadowMatch({ theme, profileName, speak, onBack, onComplete, level = 1 
 // ── Rocket Count ──────────────────────────────────────────────────────────────
 const ROCKET_ROUNDS = 5
 
-function RocketCount({ theme, profileName, speak, onBack, onComplete, level = 1 }) {
+function RocketCount({ theme, profileName, speak, onBack, onComplete, level = 1, progress, onUpdateProgress }) {
   // Higher levels ask for bigger counts (never above the 12-star grid)
   const levelBoost = Math.min(3, level - 1)
   const [round, setRound] = useState(1)
-  const [target, setTarget] = useState(() => Math.floor(Math.random() * (4 + Math.min(3, level - 1))) + 3)
+  const historyRef = useRef(progress?.learningHistory)
+  historyRef.current = progress?.learningHistory
+  const nextTarget = count => pickFreshQuestions(Array.from({ length: count }, (_, i) => i + 3), { history: historyRef.current, moduleId: 'arcade-rocket', size: 1, seed: Date.now() })[0]
+  const [target, setTarget] = useState(() => nextTarget(4 + levelBoost))
+  useQuestionHistory('arcade-rocket', target, onUpdateProgress)
   const [loaded, setLoaded] = useState(new Set())
   const [phase, setPhase] = useState('count') // count | launching | done
   const [correctRounds, setCorrectRounds] = useState(0)
@@ -2189,7 +2208,7 @@ function RocketCount({ theme, profileName, speak, onBack, onComplete, level = 1 
         if (round >= ROCKET_ROUNDS) setPhase('done')
         else {
           setRound(r => r + 1)
-          setTarget(Math.floor(Math.random() * Math.min(4 + round + levelBoost, 10)) + 3)
+          setTarget(nextTarget(Math.min(4 + round + levelBoost, 10)))
           setLoaded(new Set())
           setPhase('count')
         }
@@ -2228,6 +2247,7 @@ function RocketCount({ theme, profileName, speak, onBack, onComplete, level = 1 
       <ArcadeHeader theme={{ ...theme, card: 'rgba(255,255,255,0.12)', text: 'white' }}
         title="Rocket Count" subtitle={`Launch ${round} of ${ROCKET_ROUNDS}`} onBack={onBack}
         badge={`⭐ ${loaded.size}`} />
+      <QuestionFreshness progress={progress} moduleId="arcade-rocket" ids={[target]} />
 
       <div className="text-center px-6 mt-1">
         <p className="font-bubble text-white text-2xl">Load exactly <span style={{ color: '#FACC15' }}>{target}</span> stars!</p>
@@ -2349,12 +2369,14 @@ export default function GameArcade({ avatar, progress, profileName, onAddStars, 
   }
 
   if (activeGame === 'quiz') {
-    return <BloomQuizShow ageGroup="early" profileName={profileName} played={getArcadeLevel(progress, 'quiz') - 1} onBack={() => setActiveGame(null)} onComplete={handleGameComplete} />
+    return <BloomQuizShow progress={progress} update={onUpdateProgress} ageGroup="early" profileName={profileName} played={getArcadeLevel(progress, 'quiz') - 1} onBack={() => setActiveGame(null)} onComplete={handleGameComplete} />
   }
 
   if (activeGame === 'balloon') {
     return (
       <BalloonBurst
+        progress={progress}
+        onUpdateProgress={onUpdateProgress}
         theme={theme}
         profileName={profileName}
         speak={speak}
@@ -2392,6 +2414,8 @@ export default function GameArcade({ avatar, progress, profileName, onAddStars, 
   if (activeGame === 'shadow') {
     return (
       <ShadowMatch
+        progress={progress}
+        onUpdateProgress={onUpdateProgress}
         theme={theme}
         profileName={profileName}
         speak={speak}
@@ -2405,6 +2429,8 @@ export default function GameArcade({ avatar, progress, profileName, onAddStars, 
   if (activeGame === 'rocket') {
     return (
       <RocketCount
+        progress={progress}
+        onUpdateProgress={onUpdateProgress}
         theme={theme}
         profileName={profileName}
         speak={speak}

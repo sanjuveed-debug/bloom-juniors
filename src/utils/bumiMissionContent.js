@@ -1,5 +1,6 @@
 import { questionSignature } from './adaptiveLearning.js'
 import { seededShuffle } from './seededRandom.js'
+import { NEXT_MISSION_TITLES, getMissionExpansion } from './bumiMissionExpansion.js'
 const AGES = ['toddler', 'early', 'junior']
 const THEMES = ['bridge', 'garden', 'rescue', 'words', 'sharing', 'night']
 const TITLES = {
@@ -10,7 +11,9 @@ const TITLES = {
   sharing: ['The woodland picnic', 'The hungry explorers', 'The festival baskets'],
   night: ['Bumi loses the light', 'The shadow puppet show', 'The window mystery'],
 }
-export const BUMI_MISSION_IDS = AGES.flatMap(age => [0,1,2].flatMap(chapter => THEMES.map(theme => `mission-${age}-${theme}-${chapter}`)))
+export const BUMI_CHAPTER_COUNT = 6
+for(const theme of THEMES)TITLES[theme].push(...NEXT_MISSION_TITLES[theme])
+export const BUMI_MISSION_IDS = AGES.flatMap(age => Array.from({length:BUMI_CHAPTER_COUNT},(_,chapter)=>THEMES.map(theme => `mission-${age}-${theme}-${chapter}`)).flat())
 export const missionIdsFor = age => BUMI_MISSION_IDS.filter(id => id.startsWith(`mission-${age}-`))
 export const isBumiMission = id => BUMI_MISSION_IDS.includes(id)
 export function getBumiMissionInfo(id) {
@@ -48,7 +51,9 @@ export function getBumiMission(id, level = 1) {
   const n = (tiny ? 2 : junior ? 5 : 3) + chapter + Math.min(2, Math.max(0,level-1))
   const people = tiny ? 2 : junior ? 4 : 3
   let rounds, intro, home, picture
-  if (theme === 'bridge') {
+  if(chapter>=3) {
+    ({rounds,intro,home,picture}=getMissionExpansion(age,theme,chapter-3,level,{choose,count,order,word}))
+  } else if (theme === 'bridge') {
     picture='🌉'; intro='Pip is waiting beside a stream. Bumi has a plan: a safe bridge, one piece at a time.'
     home='With a grown-up, use blocks to bridge a gap between two books. Which shapes make a steady base?'
     rounds=[count(`The gap needs ${n} stepping stones. Put ${n} stones in the bridge.`,n,'🪨',`Each stone fills one space. ${n} stones make this crossing.`),choose('Which shape will sit flat as a bridge support?',['A cube','A ball'],'A cube','A cube has flat faces. A ball can roll.','Look for a flat face.',{picture:'🧊 ⚽'}),count(`Bumi has ${n} stones, but needs ${n+1}. How many more?`,1,'🪨',`${n} and one more make ${n+1}.`,{display:`${'🪨'.repeat(n)} + ?`})]

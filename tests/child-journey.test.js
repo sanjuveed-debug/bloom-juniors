@@ -84,7 +84,7 @@ test('finishing the first trail offers new missions without silently repeating o
   const finished = getChildJourney(p, 'toddler')
   assert.equal(finished.current.id, 'mission-toddler-bridge-0')
   assert.equal(finished.completed, 0)
-  assert.equal(finished.total,18)
+  assert.equal(finished.total,36)
 })
 
 test('completion preview uses the same unique discoveries and next stop as Home', () => {

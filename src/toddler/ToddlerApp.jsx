@@ -1555,7 +1555,7 @@ export default function ToddlerApp({ profileId, profileName, profileAgeGroup, on
     fruits:    <ToddlerChoiceModule progress={progress} update={update} moduleId="fruits" played={progress.fruits?.played || 0} onDone={(s, t, evidence) => handleModuleDone('fruits', s, t, evidence)} onBack={goHome} />,
     bodyparts: <ToddlerChoiceModule progress={progress} update={update} moduleId="bodyparts" played={progress.bodyparts?.played || 0} onDone={(s, t, evidence) => handleModuleDone('bodyparts', s, t, evidence)} onBack={goHome} />,
     alphabet:  <ToddlerChoiceModule progress={progress} update={update} moduleId="alphabet" played={progress.alphabet?.played || 0} onDone={(s, t, evidence) => handleModuleDone('alphabet', s, t, evidence)} onBack={goHome} />,
-    quizshow:  <BloomQuizShow ageGroup="toddler" profileName={profileName} played={progress.quizshow?.played || 0} onBack={goHome} onComplete={({ correct, total }) => { handleModuleDone('quizshow', correct, total, { suppressCompletionModal: true }); goHome() }} />,
+    quizshow:  <BloomQuizShow progress={progress} update={update} ageGroup="toddler" profileName={profileName} played={progress.quizshow?.played || 0} onBack={goHome} onComplete={({ correct, total }) => { handleModuleDone('quizshow', correct, total, { suppressCompletionModal: true }); goHome() }} />,
   }
 
   if (moduleMap[screen]) {
