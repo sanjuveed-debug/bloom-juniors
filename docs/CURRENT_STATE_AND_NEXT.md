@@ -18,6 +18,14 @@ filters, stale response handling, error/retry, campaign guards and mobile/deskto
 layout. Production build passes. Live signed-in success still needs verification;
 performance reproduction alone does not establish the production failure cause.
 
+Published source `d76750b` to production `4d9cbbd6` at
+https://4d9cbbd6.bloom-juniors.pages.dev / https://bloomjuniors.com.
+The Functions bundle contains the report change; public app assets are unchanged
+and byte-for-byte live checks pass. Anonymous report access remains 401. Founder
+was asked to Retry after deployment; signed-in success is pending. A local
+sanitized runtime stream records only endpoint path, HTTP status, runtime outcome,
+CPU time and exception details, excluding headers and family records.
+
 ## Login and unlock action visibility - 2026-12-04
 
 Founder screenshots showed the full number keypad pushing Unlock and Log In
