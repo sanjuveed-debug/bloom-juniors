@@ -76,6 +76,12 @@ now reads a synthetic table and Auth page and rejects a 302 without following.
 794 unit tests pass, including manual-mode/redirect rejection. Diagnostic matching
 now recognizes only "Invalid founder" validation errors as identity failures.
 
+Root-fix source `ea2eb8b` is live as production `82a5c4b8` at
+https://82a5c4b8.bloom-juniors.pages.dev / https://bloomjuniors.com. Build,
+live bundle and anonymous 401 checks pass. No campaign was sent or family record
+changed. The runtime stream targets this deployment. Founder was asked for the
+final signed-in Retry; do not claim observed restoration until its result arrives.
+
 ## Login and unlock action visibility - 2026-12-04
 
 Founder screenshots showed the full number keypad pushing Unlock and Log In
