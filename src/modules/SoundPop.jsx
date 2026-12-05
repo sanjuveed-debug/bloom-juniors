@@ -15,6 +15,7 @@ import { questionSignature, getSkillJourney } from '../utils/adaptiveLearning'
 import { pickFreshQuestions } from '../utils/learningHistory.js'
 import { useQuestionHistory } from '../hooks/useQuestionHistory.js'
 import QuestionFreshness from '../components/QuestionFreshness.jsx'
+import BlendPicture from '../components/BlendPicture.jsx'
 import { useVisibilityTimers } from '../hooks/useVisibilityTimers'
 
 // ── RWI-aligned phonics sound bank ────────────────────────────────────────────
@@ -1544,12 +1545,12 @@ export default function SoundPop({ avatar, progress, onAddStars, onBack, profile
                     key={`${blendRound}-${opt.word}`}
                     data-blend-option={opt.word}
                     aria-label={`Picture ${opt.word}`}
-                    initial={{ scale: 0 }}
+                    initial={false}
                     animate={showWin ? { scale: [1, 1.25, 1.1] } : { scale: 1 }}
                     whileTap={{ scale: blendPhase === 'pick' ? 0.9 : 1 }}
                     onClick={() => handleBlendPick(opt)}
-                    disabled={blendPhase !== 'pick'}
-                    className="rounded-3xl flex flex-col items-center justify-center shadow-lg py-4"
+                    disabled={blendPhase !== 'pick' || blendPicked !== null}
+                    className="min-w-0 min-h-32 rounded-3xl flex flex-col items-center justify-center gap-2 shadow-lg px-1 py-3"
                     style={{
                       background: showWin ? '#22C55E' : isPicked && !isCorrect ? '#EF4444' : theme.card,
                       border: `3px solid ${showWin ? '#16A34A' : isPicked && !isCorrect ? '#DC2626' : theme.secondary}`,
@@ -1557,14 +1558,15 @@ export default function SoundPop({ avatar, progress, onAddStars, onBack, profile
                       transition: 'background 0.25s, opacity 0.25s',
                     }}
                   >
-                    <span style={{ fontSize: 44 }}>{opt.emoji}</span>
-                    {showWin && <span className="font-bubble text-white text-lg mt-1">{blendWord.word}</span>}
+                    <BlendPicture word={opt.word} />
+                    <span className="font-bubble text-base" style={{color:showWin?'white':theme.text}}>{opt.word}</span>
                     {isPicked && !isCorrect && <span className="text-xl mt-1">❌</span>}
                   </motion.button>
                 )
               })}
             </div>
           )}
+          {blendPhase === 'pick' && blendPicked !== null && blendPicked !== blendWord.word && <p role="status" className="px-4 py-3 text-center font-round font-bold" style={{color:theme.text}}>Try again. Listen to the word, then choose a picture.</p>}
         </div>
 
       </div>

@@ -330,7 +330,7 @@ export function useProfiles(localOwnerId = null) {
   const deleteProfile = useCallback((id) => {
     const owner = ownerRef.current
     if (isSupabaseConfigured && !recordProfileDeletion(owner, id)) {
-      reportSyncError('This device could not retain the deletion request. The profile has been kept; free some storage and try again.')
+      reportSyncError('This device could not retain the deletion request. The profile has been kept; free some storage and try again.', { urgent: true })
       return false
     }
     setProfiles(prev => {

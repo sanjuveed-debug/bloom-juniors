@@ -37,7 +37,7 @@ function loadOutbox(profileId) {
   try { return JSON.parse(localStorage.getItem(getOutboxKey(profileId)) || 'null') } catch { return null }
 }
 function saveOutbox(profileId, data) {
-  try { localStorage.setItem(getOutboxKey(profileId), JSON.stringify(data)) } catch { reportSyncError('This device could not retain the pending backup. Keep this tab open until your connection returns.') }
+  try { localStorage.setItem(getOutboxKey(profileId), JSON.stringify(data)) } catch { reportSyncError('This device could not retain the pending backup. Keep this tab open until your connection returns.', { urgent: true }) }
 }
 function clearOutbox(profileId, acknowledged) {
   const stored = loadOutbox(profileId)
@@ -208,7 +208,7 @@ export function loadStoredForProfile(profileId) {
 }
 
 function saveForProfile(profileId, data) {
-  try { localStorage.setItem(getStorageKey(profileId), JSON.stringify(data)) } catch { reportSyncError('This device could not save progress. Keep this tab open while we try the cloud backup.') }
+  try { localStorage.setItem(getStorageKey(profileId), JSON.stringify(data)) } catch { reportSyncError('This device could not save progress. Keep this tab open while we try the cloud backup.', { urgent: true }) }
 }
 
 // ── Hook ─────────────────────────────────────────────────────────────────────

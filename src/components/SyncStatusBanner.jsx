@@ -1,12 +1,17 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { SYNC_ERROR_EVENT, SYNC_OK_EVENT } from '../utils/syncStatus.js'
 
 export default function SyncStatusBanner() {
-  const [message, setMessage] = useState('')
+  const [notice, setNotice] = useState(null)
+  const dismissed = useRef(false)
 
   useEffect(() => {
-    const onError = (e) => setMessage(e.detail?.message || 'Progress saved on this device. We\'ll back it up to the cloud when your connection returns.')
-    const onOk = () => setMessage('')
+    const onError = (e) => {
+      const urgent = e.detail?.urgent === true
+      if (!urgent && dismissed.current) return
+      setNotice(previous => previous?.urgent && !urgent ? previous : { message: e.detail?.message || 'Cloud backup is waiting. A parent can check the connection or sign in again.', urgent })
+    }
+    const onOk = () => { dismissed.current = false; setNotice(null) }
     window.addEventListener(SYNC_ERROR_EVENT, onError)
     window.addEventListener(SYNC_OK_EVENT, onOk)
     return () => {
@@ -15,23 +20,20 @@ export default function SyncStatusBanner() {
     }
   }, [])
 
-  if (!message) return null
+  if (!notice) return null
 
   return (
-    <div className="pointer-events-none fixed left-3 right-3 top-[calc(env(safe-area-inset-top,0px)+0.75rem)] z-[200] flex justify-center">
-      <div className="pointer-events-auto max-w-md rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 shadow-xl">
-        <div className="flex items-start gap-3">
-          <span className="text-lg" aria-hidden="true">☁️</span>
-          <p className="flex-1 font-round text-sm font-bold leading-5 text-amber-900">{message}</p>
+    <aside data-testid="sync-status" role={notice.urgent ? 'alert' : 'status'} className="border-b border-amber-200 bg-amber-50 px-3 py-2 text-amber-900">
+        <div className="mx-auto flex max-w-3xl items-start gap-3">
+          {notice.urgent ? <p className="flex-1 font-round text-sm font-bold leading-5">{notice.message}</p> : <details className="min-w-0 flex-1 font-round text-sm"><summary className="cursor-pointer font-bold">For parents: cloud backup pending</summary><p className="mt-2">{notice.message}</p></details>}
           <button
             type="button"
-            onClick={() => setMessage('')}
-            className="shrink-0 rounded-full px-2 py-1 font-round text-xs font-black uppercase tracking-wide text-amber-800"
+            onClick={() => { dismissed.current = true; setNotice(null) }}
+            className="min-h-11 shrink-0 rounded-full px-3 font-round text-xs font-black text-amber-800"
           >
             Close
           </button>
-        </div>
       </div>
-    </div>
+    </aside>
   )
 }
