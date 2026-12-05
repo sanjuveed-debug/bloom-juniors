@@ -1,5 +1,46 @@
 # Bloom Juniors: Current State and Next
 
+## Reported tablet failures and independent Claude audit - 2026-12-05
+
+Founder supplied iPad photos: recurring cloud-backup notice/Close interrupted
+number bonds, and Sound Buttons asked for van with no visible van. Founder
+clarified the maths complaint was the notice; maths mechanics were not changed.
+They requested an independent complete child/user audit by Claude, beyond the
+limited flows we had checked. Prompt: docs/CLAUDE_END_TO_END_TESTING_PROMPT.md.
+It requires an inventory/coverage denominator, independent child-first use,
+all finite picture banks, real narration, failures and saved progress, evidence
+per issue, iPad Safari priority and explicit untested/blocked boundaries. Claude
+has not been run by this agent; give that file to Claude Code in this repository.
+
+Source 96b8900 is pushed and deployed as 1bcd912c at
+https://1bcd912c.bloom-juniors.pages.dev / https://bloomjuniors.com.
+Sound Buttons now uses 32 bundled SVG drawings with visible word labels for all
+targets/distractors; no emoji-font or image-download dependency. Removed the
+zero-scale entrance on answer cards. A retry test found cards looked tappable
+while their handlers ignored input during feedback: they now disable visibly
+until retry is ready, with written retry feedback. Scoring rules are unchanged.
+
+SyncStatusBanner is an ordinary-flow parent disclosure, not a fixed overlay.
+Dismissing ordinary cloud-backup errors suppresses repeats until sync succeeds.
+Local progress/outbox/deletion persistence failures explicitly send urgent
+alerts, which bypass dismissal and cannot be replaced by a routine cloud error.
+Cloud retry/outbox logic remains unchanged; this does not establish or repair
+the cause of the founder's actual cloud-backup failure.
+
+803 unit tests pass. verify-tablet-picture-sync.mjs tests real components and
+local progress at 1024x768, 768x1024 and 390x844: all 32 SVGs rasterize with fonts
+blocked; visible van, wrong-answer retry, correct selection and next round work;
+notice dismissal survives 30 errors; maths input responds; urgent alerts remain
+visible. Synthetic screenshots include tmp/tablet-van-1024.png and the whole
+picture sheet. Production build, seven guest entries and parent setup pass;
+test fixtures excluded, live guest assets match and founder anonymous read is
+401. No family accounts/records changed. Dev/preview servers are stopped.
+
+Limits: Chromium touch/tablet emulation only; WebKit is not installed, physical
+iPad Safari and real narration were not tested. SVG paint checks do not prove
+every drawing is recognisable to a child. The independent whole-app audit is
+still pending; do not report these focused checks as complete app validation.
+
 ## Fresh content expansion and older-game memory - 2026-12-04
 
 Source 29a1ad4 is pushed to feature/design-principles-20260911 and deployed as
