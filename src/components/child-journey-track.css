@@ -57,3 +57,5 @@
  .tiny-page .tiny-bottom button span{display:inline;margin-right:7px;font-size:18px}
  .tiny-page:has(.bloom-trail),.market-page:has(.bloom-trail){padding-bottom:78px}
 }
+
+.bloom-trail-title p[data-testid=saved-discoveries]{font-size:12px;line-height:1.3;letter-spacing:0;text-transform:none;margin-top:6px;max-width:260px}

@@ -46,7 +46,7 @@ export function getChildJourney(progress = {}, ageGroup = 'early', activities = 
   const completedPractice=sessions.filter(session=>catalogIds.has(session.module)).length
   const legacyPlays=FOUNDATION_MODULE_CATALOG[age].reduce((sum,module)=>sum+Math.max(0,Number(progress[module.id]?.played)||0),0)
   const missions=getMissionTrail(progress,age)
-  if(missions.stops.some(stop=>stop.resuming||stop.done)||!resume&&(stops.every(stop=>stop.done)||Math.max(completedPractice,legacyPlays)>=3))return missions
+  if(missions.stops.some(stop=>stop.resuming||stop.done)||!resume&&(stops.every(stop=>stop.done)||Math.max(completedPractice,legacyPlays)>=3))return {...missions,previouslyExplored:stops.filter(stop=>stop.done).length}
   const current = resume ? { ...describe(resume.id), note: resume.note, resuming: true } : stops.find(stop => !stop.done) || null
   if (current && !current.resuming) {
     const saved = current.id === 'tiny-picnic' ? normalizeCollection(progress.collectionAdventures?.tiny, 'tiny')

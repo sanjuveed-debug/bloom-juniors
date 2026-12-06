@@ -95,3 +95,15 @@ test('completion preview uses the same unique discoveries and next stop as Home'
   assert.equal(summary.total, 8)
   assert.equal(summary.nextTitle, 'Counting Falls')
 })
+
+test('entering the new mission trail retains the count of earlier completed discoveries',()=>{
+  for(const [age,modules]of [['early',['phonics','math','shapes']],['toddler',['alphabet','colours','animals']],['junior',['reading','timestables','spelling']]]){
+    const p={sessions:modules.map((module,index)=>({module,date:100+index}))}
+    const trail=getChildJourney(p,age)
+    assert.equal(trail.previouslyExplored,3)
+    assert.equal(trail.completed,0)
+    assert.equal(trail.chapter,'Bumi’s next adventures')
+    assert.ok(trail.current.id.startsWith('mission-'))
+    assert.equal(p.sessions.length,3)
+  }
+})

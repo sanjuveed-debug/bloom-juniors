@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import BloomLogo from './BloomLogo.jsx'
 import ActivityArtwork from './ActivityArtwork.jsx'
 import YaagviCharacter from './YaagviCharacter.jsx'
@@ -32,7 +32,8 @@ const IDEAS = {
 export default function ActivityLibrary({ ageGroup, progress, onLaunch, onHome, onGuided, onParents }) {
   const { speak, stopSpeaking, primeSpeech } = useSpeech()
   const heading = useRef(null)
-  useEffect(() => { heading.current?.focus({ preventScroll: true }) }, [])
+  const [page, setPage] = useState(0)
+  useEffect(() => { heading.current?.focus({ preventScroll: true }); window.scrollTo(0, 0) }, [page])
   const activities = [{id:'bumi-missions',label:'Bumi’s next adventures'},...FOUNDATION_MODULE_CATALOG[ageGroup].filter(item => !item.sensitive ||
     isFaithContentAvailable(progress))]
   const leave = action => { stopSpeaking(); action() }
@@ -50,7 +51,7 @@ export default function ActivityLibrary({ ageGroup, progress, onLaunch, onHome, 
         <div aria-hidden="true"><YaagviCharacter state="wave" autoIdle={1600} size={100} /></div>
       </div>
       <div className="child-library">
-        {activities.map(item => <article className="child-activity" key={item.id}>
+        {activities.slice(page * 6, (page + 1) * 6).map(item => <article className="child-activity" key={item.id}>
           <button className="activity-library-open" aria-label={`Play ${item.label}`} onClick={() => leave(() => onLaunch(item.id))}>
             <div className="child-tile-art"><ActivityArtwork id={item.id} /></div>
             <div className="child-tile-label"><h2>{item.label}</h2><span>{item.id==='bumi-missions'?`${getMissionTrail(progress,ageGroup).completed} of ${getMissionTrail(progress,ageGroup).total} missions explored. ${IDEAS[item.id]}`:IDEAS[item.id]}</span></div>
@@ -58,6 +59,7 @@ export default function ActivityLibrary({ ageGroup, progress, onLaunch, onHome, 
           <button className="activity-library-hear" aria-label={`Hear about ${item.label}`} onClick={() => { primeSpeech(); speak(`${item.label}. ${IDEAS[item.id]} Tap the picture to play.`) }}>Hear <span aria-hidden="true">♫</span></button>
         </article>)}
       </div>
+      <nav className="child-explore-pages" aria-label="Activity pages"><button disabled={page === 0} onClick={() => setPage(p => p - 1)}>Previous pictures</button><span>{page + 1} / {Math.ceil(activities.length / 6)}</span><button disabled={(page + 1) * 6 >= activities.length} onClick={() => setPage(p => p + 1)}>More pictures</button></nav>
       <div className="activity-library-guided"><p>Want a path to follow, maps and more games?</p><button onClick={() => leave(onGuided)}>Guided adventures <span aria-hidden="true">→</span></button></div>
     </main>
   </div>

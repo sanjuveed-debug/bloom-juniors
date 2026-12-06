@@ -51,3 +51,5 @@ export default function ShadowDiscovery({ progress = {}, update, onBack, guest =
     </section>
   </main>
 }
+
+import './compact-discovery.css'

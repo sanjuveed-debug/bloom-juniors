@@ -61,3 +61,5 @@ export default function FloatDiscovery({ progress = {}, update, onBack, onNext, 
     {drag.ghost && <div className="float-drag-ghost" style={drag.ghost.style}><ObjectArt id={item.id}/></div>}
   </main>
 }
+
+import './compact-discovery.css'

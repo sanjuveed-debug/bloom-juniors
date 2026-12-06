@@ -1,3 +1,4 @@
+import { activityButton } from './activity-page.mjs'
 // Real local Tiny router, synthetic progress and controlled voice; no cloud calls.
 import { chromium, expect } from '@playwright/test'
 import assert from 'node:assert/strict'
@@ -22,7 +23,7 @@ try {
   const open = async () => {
     await page.goto(`${origin}/test-tiny-profile.html`)
     await page.getByRole('button', { name: 'Explore', exact: true }).click()
-    await page.getByRole('button', { name: 'Play Rainbow Garden', exact: true }).click()
+    await (await activityButton(page, 'Play Rainbow Garden')).click()
   }
   const hide = value => page.evaluate(value => {
     Object.defineProperty(document, 'hidden', { configurable: true, value })
@@ -88,7 +89,7 @@ try {
   for (const title of ['Rainbow Garden', 'Shape River', 'Counting Falls', 'Animal Jungle', 'Fruit Orchard', 'Wiggle Meadow', 'Letter Tree']) {
     await page.goto(`${origin}/test-tiny-profile.html`)
     await page.getByRole('button', { name: 'Explore', exact: true }).click()
-    await page.getByRole('button', { name: `Play ${title}`, exact: true }).click()
+    await (await activityButton(page, `Play ${title}`)).click()
     await page.waitForTimeout(700)
     const picture = page.locator('.tiny-choice section > div').first()
     assert.equal(await picture.evaluate(el => el.getAnimations({ subtree: true }).filter(animation => animation.effect.getTiming().iterations === Infinity).length), 0)

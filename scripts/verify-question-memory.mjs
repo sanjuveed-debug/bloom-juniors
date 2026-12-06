@@ -1,3 +1,4 @@
+import { activityButton } from './activity-page.mjs'
 import { chromium, expect } from '@playwright/test'
 import assert from 'node:assert/strict'
 import { applyStoryAdventure } from '../src/utils/storyAdventure.js'
@@ -21,7 +22,7 @@ try{
     const open=async()=>{
       await page.getByRole('button',{name:age==='junior'?/^Explore all subjects/:'Explore',exact:age!=='junior'}).click()
       if(age==='early')await page.getByRole('button',{name:/^All Bloom activities/}).click()
-      await page.getByRole('button',{name:`Play ${label}`,exact:true}).click()
+      await (await activityButton(page,`Play ${label}`)).click()
       if(module==='anatomy')await page.getByRole('button',{name:/Quiz/}).click()
       if(module==='planets'){await page.getByRole('button',{name:/Mercury/}).first().click();await page.getByRole('button',{name:/Quiz Me/}).click()}
       if(module==='junior-spelling')await page.getByRole('button',{name:/Year 3-4/}).click()
@@ -58,7 +59,7 @@ try{
   for(let i=0;i<8;i++)completed=applyStoryAdventure(completed,{type:'NEXT'},1001+i)
   await page.evaluate(story=>{const p=JSON.parse(localStorage.getItem('yaagvi_progress_v1'));p.storyAdventure=story;localStorage.setItem('yaagvi_progress_v1',JSON.stringify(p))},completed.storyAdventure)
   await page.reload();await expect(page.locator('.bloom-trail-start')).toBeVisible()
-  await page.getByRole('button',{name:'Explore',exact:true}).click();await page.getByRole('button',{name:/^All Bloom activities/}).click();await page.getByRole('button',{name:'Play Story Room',exact:true}).click()
+  await page.getByRole('button',{name:'Explore',exact:true}).click();await page.getByRole('button',{name:/^All Bloom activities/}).click();await (await activityButton(page,'Play Story Room')).click()
   await expect(page.getByRole('heading',{name:'Story Room',exact:true})).toBeVisible()
   await expect(page.getByRole('button',{name:'Read Bumi’s shadow story again',exact:true})).toBeVisible()
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true)

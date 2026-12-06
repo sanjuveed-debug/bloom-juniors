@@ -1,3 +1,4 @@
+import { activityButton } from './activity-page.mjs'
 // Synthetic local age routers; no cloud, external requests or live speech.
 import { chromium, expect } from '@playwright/test'
 import assert from 'node:assert/strict'
@@ -28,7 +29,7 @@ try {
       await explore()
       await expect(page.getByRole('heading', { name: 'What shall we try?' })).toBeVisible()
       await expect(page.getByRole('heading', { name: 'What shall we try?' })).toBeFocused()
-      await expect(page.locator('.activity-library-open')).toHaveCount(age === 'tiny' ? 7 : 11)
+      await expect(page.locator('.activity-library-open')).toHaveCount(6)
       assert.deepEqual(await page.evaluate(() => window.heard), [])
       const title = age === 'tiny' ? 'Counting Falls' : 'Times Tables'
       await page.getByRole('button', { name: `Hear about ${title}`, exact: true }).click()
@@ -47,7 +48,7 @@ try {
       await page.evaluate(() => { document.documentElement.style.fontSize = '' })
       await page.setViewportSize({ width: 390, height: 844 })
       if (!returning) await page.screenshot({ path: `tmp/direct-explore-${age}.png`, fullPage: true })
-      await page.getByRole('button', { name: `Play ${title}`, exact: true }).focus()
+      await (await activityButton(page, `Play ${title}`)).focus()
       await page.keyboard.press('Enter')
       await expect(page.locator('.activity-library')).toHaveCount(0)
       await expect(page.getByRole('button', { name: age === 'tiny' ? /Play!/ : /Start mission/ })).toHaveCount(0)
@@ -114,7 +115,7 @@ try {
           for (const hideSacred of [true, false]) {
             await page.evaluate(hideSacred => { const saved = JSON.parse(localStorage.getItem('yaagvi_progress_v1')); localStorage.setItem('yaagvi_progress_v1', JSON.stringify({ ...saved, hideSacred })) }, hideSacred)
             await page.goto(`${fixture}?target=spirituality`)
-            await expect(page.getByRole('status')).toHaveText('Loading your saved choices...')
+            await expect(page.getByRole('status')).toHaveText('Bumi is finding your saved place...')
             await expect(page.getByText('World Faiths', { exact: true })).toHaveCount(0)
             await page.evaluate(() => window.releaseReviewSettings())
             if (hideSacred) await expect(page.locator('.activity-library')).toBeVisible()

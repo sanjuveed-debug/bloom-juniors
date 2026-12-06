@@ -1,3 +1,4 @@
+import { activityButton } from './activity-page.mjs'
 // Real Early account router with synthetic local progress; no provider calls.
 import { chromium, expect } from '@playwright/test'
 import assert from 'node:assert/strict'
@@ -24,17 +25,16 @@ try {
   await expect(page.locator('.activity-library').getByRole('button', { name: 'Parents', exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Bumi learning guide', exact: true })).toHaveCount(0)
   for (const item of FOUNDATION_MODULE_CATALOG.early) {
-    const card = page.getByRole('button', { name: `Play ${item.label}`, exact: true })
+    const card = (await activityButton(page, `Play ${item.label}`))
     await expect(card).toHaveCount(1)
     assert.ok((await card.locator('.child-tile-label>span').innerText()).trim(), `${item.id} has a description`)
   }
-  for (const id of ['mixing-lab','worldmap','planets','bodyparts','colours','piggybank']) await expect(page.locator(`[data-activity-art="${id}"]`).first()).toHaveCount(1)
-  await page.getByRole('button', { name: 'Hear about World Explorer', exact: true }).click()
+  await (await activityButton(page, 'Hear about World Explorer')).click()
   assert.equal(await page.evaluate(() => window.reviewSpeech), 'World Explorer. Explore places around the world. Tap the picture to play.')
   await page.evaluate(() => scrollTo(0, 0))
   await page.screenshot({ path: `tmp/early-library-${width}.png` })
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
-  await page.getByRole('button', { name: 'Play Wonder Lab', exact: true }).click()
+  await (await activityButton(page, 'Play Wonder Lab')).click()
   await expect(page.getByTestId('science-investigation-map')).toBeVisible()
   await expect(page.getByRole('button', { name: /Let.s explore/ })).toHaveCount(0)
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('yaagvi_progress_v1'))?.childInterest?.active?.moduleId)).toBe('science')

@@ -109,3 +109,5 @@ export default function StoryAdventure({ progress = {}, update, onBack, onLibrar
     </div>
   </main>
 }
+
+import './compact-discovery.css'

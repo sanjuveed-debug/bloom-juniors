@@ -208,7 +208,7 @@ export function loadStoredForProfile(profileId) {
 }
 
 function saveForProfile(profileId, data) {
-  try { localStorage.setItem(getStorageKey(profileId), JSON.stringify(data)) } catch { reportSyncError('This device could not save progress. Keep this tab open while we try the cloud backup.', { urgent: true }) }
+  try { localStorage.setItem(getStorageKey(profileId), JSON.stringify(data)) } catch { reportSyncError('This device could not save progress. Keep this tab open. Progress from this visit may not be kept; ask a grown-up to free some storage.', { urgent: true }) }
 }
 
 // ── Hook ─────────────────────────────────────────────────────────────────────

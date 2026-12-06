@@ -41,6 +41,7 @@
 
 /* ─── Base ──────────────────────────────────────────────────── */
 html { font-size: 16px; -webkit-text-size-adjust: 100% }
+a:focus-visible { outline: 3px solid #a7471c; outline-offset: 4px; border-radius: 4px }
 
 *, *::before, *::after {
   -webkit-tap-highlight-color: transparent;

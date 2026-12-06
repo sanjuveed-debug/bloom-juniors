@@ -1,6 +1,6 @@
-import { COLLECTION_ADVENTURES, getAdventurePath } from '../utils/collectionAdventure.js'
+import { COLLECTION_ADVENTURES } from '../utils/collectionAdventure.js'
 import '../modules/collection-adventure.css'
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import ChildJourneyTrack from './ChildJourneyTrack.jsx'
 import BloomLogo from './BloomLogo.jsx'
 import ActivityArtwork from './ActivityArtwork.jsx'
@@ -9,7 +9,6 @@ import { useSpeech } from '../hooks/useSpeech.js'
 import './simple-child-home.css'
 import { resumeDiscovery } from '../utils/resumeDiscovery.js'
 import { PRACTICE_ACTIVITIES } from '../utils/foundationPractice.js'
-import StoryShadowStage from './StoryShadowStage.jsx'
 import { getActivityHomeIdea } from '../utils/activityHomeIdeas.js'
 
 export const CHILD_ACTIVITIES = [
@@ -52,32 +51,17 @@ function GuestDiscoveriesCard({ profileName, items, status, onKeep, onSkip }) {
 export default function SimpleChildHome({ profileName = 'Explorer', nextId = 'phonics', sessions = [], onLaunch, onParents, onSwitchProfiles, onMoreActivities, connected = false, hasPicnic = false, progress = {}, guestDiscoveries = [], guestImportStatus = '', onKeepGuest, onSkipGuest }) {
   const [tab, setTab] = useState('home')
   const [category, setCategory] = useState('All')
+  const [page, setPage] = useState(0)
+  const exploreHeading = useRef(null)
+  useEffect(() => { if (tab === 'explore') { exploreHeading.current?.focus({preventScroll:true}); window.scrollTo(0,0) } }, [page, category, tab])
   const { speak, stopSpeaking } = useSpeech()
   const activities = CHILD_ACTIVITIES.filter(item => connected || !COLLECTION_ADVENTURES[item.id])
-  const path = getAdventurePath(progress)
   const resume = connected ? resumeDiscovery(progress) : null
   const next = activities.find(item => item.id === (resume?.id || nextId)) || activities[0]
   const discoveries = activities.filter(item => COLLECTION_ADVENTURES[item.id] ? Boolean(progress.collectionAdventures?.[item.id]?.state?.report) : item.id === 'picnic' ? hasPicnic : (item.id === 'story' && progress.storyAdventure?.report) || sessions.some(session => session.module === item.id && !['picnic-first', 'basket-first', 'snacks-first'].includes(session.activityId)))
   const changeTab = value => { stopSpeaking(); setTab(value); window.scrollTo({ top: 0, behavior: 'instant' }) }
+  const choices = activities.filter(item => category === 'All' || item.category === category)
   const launch = (id, guided) => { stopSpeaking(); onLaunch(id, guided) }
-  const storyInvitation = <section className="child-story-invitation" aria-labelledby="child-story-title">
-    <div className="child-story-picture" aria-hidden="true"><StoryShadowStage position={100} preview/></div>
-    <div className="child-story-copy"><p className="child-kicker">BUMI’S LITTLE ADVENTURES · EPISODE 01</p><h2 id="child-story-title">A tiny rabbit. <br/>A GIANT shadow.</h2><p>Step into a little cartoon. Help Bumi solve the mystery.</p><button className="child-start" onClick={() => launch('story', false)}>{progress.storyAdventure?.updatedAt && !progress.storyAdventure?.complete ? 'Continue Bumi’s story' : 'Watch & play with Bumi'} <span aria-hidden="true">▷</span></button><span className="child-story-note">Play along, or just watch & listen.</span></div>
-  </section>
-  const invitations = (<section className="child-invitations" aria-labelledby="child-invitation-title">
-          <div className="child-invitation-heading"><h2 id="child-invitation-title">What do you wonder?</h2><p>Pick a picture. Try your idea.</p></div>
-          <div className="child-invitation-grid">{[
-            { id: 'shadow-discovery', title: 'Can I make a giant shadow?', action: 'Try the torch', color: 'blue' },
-            { id: 'word-builder', title: 'Can I build a word?', action: 'Try the letters', color: 'rose' },
-            { id: 'picnic-sharing', title: 'Can we share a picnic?', action: 'Pack with Bumi', color: 'ochre' },
-          ].map(choice => <article key={choice.id} className={`child-invitation ${choice.color}`}>
-            <button className="child-invitation-play" onClick={() => launch(choice.id, false)} aria-label={`${choice.title} ${choice.action}`}>
-              <div className="child-tile-art"><ActivityArtwork id={choice.id}/></div>
-              <h3>{choice.title}</h3><span>{choice.action} <b aria-hidden="true">→</b></span>
-            </button>
-            <button className="child-invitation-hear" aria-label={`Hear: ${choice.title}`} onClick={() => speak(`${choice.title} ${choice.action}. Tap the picture to begin.`)}>♫ Hear the question</button>
-          </article>)}</div>
-        </section>)
   return <div className="child-home">
     <header className="child-header">
       <button className="child-logo" aria-label="Bloom home" onClick={() => changeTab('home')}><BloomLogo/></button>
@@ -94,14 +78,12 @@ export default function SimpleChildHome({ profileName = 'Explorer', nextId = 'ph
         <div className="child-below"><p><span aria-hidden="true">✦</span> One activity is a lovely start. Take your time.</p><button onClick={() => changeTab('explore')}>Choose something else <span aria-hidden="true">↗</span></button></div>
       </>}
       {tab === 'explore' && <>
-        <div className="child-greeting"><div><p className="child-eyebrow">FOLLOW YOUR CURIOSITY</p><h1>What shall we try?</h1><p className="child-subtitle">Pick a picture. Let’s see what happens.</p></div></div>
+        <div className="child-greeting"><div><p className="child-eyebrow">FOLLOW YOUR CURIOSITY</p><h1 ref={exploreHeading} tabIndex={-1}>What shall we try?</h1><p className="child-subtitle">Pick a picture. Let’s see what happens.</p></div></div>
         {onMoreActivities && <button className="child-parent" onClick={onMoreActivities}>All Bloom activities ↗</button>}
-        <div className="child-filters" aria-label="Activity categories">{['All', 'Sounds', 'Numbers', 'Stories', 'Discovery'].map(value => <button key={value} aria-pressed={category === value} onClick={() => setCategory(value)}>{value}</button>)}</div>
-        {category === 'All' && <>{storyInvitation}{invitations}
-          {connected && <nav className="adventure-path" aria-label="Your picnic adventure path">{path.map((step, i) => <button key={step.id} aria-current={next.id === step.id ? 'step' : undefined} onClick={() => launch(step.id, true)}><b>{step.completed ? '✓' : i + 1}</b><span>{activities.find(a => a.id === step.id)?.name}<small>{step.inProgress ? 'Continue exploring' : step.completed ? 'Discover again' : 'Ready to explore'}</small></span></button>)}</nav>}
-        </>}
-        <div className="child-library">{activities.filter(item => category === 'All' || item.category === category).map(item => <button key={item.id} className={`child-activity ${item.color}`} onClick={() => launch(item.id, false)}><div className="child-tile-art"><ActivityArtwork id={item.id}/></div><div className="child-tile-label"><p>{item.category}</p><h2>{item.name}</h2><span>{item.note}</span><b aria-hidden="true">↗</b></div></button>)}</div>
+        <div className="child-filters" aria-label="Activity categories">{['All', 'Sounds', 'Numbers', 'Stories', 'Discovery'].map(value => <button key={value} aria-pressed={category === value} onClick={() => { setCategory(value); setPage(0) }}>{value}</button>)}</div>
+        <div className="child-library">{choices.slice(page * 6, (page + 1) * 6).map(item => <button key={item.id} className={`child-activity ${item.color}`} onClick={() => launch(item.id, false)}><div className="child-tile-art"><ActivityArtwork id={item.id}/></div><div className="child-tile-label"><p>{item.category}</p><h2>{item.name}</h2><span>{item.note}</span><b aria-hidden="true">↗</b></div></button>)}</div>
       </>}
+      {tab === 'explore' && <nav className="child-explore-pages" aria-label="Activity pages"><button disabled={page === 0} onClick={() => setPage(p => p - 1)}>Previous pictures</button><span>{page + 1} / {Math.ceil(choices.length / 6)}</span><button disabled={(page + 1) * 6 >= choices.length} onClick={() => setPage(p => p + 1)}>More pictures</button></nav>}
       {tab === 'discoveries' && <>
         <div className="child-greeting"><div><p className="child-eyebrow">THINGS WE’VE EXPLORED</p><h1>My discoveries</h1><p className="child-subtitle">Little moments worth remembering.</p></div></div>
         {discoveries.length === 0 ? <section className="child-empty"><div className="child-empty-guide"><YaagviCharacter state="point" size="100%"/></div><div><p className="child-kicker">YOUR STORY STARTS HERE</p><h2>What will you discover first?</h2><p>Finish an activity and it will appear here.</p><button className="child-start" onClick={() => launch(next.id, true)}>Try {next.name} <span aria-hidden="true">→</span></button></div></section> : <div className="child-journal">{discoveries.map(item => <article key={item.id}><span className={`child-subject ${item.color}`}>{item.symbol}</span><p className="child-kicker">EXPLORED TOGETHER</p><h2>{item.name}</h2><p>{item.prompt}</p><button onClick={() => launch(item.id, false)}>Explore again →</button></article>)}</div>}

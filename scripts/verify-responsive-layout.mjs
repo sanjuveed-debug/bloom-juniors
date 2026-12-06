@@ -1,3 +1,4 @@
+import { activityButton } from './activity-page.mjs'
 // Synthetic profiles, actual routers, no account/provider calls or permissions.
 import { chromium, expect } from '@playwright/test'
 import assert from 'node:assert/strict'
@@ -66,7 +67,7 @@ try {
       if (activitySizes.has(`${width}x${height}`)) {
         for (const module of FOUNDATION_MODULE_CATALOG[age]) {
           if (module.sensitive) continue
-          const button = page.getByRole('button', { name: `Play ${module.label}`, exact: true })
+          const button = (await activityButton(page, `Play ${module.label}`))
           await button.click()
           await expect(page.locator('.activity-library')).toHaveCount(0)
           if (age === 'early' && module.id === 'story') await expect(page.getByRole('heading', { name: 'Bumi and the Giant Shadow', exact: true })).toBeVisible()

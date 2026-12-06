@@ -66,7 +66,7 @@ export default function MixingLab({ progress = {}, update, onBack, guest = false
     <section className="mix-lab">
       <div className="mix-title"><p>BUMI’S MIXING LAB · AGES 4–6</p><h1>{complete ? 'Five mixes. Five surprises.' : 'What happens when we mix them?'}</h1><p>{complete ? 'Your mixing journal' : `Experiment ${state.round + 1} of ${MIX_TOTAL} · ${state.phase === 'predict' ? 'Make a prediction' : state.phase === 'mix' ? 'Mix and watch' : 'Look what happened'}`}</p></div>
       {!complete && <p className={`mix-shelf mix-shelf-${item.shelf}`}>{item.shelf === 'lab' ? 'LAB SHELF · WATCH ONLY · NOT AT HOME' : 'KITCHEN SHELF · TRY AT HOME WITH A GROWN-UP'}</p>}
-      <div className="mix-guide"><BumiCharacter size={110} state={complete && !openedComplete ? 'celebrate' : state.phase === 'observe' ? settled ? 'nod' : 'wonder' : complete ? 'nod' : 'think'} reactionKey={`${state.round}-${state.phase}-${settled}`} autoIdle={1200} talking={speech.speaking}/><p role="status">{cue}</p></div>
+      <div className="mix-guide"><BumiCharacter size={110} state={complete && !openedComplete ? 'celebrate' : state.phase === 'observe' ? settled ? 'nod' : 'wonder' : complete ? 'nod' : 'think'} reactionKey={`${state.round}-${state.phase}-${settled}`} autoIdle={1200} talking={speech.speaking}/><p role="status">{state.phase === 'predict' ? item.question : cue}</p></div>
       <div className="mix-board"><MixStage item={shown} reacted={complete ? freeReacted : state.phase === 'observe'} free={complete}/></div>
       <motion.div className="mix-actions" key={`${state.round}-${state.phase}`} initial={{ opacity: reducedMotion ? 1 : 0 }} animate={{ opacity: 1 }} transition={{ duration: reducedMotion ? 0 : 0.18, ease: [0.23, 1, 0.32, 1] }}>
         {complete ? <>
@@ -85,3 +85,5 @@ export default function MixingLab({ progress = {}, update, onBack, guest = false
     </section>
   </main>
 }
+
+import './compact-discovery.css'
