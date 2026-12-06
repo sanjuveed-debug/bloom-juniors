@@ -1,5 +1,77 @@
 # Bloom Juniors: Current State and Next
 
+## Child-audit fixes published - 2026-12-06
+
+Source cdbe0cb is pushed to feature/design-principles-20260911 and published as
+4885e048 at https://4885e048.bloom-juniors.pages.dev / https://bloomjuniors.com.
+Follow-up: docs/qa/2026-12-06-audit-fixes.md. The original Claude audit is now
+tracked at docs/qa/2026-12-05-child-experience-audit.md; its findings describe the
+previous release. All screenshot evidence stays local; none was published.
+
+Both P1s addressed: experiment controls sit beside scenes on wide screens and
+fit above the fold on short ones. Story start buttons precede the poster.
+Mixing's visible bubble no longer repeats its choices and safety sentence;
+safety remains visible on the shelf and in the original narration. Voice
+failure notice is ordinary-flow, once per tab session, and stays dismissed
+through repeated failures/reload (mounted-component fallback if storage denied).
+No synthesis/auth API behaviour changed.
+
+Other findings: mission entry explicitly says NEW MISSION TRAIL, retains the
+earlier-discoveries count and labels the new counter as missions; no reports or
+selection logic were reset. Explore and all age libraries show up to six cards
+per page, with Previous/More, category filters and heading focus. Removed the
+duplicate Early All-category invitation/path sections; activities remain
+reachable. Local storage failures still raise urgent alerts but no longer
+promise cloud backup. Logo/link keyboard focus is visible.
+
+805 unit tests pass. First-screen checks: 24 development route/viewport cases
+(WebKit 1024x768, 768x1024, 390x844, 375x667; Chromium 320x568, 1366x900), plus
+eight production-preview cases (WebKit iPad landscape and Chromium 320px).
+Both choices fit without scrolling on float/shadow/mix/story; no overflow/page
+errors. All four activities also complete end to end in production preview
+WebKit iPad landscape: float 4 rounds, shadow 3, mixing 5, interactive story 8
+scenes, with ending/Finish actions. Voice stays closed through 30 failure events
+and reload. Six age/viewport cases verify saved discovery counts, next-button
+visibility and all eligible paged library entries. Existing Early library,
+Tiny/Junior direct-explore/PIN/faith/classroom/premium/keyboard/text-scale checks
+and seven question-memory/router flows pass with paginated navigation. Updated
+an obsolete test loading-string expectation, not app readiness logic.
+
+Production build and seven guest entries/parent setup pass; guest account SDK
+imports remain lazy and test fixtures excluded. Live entry matches the release;
+anonymous founder data remains 401. Dev and preview servers are stopped. No
+family records, accounts or live configuration changed.
+
+Still pending: real iPad/iPhone audio and Safari toolbar/touch behaviour, actual
+signed-in cloud read/write/recovery (disposable test account absent), Android,
+observed child use and completing the rest of the audit inventory. WebKit here
+is engine emulation. Shorter menus/progress wording need child observation;
+these targeted checks do not establish whole-app usability or retention gains.
+
+## Independent child-experience audit by Claude - 2026-12-05 (evening)
+
+Report: docs/qa/2026-12-05-child-experience-audit.md. Evidence and scripts:
+tmp/qa-20261205/ (local only; screenshots show the in-app avatar, do not publish).
+Tested app source matches deployed 96b8900 (no src/public/config diff to HEAD).
+WebKit 26.4 is now installed; its runs are Safari-engine emulation, not a real iPad.
+
+Fixed and confirmed: Sound Buttons shows all 32 drawings as targets and as wrong
+answers on WebKit iPad and iPhone sizes (pixel paint checks, 96/96 options). The
+cloud-backup notice stays in page flow, stays closed after Close and does not cover
+Make five and ten. 803 unit tests pass. All content banks pass mechanical checks.
+Production build: service worker activates, offline reload works, update prompt
+never interrupts /play.
+
+Open, ranked: P1 the first answer/play button is below the screen on iPad
+landscape for /play/float, /play/shadow, /play/mix and /play/story. P1 the
+"Bumi's voice needs a moment" card covers answer buttons about two thirds of the
+time when narration fails and comes back after Close (VoiceStatusToast). P2
+returning children jump to "1 of 36" on the mission trail; local-save failure text
+mentions a cloud backup for local-only profiles; Early Explore has about 39
+choices. BLOCKED: signed-in cloud states (no test account on this machine), real
+iPad Safari, real narration, Android. Resume plan is in the report, section 6.
+No live config, accounts or family records were touched.
+
 ## Reported tablet failures and independent Claude audit - 2026-12-05
 
 Founder supplied iPad photos: recurring cloud-backup notice/Close interrupted
@@ -10,7 +82,7 @@ limited flows we had checked. Prompt: docs/CLAUDE_END_TO_END_TESTING_PROMPT.md.
 It requires an inventory/coverage denominator, independent child-first use,
 all finite picture banks, real narration, failures and saved progress, evidence
 per issue, iPad Safari priority and explicit untested/blocked boundaries. Claude
-has not been run by this agent; give that file to Claude Code in this repository.
+ran it on 2026-12-05; see the audit section above.
 
 Source 96b8900 is pushed and deployed as 1bcd912c at
 https://1bcd912c.bloom-juniors.pages.dev / https://bloomjuniors.com.
