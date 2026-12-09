@@ -17,6 +17,29 @@
   .story-start-actions>button>span{font-size:18px}
 }
 .story-instruction{font-size:19px;font-weight:900;line-height:1.4;color:#285843;margin:10px 0}
+.story-adventure .story-stage{position:relative;top:auto;height:clamp(150px,28svh,260px);aspect-ratio:auto}
+.story-adventure .story-adventure-shell{padding-top:12px}
+.story-adventure .story-adventure-heading{display:block}
+.story-adventure .story-adventure-heading>p:last-child{display:none}
+.story-adventure .story-adventure-heading h1{font-size:26px}
+.story-adventure .story-interaction{min-height:228px;display:flow-root}
+.story-adventure .story-adventure-caption h2{min-height:66px}
+.story-adventure .story-instruction{min-height:68px}
+.story-adventure .story-playback{min-height:60px}
+@media(min-width:700px){
+  .story-adventure .story-adventure-shell{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+  .story-adventure .story-adventure-heading,.story-adventure .story-parent-note{grid-column:1/-1;margin:0}
+  .story-adventure .story-stage{grid-column:1;grid-row:2;height:auto;aspect-ratio:900/490;position:sticky;top:16px}
+  .story-adventure .story-adventure-start,.story-adventure .story-adventure-caption,.story-adventure .story-adventure-ending{grid-column:2;grid-row:2;margin:0;padding:16px;min-height:460px}
+  .story-adventure .story-start-actions{flex-direction:column}
+  .story-adventure .story-start-actions>button{flex:auto}
+  .story-adventure .story-next{margin-top:12px;padding-top:12px;align-items:stretch;flex-direction:column;gap:8px}
+  .story-adventure .story-next>span{display:none}
+  .story-adventure .story-instruction{font-size:16px;margin:8px 0}
+  .story-adventure .story-scene-dots{margin-bottom:10px}
+  .story-adventure .story-predictions{margin:8px 0}
+  .story-adventure .story-torch-controls{margin:8px 0}
+}
 .story-transcript summary{min-height:44px;align-content:center;cursor:pointer;font-size:13px;color:#4e6558;font-weight:800}
 .story-transcript .story-narration{margin-top:8px}
 @media(max-width:600px){
@@ -40,4 +63,23 @@
   .story-next{position:fixed;z-index:5;bottom:0;left:0;right:0;margin:0;padding:10px 16px max(10px,env(safe-area-inset-bottom));background:#fffdf7;box-shadow:0 -4px 18px #293f3c18;flex-direction:row;align-items:center;gap:12px}
   .story-next>span{text-align:left;flex:1;color:#285843;font-weight:800}
   .story-next>.story-primary{padding:12px 16px}
+}
+
+/* Play and Pause keep the same scene geometry, including on phones. */
+.story-adventure.is-playing .story-stage{position:relative;top:auto}
+.story-adventure.is-playing .story-adventure-heading{display:block;margin-bottom:12px}
+.story-adventure.is-playing .story-adventure-heading h1{font-size:26px}
+.story-adventure.is-playing .story-adventure-shell{padding-top:12px}
+@media(min-width:700px){.story-adventure.is-playing .story-stage{position:sticky;top:16px}.story-adventure.is-playing .story-adventure-heading{margin:0}}
+@media(max-width:600px){
+  .story-adventure .story-adventure-heading>p{display:none}
+  .story-adventure .story-next>.story-primary{width:148px;min-height:52px;font-size:14px;padding:12px 10px;white-space:nowrap}
+}
+@media(max-width:650px) and (max-height:700px){
+  .story-adventure .story-stage{height:clamp(90px,18svh,120px)}
+  .story-adventure .story-adventure-heading{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .story-adventure .story-adventure-shell,.story-adventure.is-playing .story-adventure-shell{padding-top:8px}
+  .story-adventure .story-adventure-caption h2{font-size:19px;min-height:46px}
+  .story-adventure .story-torch-controls>button{margin-top:6px}
+  .story-adventure .story-torch-controls>p{margin-top:6px}
 }

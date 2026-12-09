@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { SYNC_ERROR_EVENT, SYNC_OK_EVENT } from '../utils/syncStatus.js'
 
 export default function SyncStatusBanner() {
@@ -22,7 +23,8 @@ export default function SyncStatusBanner() {
 
   if (!notice) return null
 
-  return (
+  // Saving notices must not move a child's controls when a request finishes.
+  return createPortal(
     <aside data-testid="sync-status" role={notice.urgent ? 'alert' : 'status'} className="border-b border-amber-200 bg-amber-50 px-3 py-2 text-amber-900">
         <div className="mx-auto flex max-w-3xl items-start gap-3">
           {notice.urgent ? <p className="flex-1 font-round text-sm font-bold leading-5">{notice.message}</p> : <details className="min-w-0 flex-1 font-round text-sm"><summary className="cursor-pointer font-bold">For parents: cloud backup pending</summary><p className="mt-2">{notice.message}</p></details>}
@@ -34,6 +36,6 @@ export default function SyncStatusBanner() {
             Close
           </button>
       </div>
-    </aside>
+    </aside>, document.body
   )
 }

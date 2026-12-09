@@ -151,22 +151,18 @@ function FloatingParticles({ avatar }) {
 }
 
 function Screen({ id, current, children, onMap, progress, onUpdateProgress, next = null, onActivityReady }) {
+  if (current !== id) return null
   return (
-    <AnimatePresence mode="wait">
-      {current === id && (
         <motion.div
           key={id}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1, transition: { duration: 0.12 } }}
-          exit={{ opacity: 0, transition: { duration: 0.08 } }}
           className="relative z-10 min-h-screen"
         >
           <React.Suspense fallback={<LoadingSpinner/>}><ActivityReady moduleId={id} onReady={GAME_SCREENS.includes(id) ? onActivityReady : undefined}>{GAME_SCREENS.includes(id) && id!=='bumi-missions' && !isBumiMission(id) && !PRACTICE_IDS.includes(id) && !['picnic-sharing','float-discovery','shadow-discovery','mixing-lab','story'].includes(id) && !ADVENTURE_PATH.includes(id)
             ? <AdventureModuleFrame moduleId={id} ageGroup="early" progress={progress} onUpdateProgress={onUpdateProgress} onMap={onMap} next={next}>{children}</AdventureModuleFrame>
             : children}</ActivityReady></React.Suspense>
         </motion.div>
-      )}
-    </AnimatePresence>
   )
 }
 

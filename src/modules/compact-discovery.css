@@ -8,10 +8,6 @@
   .shadow-page .shadow-predictions button,.mix-page .mix-predictions button{min-width:0;width:100%}
   .shadow-page .shadow-stage,.mix-page .mix-stage{max-height:300px}
 }
-.story-adventure:not(.is-playing) .story-adventure-shell{display:flex;flex-direction:column}
-.story-adventure:not(.is-playing) .story-adventure-heading{order:0}
-.story-adventure:not(.is-playing) .story-adventure-start,.story-adventure:not(.is-playing) .story-adventure-ending{order:1;margin-top:0;margin-bottom:16px}
-.story-adventure:not(.is-playing) .story-stage{order:2}
 @media(max-height:850px){
   .float-page,.shadow-page,.mix-page{padding-top:8px}
   .float-page .float-header{margin-bottom:10px}

@@ -64,6 +64,33 @@ body {
 .font-bubble { font-family: 'Fredoka One', cursive; letter-spacing: 0 }
 .font-round  { font-family: 'Nunito', sans-serif }
 
+/* Reserve the blend action and answer spaces throughout a word. */
+.sound-blend-page .blend-action-slot { min-height: 76px; display: grid; place-items: center }
+.sound-blend-page .blend-instruction > div:first-child { min-height: 40px }
+.sound-blend-page .blend-picture-area { min-height: 170px; display: flow-root }
+.sound-blend-page [data-blend-option] { min-height: 142px }
+@media (max-width: 650px) and (max-height: 700px) {
+  .sound-blend-page .pt-safe { padding-top: max(12px, env(safe-area-inset-top)) }
+  .sound-blend-page [data-testid="interactive-yaagvi"] { min-height: 96px; margin-bottom: 8px }
+  .sound-blend-page [data-testid="interactive-yaagvi"] > div:last-child { width: 54px; height: 68px }
+  .sound-blend-page .blend-instruction { padding: 12px }
+  .sound-blend-page [data-testid="question-freshness"] { margin-block: 4px; padding: 4px 8px }
+  .sound-blend-page [data-testid="blend-sound-track"] { margin-top: 8px }
+  .sound-blend-page .blend-action-slot { min-height: 64px }
+  .sound-blend-page .blend-picture-area { min-height: 146px }
+  .sound-blend-page [data-blend-option] { min-height: 118px; padding-block: 8px }
+  .sound-blend-page [data-testid="blend-picture"] { height: 64px !important }
+  .sound-mode-page .pt-safe { padding-top: max(12px, env(safe-area-inset-top)) }
+  .sound-mode-page > div:last-child { padding-bottom: 24px }
+  .sound-mode-page > div:last-child > div:first-child { display: none }
+  .sound-mode-page h2 { font-size: 26px; margin-bottom: 12px }
+  .sound-mode-page [data-testid="interactive-yaagvi"] { min-height: 72px }
+  .sound-mode-page [data-testid="interactive-yaagvi"] > div:last-child { width: 54px; height: 68px }
+  .sound-mode-page button.w-full { padding: 14px; min-height: 96px; gap: 12px }
+  .sound-mode-page button.w-full > span:first-child { font-size: 32px }
+  .sound-mode-page button.w-full .text-2xl { font-size: 20px }
+}
+
 /* ─── iOS Safe Area ─────────────────────────────────────────── */
 .pt-safe    { padding-top: max(2.75rem, calc(env(safe-area-inset-top, 0px) + 0.75rem)) }
 .pt-safe-sm { padding-top: max(2.25rem, calc(env(safe-area-inset-top, 0px) + 0.25rem)) }

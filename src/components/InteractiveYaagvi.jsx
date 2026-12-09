@@ -75,11 +75,11 @@ export default function InteractiveYaagvi({
           : 'fixed bottom-safe-buddy left-2 sm:left-4 z-30 h-[150px] w-[230px] sm:h-[180px] sm:w-[300px]'
       } pointer-events-none ${className}`}
     >
-      <AnimatePresence>
+      <AnimatePresence mode={isStrip ? 'wait' : 'sync'}>
         {reaction?.speech && (
           <motion.div
-            key={`speech-${reaction.id}`}
-            initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 10, scale: 0.86 }}
+            key={isStrip ? 'strip-speech' : `speech-${reaction.id}`}
+            initial={reduceMotion || isStrip ? { opacity: 1 } : { opacity: 0, y: 10, scale: 0.86 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 6, scale: 0.94 }}
             transition={{ type: 'spring', stiffness: 360, damping: 24 }}

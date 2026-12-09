@@ -829,19 +829,10 @@ function BlendSoundTile({ soundKey, index, phase, isTapped, isNext, reducedMotio
   const display = getSoundDisplay(soundKey)
   const joined = phase === 'blend'
   const revealed = phase === 'pick' || phase === 'reveal'
-  const animate = reducedMotion
-    ? { y: 0, rotateX: 0, rotateY: 0, scale: 1 }
-    : joined
-    ? { y: 0, rotateX: 0, rotateY: (index - 1) * -4, scale: 1 }
-    : isNext
-      ? { y: 0, rotateX: 0, rotateY: 0, scale: 1 }
-      : isTapped
-        ? { y: -5, rotateX: -8, rotateY: 0, scale: 1 }
-        : { y: 0, rotateX: 0, rotateY: 0, scale: 1 }
+  const animate = { y: 0, rotateX: 0, rotateY: joined && !reducedMotion ? (index - 1) * -4 : 0, scale: 1 }
 
   return (
     <motion.button
-      layout
       data-testid={`blend-sound-tile-${index}`}
       data-sound-state={joined ? 'joined' : isTapped ? 'pressed' : isNext ? 'next' : revealed ? 'heard' : 'waiting'}
       type="button"
@@ -849,9 +840,9 @@ function BlendSoundTile({ soundKey, index, phase, isTapped, isNext, reducedMotio
       onClick={onTap}
       disabled={phase !== 'tap'}
       animate={animate}
-      whileTap={phase === 'tap' && !reducedMotion ? { y: 5, scale: .94, rotateX: 8 } : {}}
+      whileTap={phase === 'tap' && !reducedMotion ? { scale: .98 } : {}}
       transition={reducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 310, damping: 22 }}
-      className="relative min-h-[72px] min-w-[70px] touch-manipulation rounded-[18px] px-2 pb-2 pt-1 font-bubble focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#ffe66d] sm:min-h-[82px] sm:min-w-[82px]"
+      className="relative min-h-[82px] min-w-[70px] touch-manipulation rounded-[18px] px-2 pb-2 pt-1 font-bubble focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#ffe66d] sm:min-w-[82px]"
       style={{
         perspective: 600,
         transformStyle: 'preserve-3d',
@@ -887,7 +878,7 @@ function BlendSoundTile({ soundKey, index, phase, isTapped, isNext, reducedMotio
         }}
       >
         <span style={{ fontSize: display.length > 2 ? 22 : 31 }}>{display}</span>
-        <span className="mt-0.5 text-[10px] leading-none" style={{ opacity: isTapped || joined || revealed ? 1 : .65 }}>
+        <span className="mt-0.5 whitespace-nowrap text-[9px] leading-none" style={{ opacity: isTapped || joined || revealed ? 1 : .65 }}>
           {isTapped || joined || revealed ? 'SOUND ON' : 'TAP'}
         </span>
       </span>
@@ -1362,7 +1353,7 @@ export default function SoundPop({ avatar, progress, onAddStars, onBack, profile
   // ── Mode chooser ──
   if (mode === null) {
     return (
-      <div className="min-h-screen flex flex-col" style={{ background: `linear-gradient(160deg, ${theme.bg}, ${theme.card})` }}>
+      <div className="sound-mode-page min-h-screen flex flex-col" style={{ background: `linear-gradient(160deg, ${theme.bg}, ${theme.card})` }}>
         <div className="flex items-center px-4 pt-safe pb-2">
           <motion.button aria-label="Back to adventure" whileTap={{ scale: 0.9 }} onClick={leave}
             className="w-10 h-10 rounded-full flex items-center justify-center shadow"
@@ -1418,7 +1409,7 @@ export default function SoundPop({ avatar, progress, onAddStars, onBack, profile
     if (!blendWord) return null
     const allTapped = blendTapped >= blendWord.sounds.length
     return (
-      <div className="min-h-screen flex flex-col" style={{ background: `linear-gradient(160deg, ${theme.bg}, ${theme.card})` }}>
+      <div className="sound-blend-page min-h-screen flex flex-col" style={{ background: `linear-gradient(160deg, ${theme.bg}, ${theme.card})` }}>
         {/* Header */}
         <div className="flex items-center justify-between px-4 pt-safe pb-2">
           <motion.button aria-label="Back to adventure" whileTap={{ scale: 0.9 }} onClick={leave}
@@ -1431,25 +1422,25 @@ export default function SoundPop({ avatar, progress, onAddStars, onBack, profile
               Word {blendRound + 1}/{BLEND_ROUNDS}
             </p>
             <QuestionFreshness progress={progress} moduleId="phonics-blend" ids={blendSessionRef.current.map(item => item.word)} />
-            <div className="flex gap-1 justify-center mt-1">
+            <div className="flex h-5 gap-1 justify-center mt-1">
               {Array.from({ length: blendScore }).map((_, i) => (
-                <motion.span key={i} initial={{ scale: 0 }} animate={{ scale: 1 }} className="text-sm">⭐</motion.span>
+                <motion.span key={i} initial={false} animate={{ scale: 1 }} className="text-sm">⭐</motion.span>
               ))}
             </div>
           </div>
           <div className="font-bubble text-2xl">🔗</div>
         </div>
 
-        <div className="flex-1 overflow-y-auto scroll-ios pb-32">
+        <div className="flex-1 pb-8">
           <div className="px-4">
             <InteractiveYaagvi reaction={yaagviReaction} placement="strip" />
           </div>
           {/* Instruction */}
           <motion.div
             key={`blend-card-${blendRound}`}
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mx-4 mt-1 rounded-3xl p-5 text-center shadow-lg"
+            initial={false}
+            animate={{ opacity: 1 }}
+            className="blend-instruction mx-4 mt-1 rounded-3xl p-5 text-center shadow-lg"
             style={{ background: 'linear-gradient(135deg, #10B981, #0D9488)' }}
           >
             <div className="flex items-center justify-center gap-2">
@@ -1473,7 +1464,6 @@ export default function SoundPop({ avatar, progress, onAddStars, onBack, profile
 
             {/* Sound buttons */}
             <motion.div
-              layout
               data-testid="blend-sound-track"
               data-blend-phase={blendPhase}
               data-reduced-motion={reducedMotion ? 'true' : 'false'}
@@ -1499,6 +1489,7 @@ export default function SoundPop({ avatar, progress, onAddStars, onBack, profile
               })}
             </motion.div>
 
+            <div className="blend-action-slot">
             {/* Blend button */}
             {blendPhase === 'tap' && allTapped && (
               <motion.button
@@ -1527,8 +1518,10 @@ export default function SoundPop({ avatar, progress, onAddStars, onBack, profile
                 className="text-4xl mt-2"
               >👂</motion.div>
             )}
+            </div>
           </motion.div>
 
+          <div className="blend-picture-area">
           {blendPhase === 'reveal' && blendWord.word === 'map' && (
             <MapWordReveal reducedMotion={reducedMotion} />
           )}
@@ -1546,11 +1539,11 @@ export default function SoundPop({ avatar, progress, onAddStars, onBack, profile
                     data-blend-option={opt.word}
                     aria-label={`Picture ${opt.word}`}
                     initial={false}
-                    animate={showWin ? { scale: [1, 1.25, 1.1] } : { scale: 1 }}
-                    whileTap={{ scale: blendPhase === 'pick' ? 0.9 : 1 }}
+                    animate={{ scale: 1 }}
+                    whileTap={{ scale: 0.98 }}
                     onClick={() => handleBlendPick(opt)}
                     disabled={blendPhase !== 'pick' || blendPicked !== null}
-                    className="min-w-0 min-h-32 rounded-3xl flex flex-col items-center justify-center gap-2 shadow-lg px-1 py-3"
+                    className="relative min-w-0 min-h-32 rounded-3xl flex flex-col items-center justify-center gap-2 shadow-lg px-1 py-3"
                     style={{
                       background: showWin ? '#22C55E' : isPicked && !isCorrect ? '#EF4444' : theme.card,
                       border: `3px solid ${showWin ? '#16A34A' : isPicked && !isCorrect ? '#DC2626' : theme.secondary}`,
@@ -1560,12 +1553,13 @@ export default function SoundPop({ avatar, progress, onAddStars, onBack, profile
                   >
                     <BlendPicture word={opt.word} />
                     <span className="font-bubble text-base" style={{color:showWin?'white':theme.text}}>{opt.word}</span>
-                    {isPicked && !isCorrect && <span className="text-xl mt-1">❌</span>}
+                    {isPicked && !isCorrect && <span className="absolute right-2 top-2" aria-hidden="true">❌</span>}
                   </motion.button>
                 )
               })}
             </div>
           )}
+          </div>
           {blendPhase === 'pick' && blendPicked !== null && blendPicked !== blendWord.word && <p role="status" className="px-4 py-3 text-center font-round font-bold" style={{color:theme.text}}>Try again. Listen to the word, then choose a picture.</p>}
         </div>
 
