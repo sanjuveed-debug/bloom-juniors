@@ -6,9 +6,9 @@ const read = path => readFileSync(path, 'utf8')
 
 test('the public homepage offers six real samples, including the story and mental maths', () => {
   const landing = read('src/pages/PublicLanding.jsx')
-  const links = [...landing.matchAll(/href: '([^']+)'/g)].map(match => match[1])
-  assert.deepEqual(links, ['/play/story', '/play', '/play/float', '/play/shadow', '/play/maths', '/play/mix'])
-  assert.match(landing, /id: 'mental-maths', sample: 'maths', href: '\/play\/maths'/)
+  const links = [...landing.matchAll(/className="public-adventure"[^>]*href="([^"]+)"/g)].map(match => match[1])
+  assert.deepEqual(links, ['/play/story', '/play/float', '/play', '/play/shadow', '/play/maths', '/play/mix'])
+  assert.match(landing, /data-adventure="mental-maths" href="\/play\/maths"/)
 })
 
 test('/play/maths opens the no-account sample without loading the signed-in app', () => {

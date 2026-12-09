@@ -1,5 +1,37 @@
 # Bloom Juniors: Current State and Next
 
+## Storybook landing implementation - 2026-12-09
+
+The user selected “An animated storybook world with Bumi” after rejecting the
+published decorative 3D-icon/card direction. Implemented this direction in
+PublicLanding.jsx/public-landing.css; landing analytics now identify
+bloom-storybook-world. DESIGN.md records its palette and motion/layout rules.
+
+The hero is one continuous existing landscape (yaagvi-secret-world.webp) with
+HeroBumi in its foreground. Reuses Bumi’s visible-only gestures, tap response
+and reduced-motion behavior. Play stays in its own stable region; there is no
+parallax, scroll reveal, moving control or new animation dependency. Cream,
+deep teal and warm yellow extend through open editorial adventure links and
+parent information. Removed decorative 3D icons and the boxed theatre/card grid.
+All six samples, visible sign-in, mobile Menu/Escape/link dismissal, family
+setup, update notice and CTA analytics remain. No auth/storage/game changes.
+
+Local production-build preview: http://127.0.0.1:5188/ (Vite preview). The earlier
+standalone concept is retained locally at tmp/landing-concepts/storybook.html.
+This implementation has NOT been deployed; production remains 878b28ea. The
+user selected the direction, but has not reviewed the final implementation.
+Next: visual review of the actual landing preview before replacing production.
+
+805 unit tests and production build pass. Production guest SDK guard and all
+seven guest routes/parent SDK lazy load pass. Chromium checks cover 1440x1000,
+1024x768, 768x1024, 844x390, 390x844, 320x568; WebKit 1024x768 and 390x844.
+Checks cover Play in view, unobstructed/stable through normal motion, artwork,
+six links, no overflow/errors, coordinate entry into the real story, mobile
+menu, sign-in and Parent Setup without submitting an account.
+Report: docs/qa/2026-12-09-storybook-landing.md. Screenshots stay local in
+tmp/landing-redesign/. Real-device touch/audio, child engagement and signed-in
+cloud saving remain unverified. Preserve the tablet stability fixes below.
+
 ## Public landing redesign - 2026-12-09
 
 Source 6c2100d is pushed to feature/design-principles-20260911 and published as

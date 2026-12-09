@@ -13,14 +13,15 @@ try{
   await page.route('**/*',r=>{const u=new URL(r.request().url());return u.origin===origin&&!u.pathname.startsWith('/api/')?r.continue():r.abort()})
   await page.goto(origin);const hero=page.getByRole('link',{name:'Play a free story',exact:false});await expect(hero).toBeVisible({timeout:30000});await page.evaluate(()=>document.fonts.ready)
   await expect(page.locator('.public-welcome')).toHaveCount(0)
-  assert.equal(await page.locator('.bloom-public').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(246, 248, 241)','Landing owns its mint canvas instead of inheriting an older world override')
+  assert.equal(await page.locator('.bloom-public').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(251, 245, 229)','Landing owns its cream canvas instead of inheriting an older world override')
   const bounds=await hero.boundingBox();assert.ok(bounds.y>=0&&bounds.y+bounds.height<=height,`${width}: free play above fold ${JSON.stringify(bounds)}`)
   assert.ok(await hero.evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}),'Primary action unobstructed')
   await page.waitForTimeout(1000);const settled=await hero.boundingBox();for(const key of ['x','y','width','height'])assert.ok(Math.abs(bounds[key]-settled[key])<=1,'Hero action stays steady through preview animation')
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No horizontal overflow')
   assert.equal(await page.locator('.public-adventure').count(),6)
-  assert.deepEqual(await page.locator('.public-adventure').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['/play/story','/play','/play/float','/play/shadow','/play/maths','/play/mix'])
-  for(const img of await page.locator('img[src^="/landing/"]').all()){await img.scrollIntoViewIfNeeded();await expect.poll(()=>img.evaluate(el=>el.complete&&el.naturalWidth>0)).toBe(true)}
+  assert.deepEqual(await page.locator('.public-adventure').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['/play/story','/play/float','/play','/play/shadow','/play/maths','/play/mix'])
+  assert.ok(await page.locator('.storybook-world-art').evaluate(el=>new Promise(resolve=>{const img=new Image();img.onload=()=>resolve(img.naturalWidth>0);img.onerror=()=>resolve(false);img.src=getComputedStyle(el).backgroundImage.slice(5,-2)})),'Storybook landscape loads')
+  await expect(page.getByRole('button',{name:'Say hello to Bumi'})).toBeVisible();
   await page.evaluate(()=>window.scrollTo(0,0))
   if(width<=760){
    const menu=page.locator('.public-mobile-menu');await menu.locator('summary').click();await expect(menu.getByRole('link',{name:'For parents',exact:true})).toBeVisible();await page.keyboard.press('Escape');await expect(menu.locator('summary')).toBeFocused();assert.equal(await menu.getAttribute('open'),null)

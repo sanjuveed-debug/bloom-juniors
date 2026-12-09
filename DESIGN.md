@@ -20,51 +20,41 @@ will stay where it was. Passing a viewport check is not enough.
   saving and whole sessions with coordinate taps. Automatic test scrolling can
   hide an unreachable button. Test both tablet orientations and narrow phones.
 
-## Public landing page
+## Public landing page: Bumi’s storybook world
 
-Implemented 2026-12-09 in PublicLanding.jsx and public-landing.css. These tokens
-are scoped to the landing page; game geometry stays with its activity.
+Direction selected by the user on 2026-12-09. Implemented in PublicLanding.jsx
+and public-landing.css, scoped to the landing page.
 
 | Role | Value |
 | --- | --- |
-| Canvas / cards | Mint `#f6f8f1` / ivory `#fffef8` |
-| Text / supporting text | Deep green `#203f39` / `#51655e` |
-| Story frame / accent | Lavender `#e4def0` / yellow `#eedb87` |
-| Heading / body | Nunito 900 / Nunito 400–800 |
-| Hero title | Responsive 38–72px, line height 1.03 |
-| Body | 16px mobile, 18px hero desktop; line height 1.65–1.75 |
-| Main action / navigation | At least 54–56px / 48px high; footer links at least 44px |
-| Cards / actions | 24px corners / pill shape |
+| Canvas / scene | Cream `#fbf5e5` / deep teal `#173b36` |
+| Text / light text | Forest `#183b35` / cream `#fff6de` |
+| Primary action | Warm yellow `#f5cf72`, dark green label |
+| Headings / body | Fredoka One / Nunito |
+| Hero title | 45–80px, line height 1.07 |
+| Controls | 52–62px Play; 48px navigation; 44px footer |
 
-- Landing is usable immediately. Bumi and the illustrated theatre live inside
-  their reserved areas; there is no full-screen greeting or moving text entrance.
-- The first action is **Play a free story** (`/play/story`). Account creation is
-  offered with age information and parent context. Existing sign-in stays visible.
-- Mobile uses a labelled native Menu disclosure, with Escape and link dismissal.
-  It floats over the page without pushing the hero. Desktop shows the links.
-- Keep all six sample adventures visible in the catalogue. Three columns on wide
-  screens, two on tablets, one on phones. No auto-advancing carousel.
-- The footer groups playable adventures and parent help. Keep this website footer
-  out of the games.
-- Three local 3dicons V1 CC0 illustrations provide a consistent decorative style.
-  They have explicit dimensions, descriptive surrounding text and empty alt text;
-  they do not replace actual learning pictures. See public/landing/3dicons/README.md.
+- One continuous illustrated landscape using the existing local
+  yaagvi-secret-world.webp, with HeroBumi grounded in its foreground. No floating
+  decorative 3D-icon stickers, scroll parallax or entrance effects on controls.
+- Bumi waves, glances and responds to a tap using the existing HeroBumi behavior.
+  Reserve his scene area; character motion never moves the Play button or text.
+  Honor reduced motion and pause idle gestures off screen/in hidden tabs.
+- First action: Play a free story at /play/story, without an account. Keep it
+  visible without scrolling at narrow phone and short landscape sizes.
+- Desktop places the invitation beside the scene; phone stacks the invitation
+  above the character. A short landscape screen brings Play before body copy.
+- Three editorial adventure doorways, with three additional free sample links.
+  No auto-advancing carousel or card grid. All six destinations remain reachable.
+- Keep visible Sign in, the labelled mobile Menu, Escape/link dismissal, family
+  account setup, privacy and parent guides. Retain analytics and update notices.
 
 | Before | After | Why |
 | --- | --- | --- |
-| Full-screen greeting; mascot-only hero | Immediate action and actual story preview | Show what the child can do before asking for an account |
-| Mobile navigation links disappear | Labelled Menu, retained Sign in | Keep information and existing-account entry reachable |
-| Public styles overridden by world backgrounds | Landing owns its palette and component tokens | Keep the implemented design consistent with these rules |
-| A single footer link row | Adventure and parent groups, illustrated identity | Make the next destination easy to scan |
+| Separate theatre card and decorative 3D icons | One landscape with Bumi inside it | Make the art direction feel like one world |
+| Repeated boxed cards | Open editorial adventure links | Reduce visual clutter around the primary story |
+| Mint/lavender panels | Cream, teal and warm yellow | Carry one storybook palette through the page |
 
-Reference patterns: compact navigation from Navbar Gallery, a product-led hero
-from Supahero, clear direct actions from CTA Gallery, explicit tokens from Refero,
-grouped illustrative footers from Footer Design and locally hosted 3dicons V1.
-This is an original Bloom composition; no gallery site's code was copied.
-
-References reviewed on 2026-12-09: [Refero Styles](https://styles.refero.design/)
-for explicit design rules, [Navbar Gallery](https://www.navbar.gallery/) and
-[CTA Gallery](https://www.cta.gallery/) for clear navigation and actions,
-[3dicons](https://3dicons.co/) for illustration direction. [Scrolltide](https://www.scrolltide.co/),
-[Supahero](https://supahero.io/) and [Footer Design](https://www.footer.design/)
-are website inspiration; scroll-driven presentation belongs outside active play.
+References informed navigation, CTA clarity and explicit design tokens. The
+composition uses Bloom’s own existing artwork and components; no gallery code
+was copied. Scroll-driven effects stay outside active play.

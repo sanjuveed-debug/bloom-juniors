@@ -3,7 +3,7 @@ import PublicLanding from './PublicLanding'
 import { trackEvent, trackEventOnce } from '../utils/analytics.js'
 
 export default function LandingPage({ onGetStarted, onSignIn }) {
-  useEffect(() => { trackEventOnce('landing-view', 'landing_page_view', { design: 'bloom-playful-discoveries' }) }, [])
+  useEffect(() => { trackEventOnce('landing-view', 'landing_page_view', { design: 'bloom-storybook-world' }) }, [])
   const start = location => {
     trackEvent('landing_cta_click', { cta: 'start_free', location })
     onGetStarted?.()
