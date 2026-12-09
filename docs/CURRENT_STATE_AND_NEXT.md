@@ -1,5 +1,42 @@
 # Bloom Juniors: Current State and Next
 
+## Public landing redesign - 2026-12-09
+
+Source 6c2100d is pushed to feature/design-principles-20260911 and published as
+878b28ea at https://878b28ea.bloom-juniors.pages.dev / https://bloomjuniors.com.
+Live homepage entry, landing app code/styles and three 3D illustrations exactly
+match the tested production build; service worker/guest release checks pass.
+Live WebKit tablet/phone landing flows also pass, including the real story link,
+mobile menu, sign-in and Parent Setup entry with account/API traffic blocked.
+Report: docs/qa/2026-12-09-landing-redesign.md. DESIGN.md records the implemented
+palette, typography, layout, interaction rules and mapping to the six references.
+
+Homepage now shows an actual Bumi story preview beside Play a free story, opening
+/play/story without an account. Removed the blocking full-screen greeting and
+scroll/heading entrance effects. Bumi remains animated inside reserved artwork.
+Desktop has a compact nav; mobile retains visible Sign in plus a labelled native
+Menu with Escape/link dismissal. Mint canvas, ivory cards, green actions,
+lavender story frame and yellow accents have landing-scoped tokens; two obsolete
+world-background overrides were removed. All six sample links remain available.
+Age cards use three local, optimised CC0 3dicons V1 images (about 31KB total), with
+source/license included. Footer groups adventure and parent destinations.
+Account creation remains with age/parent context; account/auth/storage/game logic
+is unchanged. Landing analytics identify bloom-playful-discoveries.
+
+805 unit tests and production build pass. Ordinary-motion landing checks pass in
+development and production preview at Chromium 1440x1000, 1024x768, 768x1024,
+844x390, 390x844 and 320x568; WebKit 1024x768 and 390x844. Primary action fits and
+is unobstructed, stays within 1px over the measured preview interval, and opens
+the guest story by coordinate tap/click. No horizontal overflow/page errors;
+all local illustrations load and six sample destinations are asserted. Mobile
+Menu and real sign-in/Parent Setup callbacks pass; no account is submitted or
+created. Guest SDK guard and all seven production guest entries/lazy parent SDK
+loading pass. Screenshot evidence stays local in tmp/landing-redesign/.
+
+Real iPad/iPhone touch/toolbars/audio and conversion/engagement impact remain
+unverified. The broader child-game audit and signed-in cloud-save checks remain
+open. No family records, credentials or live configuration changed.
+
 ## Tablet play stability - 2026-12-09
 
 Source 572a167 is pushed to feature/design-principles-20260911 and published as
