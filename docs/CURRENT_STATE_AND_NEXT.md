@@ -1,5 +1,44 @@
 # Bloom Juniors: Current State and Next
 
+## Tablet play stability - 2026-12-09
+
+Source 572a167 is pushed to feature/design-principles-20260911 and published as
+99111151 at https://99111151.bloom-juniors.pages.dev / https://bloomjuniors.com.
+Live entry/service worker and shared router, story, phonics and companion assets
+exactly match the tested production build; production excludes test fixtures.
+Report: docs/qa/2026-12-09-play-stability.md. DESIGN.md now defines stable play
+regions, predictable controls, purposeful story motion and child-first checks.
+
+Reproduced a roughly 294px story-stage jump on Play and 61px target movement
+when a backup notice appeared. Story now keeps consistent geometry through
+Play/Pause/resume/scenes, with controls beside the scene on tablets. Reserved
+interaction space and a consistent phone Next button prevent label/feedback
+reflow. A failed voice no longer auto-expands the transcript above controls.
+The shared sync notice renders after the app, preserving dismissal, recovery
+and urgent local-save alerts without pushing controls. Parents may scroll to
+read diagnostics. Early navigation no longer retains an outgoing full-height
+screen; companion-strip speech updates in place. Phonics reserves action/star/
+picture space and keeps sound/picture targets steady through wrong answers and
+retries. Sound labels no longer wrap into different button heights on phones.
+Progress, question selection, auth, cloud persistence and speech APIs unchanged.
+
+805 unit tests pass. Ordinary-motion coordinate-tap checks complete all eight
+story scenes and six phonics words on WebKit 1024x768, 768x1024, 390x844 and
+Chromium 320x568, 1024x768. Measured stage/Next/answer bounds stay within 1px
+during the checked transitions, including pause/resume, failed narration,
+wrong-answer retry and save notices/errors/recovery. Default companion checked
+across this matrix; current Bumi companion also checked at tablet landscape
+and 320px. Real Early router cold/warm entry and Back show only one Screen,
+anchored at document top. No play-action auto-scrolling masks hidden buttons.
+Production build and guest SDK guard pass. Preview passes seven guest entries/
+parent setup, tablet/short-phone first actions, and all rounds of water/shadow/mix/story
+in WebKit tablet landscape. Screenshots remain local; none are published.
+
+This is a targeted fix, not a whole-app usability or retention claim. Real iPad
+touch/Safari toolbars/audio, Android, signed-in cloud save/recovery, actual child
+observation and ordinary-motion completion of the remaining modes are pending.
+The earlier Claude inventory remains open. No family records or config changed.
+
 ## Child-audit fixes published - 2026-12-06
 
 Source cdbe0cb is pushed to feature/design-principles-20260911 and published as
