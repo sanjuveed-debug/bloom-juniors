@@ -1,0 +1,85 @@
+﻿.bloom-listen { background:#101128; color:#fff6df; text-align:center; font:16px/1.5 Nunito,sans-serif }
+.bloom-listen section {
+  position:relative; isolation:isolate; overflow:hidden; min-height:max(100svh,480px);
+  background:center/cover; display:flex; flex-direction:column; justify-content:space-between;
+}
+.bloom-listen section::before,.bloom-listen section::after {
+  content:''; position:absolute; inset:0; pointer-events:none;
+}
+.bloom-listen section::before { backdrop-filter:blur(22px); background:#16123440; z-index:-2 }
+.bloom-listen section::after {
+  background:linear-gradient(#100b2399,transparent 18%,transparent 53%,#0a09256b 68%,#09091def 100%);
+  z-index:-1;
+}
+.moon-art {
+  position:absolute; top:0; left:50%; transform:translateX(-50%);
+  width:min(100%,150svh); aspect-ratio:3/2; z-index:-2;
+  mask-image:linear-gradient(to bottom,black 84%,transparent);
+}
+.moon-art img,.moon-mouth { position:absolute; inset:0; width:100%; height:100%; opacity:0 }
+.moon-art img[aria-hidden="false"],.moon-mouth { opacity:1; z-index:1 }
+.moon-mouth { z-index:2 }
+@media (prefers-reduced-motion:no-preference) {
+  .moon-art img { transition:opacity 0s .25s }
+  .moon-art img[aria-hidden="false"] { transition:opacity .25s cubic-bezier(.23,1,.32,1) }
+}
+.bloom-listen header {
+  display:flex; justify-content:space-between; align-items:center; gap:8px;
+  padding:max(12px,env(safe-area-inset-top)) 4vw 0; font:clamp(17px,3vw,25px) Georgia,serif;
+  text-shadow:0 1px 6px #090723;
+}
+.bloom-listen header :is(button,a) { font:800 14px Nunito,sans-serif; background:#101128bb; padding:0 16px; min-height:44px; border:1px solid #fff5; border-radius:30px }
+.moon-controls { width:min(94%,720px); margin:0 auto; padding-bottom:max(18px,env(safe-area-inset-bottom)) }
+.moon-caption { position:relative; text-shadow:0 1px 6px #090723; margin:auto }
+.bloom-listen h1 { font:clamp(35px,5vw,60px)/1.1 Georgia,serif; margin:0 }
+.moon-caption p { font-size:clamp(17px,2.3vw,24px); font-weight:700; line-height:1.32; text-wrap:balance; margin:0; padding:10px 16px; border-radius:20px; background:#110f2bd9 }
+.moon-caption strong { color:#ffda83; margin-right:6px }
+.moon-progress { display:flex; align-items:center; gap:12px; margin:4px auto; max-width:520px; color:white; font-variant-numeric:tabular-nums; font-size:14px }
+.moon-progress input { flex:1; width:0; height:44px; accent-color:#ffda83; cursor:pointer }
+.moon-controls button { display:inline-flex; align-items:center; justify-content:center; gap:14px; width:min(100%,230px); min-height:56px; border-radius:99px; background:#ffda83; color:#171932; font:900 19px Nunito,sans-serif }
+.moon-controls button:active { background:#ffe9b6 }
+.bloom-listen footer { padding:12px 20px 28px; max-width:680px; margin:auto }
+.bloom-listen summary,.bloom-listen footer a { display:inline-flex; align-items:center; min-height:44px; padding:0 16px; cursor:pointer; color:#deddf4 }
+.bloom-listen summary::after { content:'＋'; margin-left:8px }
+.bloom-listen details[open] summary::after { content:'−' }
+.bloom-listen details p { text-align:left; margin:16px 0; color:#f6f3ff; font-size:18px }
+.bloom-listen details strong { display:block; color:#ffda83; font-size:14px }
+.bloom-listen footer a { font-size:14px; text-decoration:underline }
+.bloom-listen :focus-visible { outline:3px solid white; outline-offset:4px }
+@media (max-aspect-ratio: 6/5) {
+  .moon-art { width:min(125%,128svh); top:9%; mask-image:linear-gradient(transparent,black 9%,black 84%,transparent) }
+}
+@media (orientation:portrait) {
+  .moon-art { width:min(156%,104svh); top:12% }
+  .moon-art[data-picture="window"] { width:128%; left:43%; top:16% }
+  .moon-controls { padding-bottom:max(5svh,env(safe-area-inset-bottom)) }
+  .moon-caption p { font-size:clamp(16px,3vw,22px) }
+}
+@media (max-height:500px) and (orientation:landscape) {
+  .bloom-listen section { min-height:100svh }
+  .moon-controls { display:grid; grid-template-columns:1fr 145px; align-items:center; gap:6px 16px; padding-bottom:8px }
+  .moon-caption { grid-column:1/-1 }
+  .moon-caption p { font-size:15px; padding:6px 12px }
+  .moon-progress { width:100%; margin:0 }
+  .moon-controls button { min-height:44px; font-size:16px }
+  .bloom-listen header { padding-top:5px }
+}
+.bedtime-shelf {
+  min-height:100svh; background:radial-gradient(ellipse at top,#32335c,transparent 52rem),#101128;
+  color:#fff6df; padding:clamp(24px,5vw,64px) 4vw; font:16px/1.4 Nunito,sans-serif;
+}
+.bedtime-shelf header { text-align:center; margin-bottom:clamp(22px,4vw,42px) }
+.bedtime-shelf header span { letter-spacing:.11em; text-transform:uppercase; font-weight:800; font-size:14px }
+.bedtime-shelf h1 { margin:10px 0; font:clamp(30px,5vw,58px)/1.12 Georgia,serif; text-wrap:balance }
+.bedtime-books { max-width:1100px; margin:auto; display:grid; grid-template-columns:repeat(3,1fr); gap:32px 2vw }
+.bedtime-books a { display:block; border-radius:18px; color:inherit; text-decoration:none }
+.bedtime-books a:focus-visible { outline:3px solid #ffda83; outline-offset:6px }
+.bedtime-books img { width:100%; height:auto; border-radius:18px; box-shadow:0 6px 22px #0003; margin-bottom:12px }
+.bedtime-books a:hover img { outline:2px solid #ffda83 }
+.bedtime-shelf span { color:#ffda83; font-weight:800; font-size:clamp(12px,1.65vw,15px) }
+.bedtime-books h2 { font:clamp(19px,2.2vw,27px)/1.16 Georgia,serif; margin:4px 0 }
+@media (max-width:800px) {
+  .bedtime-books { grid-template-columns:repeat(2,1fr); gap:24px 4vw }
+  .bedtime-books img { margin-bottom:6px; border-radius:12px }
+}
+.bloom-listen header a { display:flex; align-items:center; color:inherit; text-decoration:none }

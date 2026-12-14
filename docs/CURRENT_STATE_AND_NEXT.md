@@ -1,5 +1,22 @@
 # Bloom Juniors: Current State and Next
 
+## Bloom Stories library - 2026-12-14
+
+The standalone guest route /stories lists ten illustrated Bumi and Nani conversations.
+Deep links use /stories?story=kalpana etc. The nine new recordings have two
+story-specific illustrations each, shared bedroom scenes, timed captions and
+downloadable synthetic audio. Mouth motion follows sound levels in the shared
+scenes. Update starts and levels if changing any recordings.
+
+Biographical references for the scripts include [NASA](https://www.nasa.gov/wp-content/uploads/2020/09/chawla_kalpana.pdf),
+[Kalam teaching account](https://www.presidentofindia.gov.in/dr-apj-abdul-kalam/speeches/address-teachers-pgi-auditorium)
+and [PIB on Patel](https://static.pib.gov.in/WriteReadData/specificdocs/documents/2024/nov/doc20241123444801.pdf).
+
+Production build and 806 tests passed. Checked all ten for playback, seeking,
+captions, loaded images and stable button position in Chromium 1024x768 and
+WebKit 375x667. Still needs physical tablet and pronunciation review.
+No production deployment.
+
 ## Storybook landing implementation - 2026-12-09
 
 The user selected “An animated storybook world with Bumi” after rejecting the
