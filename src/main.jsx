@@ -11,6 +11,8 @@ import './index.css'
 import { LearningCompanionContext } from './components/LearningCompanionContext.jsx'
 
 const BloomHome = React.lazy(() => import('./pages/BloomHome.jsx'))
+const Families = React.lazy(() => import('./pages/Families.jsx'))
+const familyPage = /^\/families\/?$/.test(location.pathname)
 // Account callbacks, reminders and existing learning shortcuts still open App.
 const entry = new URL(window.location.href)
 const modulePicker = ['/', '/blog/bloom/', '/blog/bloom'].includes(entry.pathname) &&
@@ -53,11 +55,13 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <MotionConfig reducedMotion="user">
       <LearningCompanionContext.Provider value="bumi">
       <ErrorBoundary>
+      {familyPage ? <React.Suspense fallback={null}><Families /></React.Suspense> : <>
         <React.Suspense fallback={<p className="p-8 text-center" role="status">Getting Bloom ready...</p>}>
         {modulePicker ? <BloomHome /> : bedtime ? <BloomStories /> : guestOrbit ? <PlayOrbit /> : guestStory ? <React.Suspense fallback={<p className="p-8 text-center">Opening Bumi’s little theatre...</p>}><PlayStory /></React.Suspense> : guestPhonicsCheck ? <React.Suspense fallback={<p className="p-8 text-center">Getting the sounds ready...</p>}><CheckPhonics /></React.Suspense> : guestShadow ? <React.Suspense fallback={<p className="p-8 text-center">Getting the light theatre ready...</p>}><PlayShadow /></React.Suspense> : guestFloat ? <React.Suspense fallback={<p className="p-8 text-center">Getting the water lab ready...</p>}><PlayFloat /></React.Suspense> : guestMix ? <React.Suspense fallback={<p className="p-8 text-center">Getting the mixing lab ready...</p>}><PlayMix /></React.Suspense> : guestMaths ?<React.Suspense fallback={<p className="p-8 text-center">Getting the number dots ready...</p>}><PlayMaths /></React.Suspense> : guestPlay ? <React.Suspense fallback={<p className="p-8 text-center">Getting your picnic ready...</p>}><PlayPicnic /></React.Suspense> : <App />}
         </React.Suspense>
+      </>}
       </ErrorBoundary>
-      <VoiceStatusToast />
+      {!familyPage && <VoiceStatusToast />}
       </LearningCompanionContext.Provider>
     </MotionConfig>
   </React.StrictMode>,

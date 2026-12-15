@@ -1,5 +1,26 @@
 # Bloom Juniors: Current State and Next
 
+## Storybook website and family preview — 2026-12-15
+
+Feature branch update based on 768b4b1. No production deployment.
+Browser home opens StorybookFront with Bumi above Earth, Kalpana audio preview,
+both modules, a story shelf and the guest orbit activity. Installed home retains
+the large illustrated choices and uses a night sky from 6 pm until 6 am local time.
+The staged production build, 814 tests with repository LF endings, verify-bloom-home
+and verify-families passed. Both browser checks ran in Chromium and WebKit.
+Preview the built snapshot on 127.0.0.1:25735 while its server is running.
+Browser home links to /families. Standalone and ?source=pwa retain the two-choice child home.
+Three English audio excerpts under public/family-samples come from existing school-v5 recordings.
+Space, Shadows and Water each link to the full story, a guest activity and an idea to try at home.
+The /families Bloom Stories shelf uses the real catalogue for four covers, timings,
+category links and a full library link. Header and footer also link directly to /stories.
+The updated production-mode build and scripts/verify-families.mjs passed in Chromium
+and WebKit, including the first book, its category, all 36 titles and installed home entry.
+The page includes installation and bedtime controls help. No pricing, payment or signup changes.
+Production build and 814 tests passed. Run node scripts/verify-families.mjs against local Vite
+on port 25731 for Chromium and WebKit navigation, sample playback and viewport checks.
+Before going live, release the accompanying player so the download and sleep timer instructions match.
+
 ## Local Stories player and Discovery work — 2026-12-15
 
 Integrated directly into the existing feature/design-principles-20260911 checkout.

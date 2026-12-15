@@ -24,6 +24,17 @@
 .world-label p { color:#fff; font-size:clamp(14px,1.3vw,18px); margin-top:6px; font-weight:700 }
 .world-label svg { width:clamp(44px,4.5vw,62px); flex:none; padding:clamp(10px,1vw,15px); border-radius:50%; color:var(--ink); background:#ffda78 }
 .world-learning .world-label svg { background:#cff4a2 }
+.bloom-home.world-evening {
+  background:
+    radial-gradient(1.5px 1.5px at 23px 34px,#fffad6 60%,transparent 100%) 0 0/173px 119px,
+    radial-gradient(1px 1px at 64px 22px,#dbedff 60%,transparent 100%) 0 0/101px 143px,
+    radial-gradient(ellipse at 50% 110%,#635585 0%,#272556 55%,#101233 100%);
+}
+.world-evening h1,.world-evening header p,.bloom-home.world-evening footer a { color:#fff4dc }
+.world-evening h1 b { color:#ffda85 }
+.world-evening .world-hills { opacity:.12 }
+.world-evening .bloom-world { box-shadow:0 0 0 3px #fff8e573,0 10px 30px #08092066 }
+.world-evening a:focus-visible { outline-color:#ffda85 }
 .bloom-home footer { display:flex; align-items:center; gap:14px; margin-top:auto; padding-top:24px; font-size:15px }
 .bloom-home footer a { min-height:44px; display:flex; align-items:center; color:#23534c; font-weight:800 }
 .bloom-home a:focus-visible { outline:4px solid #0663af; outline-offset:8px }

@@ -1,4 +1,6 @@
 import './bloom-home.css'
+import { lazy } from 'react'
+const FrontPage = lazy(() => import('./StorybookFront'))
 
 function Flower() {
   return <svg viewBox="-26 -26 52 52" aria-hidden="true">
@@ -21,19 +23,23 @@ function World({ name, description, href }) {
 }
 
 export default function BloomHome() {
-  return <main className="bloom-home">
+  const installed = navigator.standalone || window.matchMedia('(display-mode: standalone)').matches ||
+    new URLSearchParams(location.search).get('source') === 'pwa'
+  if (!installed && location.pathname === '/') return <FrontPage Flower={Flower}/>
+  const hour = new Date().getHours()
+  return <main className={hour >= 18 || hour < 6 ? 'bloom-home world-evening' : 'bloom-home'}>
     <svg className="world-hills" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
       <path fill="#d8ecda" d="M0 32C240 16 505 244 896 130S1300 40 1440 24V220H0Z"/>
       <path fill="#c3e5d3" d="M0 118Q255 30 638 141T1440 96V220H0Z"/>
     </svg>
     <header>
       <h1><Flower/><span>Bloom <b>Juniors</b></span></h1>
-      <p>What would you like to do?</p>
+      <p>{installed ? 'What would you like to do?' : 'A story tonight. A discovery tomorrow.'}</p>
     </header>
     <nav aria-label="Choose a Bloom world">
       <World name="Stories" description="Listen to a story with Bumi &amp; Nani" href={window.location.pathname.startsWith('/blog/') ? '/blog/stories/' : '/stories'}/>
       <World name="Learning" description="Play with words, numbers &amp; science" href="/learning"/>
     </nav>
-    <footer><a href="/blog/">Parent guides</a><span aria-hidden="true">·</span><a href="/privacy">Privacy</a></footer>
+    <footer>{installed ? <a href="/blog/">Parent guides</a> : <a href="/families">For parents · Hear a sample →</a>}<span aria-hidden="true">·</span><a href="/privacy">Privacy</a></footer>
   </main>
 }

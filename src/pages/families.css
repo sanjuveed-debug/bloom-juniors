@@ -1,0 +1,60 @@
+.family-page { min-height:100vh; background:#fcf8ee; color:#153e39; font:600 18px/1.55 Nunito,sans-serif }
+.family-page header,.family-wrap { width:min(1100px,91%); margin:auto }
+.family-page header,.family-page footer,.family-topics,.family-page header a { display:flex; align-items:center; gap:12px }
+.family-page header { justify-content:space-between; padding:18px 0; border-bottom:1px solid #dfdfce }
+.family-page header a:first-child { font:clamp(18px,3vw,25px) 'Fredoka One',sans-serif; gap:6px }
+.family-page a,.family-page button,.family-page summary { font-weight:900; min-height:46px; display:inline-flex; align-items:center; cursor:pointer }
+.family-page a:hover { text-decoration:underline }
+.family-page :focus-visible { outline:3px solid #df7016; outline-offset:4px }
+.family-page h1,.family-page h2 { font:normal clamp(35px,5.5vw,72px)/1.03 Georgia,serif; letter-spacing:-.035em; text-wrap:balance }
+.family-page h1 { text-align:center; margin:clamp(30px,4vw,56px) 0 16px }
+.family-page h1 em { color:#a64d24 }
+.family-page h1+p { text-align:center }
+.family-topics { justify-content:center; margin:24px auto; gap:8px }
+.family-page button { padding:0 20px; border:1px solid #c5cdbf; border-radius:99px; justify-content:center }
+.family-topics [aria-pressed=true] { background:#16594d; color:white; border-color:transparent }
+.family-night,.family-day { display:grid; grid-template-columns:1.15fr 1fr; align-items:center; overflow:hidden }
+.family-night { background:#1c1c40; color:#fff8e6; border-radius:28px 28px 0 0 }
+.family-night img { width:100%; height:100%; object-fit:cover }
+.family-night>div,.family-day { padding:clamp(24px,3.4vw,46px) }
+.family-page small { text-transform:uppercase; letter-spacing:.11em; font-size:13px; font-weight:900 }
+.family-night small,.family-night a { color:#ffda83 }
+.family-page h2 { font-size:clamp(30px,3.2vw,44px); margin:10px 0 14px }
+.family-page .family-listen { display:flex; background:#ffda83; color:#181937; margin:22px 0 4px; min-height:52px; min-width:232px }
+.family-night a,.family-day a { font-size:16px }
+.family-day { background:#ddead9; gap:5%; border-radius:0 0 28px 28px }
+.family-day>div+div { border-left:1px solid #aac5af; padding-left:10% }
+.family-day strong { font-weight:900 }
+.family-shelf { margin:clamp(40px,6vw,76px) auto 0; text-align:center }
+.family-shelf>p { max-width:570px; margin:auto; text-wrap:balance }
+.family-covers { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(14px,2vw,24px); text-align:left; margin:28px 0 22px }
+.family-covers article { display:flex; flex-direction:column }
+.family-page .family-book { display:block; position:relative; color:#20203f; flex:1 }
+.family-book img { width:100%; height:auto; aspect-ratio:3/2; object-fit:cover; border-radius:16px }
+.family-book span { position:absolute; right:8px; top:8px; background:#131633e6; color:#fff; padding:2px 9px; border-radius:20px; font-size:14px; font-variant-numeric:tabular-nums }
+.family-book h3 { margin-top:14px; font:normal clamp(20px,2vw,26px)/1.13 Georgia,serif }
+.family-category { color:#85502f; font-size:15px }
+.family-library { padding:4px 22px; border-radius:40px; background:#1c1c40; color:#fff8e6 }
+@media(max-width:850px) {
+  .family-covers { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .family-category { font-size:14px }
+}
+.family-help { max-width:760px; margin:56px auto }
+.family-help p { margin-bottom:20px }
+.family-page details { border-top:1px solid #d6daca; padding:8px 0 }
+.family-page summary { display:flex; justify-content:space-between; gap:12px }
+.family-page summary::after { content:'+'; font-size:24px }
+.family-page details[open] summary::after { content:'−' }
+.family-page details a { display:inline; text-decoration:underline }
+.family-page footer { justify-content:center; flex-wrap:wrap; padding-bottom:30px; font-size:15px }
+@media(max-width:720px) {
+  .family-page { font-size:16px }
+  .family-page header { font-size:14px; padding:10px 0 }
+  .family-page header img { width:30px }
+  .family-page h1 { font-size:clamp(29px,8.5vw,46px) }
+  .family-topics button { padding:0 12px; font-size:15px }
+  .family-night,.family-day { grid-template-columns:1fr; gap:0 }
+  .family-night img { height:auto; aspect-ratio:1.95 }
+  .family-day>div+div { border:0; border-top:1px solid #aac5af; padding:18px 0 0; margin-top:12px }
+  .family-help { margin:36px auto }
+}

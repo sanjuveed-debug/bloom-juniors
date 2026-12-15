@@ -1,0 +1,97 @@
+.story-front { background:#fcf8ee; font:700 18px/1.45 Nunito,sans-serif }
+.front-sky { isolation:isolate; position:relative; color:#fff8e7; background:#101233; overflow:hidden; padding:0 7vw clamp(84px,8vw,148px) }
+.front-space,.front-sky::before,.front-stars { position:absolute; inset:0; height:100%; width:100%; z-index:-1; pointer-events:none }
+.front-space { left:auto; width:69%; object-fit:cover; object-position:center 46%; z-index:-2 }
+.front-sky::before { content:""; background:linear-gradient(90deg,#101233 31%,#101233eb 36%,#10123300 65%),linear-gradient(#08092694,transparent 25%,transparent 70%,#101233b0) }
+.front-stars i { position:absolute; color:#ffdb89; top:23%; left:4%; font:26px Georgia }
+.front-stars i:nth-child(2) { left:42%; top:10%; font-size:34px }
+.front-stars i:nth-child(3) { left:3%; top:63%; font-size:16px }
+.front-sky header,.front-sky strong,.front-sky nav,.front-sky a,.front-player button,.listen-wave { display:flex; align-items:center; gap:10px }
+.front-sky header { justify-content:space-between; padding:clamp(18px,2.4vw,38px) 0 }
+.front-sky strong { font:clamp(22px,2.3vw,34px) 'Fredoka One',sans-serif; letter-spacing:-.025em }
+.front-sky strong svg { width:1.24em }
+.front-sky header a,.front-player button { background:#101233db; border:1px solid #fff5; border-radius:50px; color:#fff9ef; min-height:46px; padding:0 19px; font-weight:900; font-size:16px }
+.front-invite { margin-top:clamp(22px,3vw,58px) }
+.front-invite h1 { font:normal clamp(48px,6.35vw,112px)/.99 Georgia,serif; letter-spacing:-.055em }
+.front-invite em { color:#ffdb89 }
+.front-invite p { margin:24px 0 30px; max-width:min(40vw,470px); font-size:clamp(17px,1.5vw,22px); color:#edeafc }
+.front-sky .bloom-world { flex-direction:row; justify-content:center; border-radius:100px; background:#ffda85; color:#17183e; padding:0 clamp(16px,1.8vw,36px); min-height:60px; font-size:clamp(16px,1.36vw,21px); font-weight:900; box-shadow:none }
+.front-sky .world-learning { background:#b2f1d6; color:#123f3b }
+.front-invite a svg { width:1.3em; stroke:currentColor; fill:none; stroke-width:2; stroke-linejoin:round }
+.front-player { position:absolute; right:7vw; bottom:clamp(84px,8vw,148px) }
+.front-player button { padding:11px 21px 11px 12px; text-align:left; gap:14px }
+.front-player small { display:block; font-size:13px; color:#eee8f6 }
+.front-player [role=status] { position:absolute; font-size:14px; background:#101233; padding:4px }
+.listen-icon { border-radius:50%; background:#fff4d3; color:#161530; width:44px; height:44px; display:grid; place-items:center }
+.listen-wave { gap:3px; margin-left:12px }
+.listen-wave i { width:3px; background:#ffda85; border-radius:4px }
+.front-edge { position:absolute; width:100%; height:clamp(25px,4vw,68px); bottom:-1px; left:0; pointer-events:none }
+.story-front .family-page { min-height:0 }
+.story-front .family-shelf { margin-top:30px }
+.story-front .family-day { border-radius:26px; margin:54px 0 32px }
+.front-sky :focus-visible { outline:3px solid white; outline-offset:5px }
+@media (prefers-reduced-motion:no-preference) {
+  .listen-wave[data-playing=true] i { animation:wave-height .68s ease-in-out infinite alternate }
+  @keyframes wave-height { to { transform:scaleY(.3) } }
+  .front-stars i { animation:star-light 3s ease-in-out infinite alternate }
+  .front-stars i:nth-child(2) { animation-delay:-2s }
+  @keyframes star-light { to { opacity:.3 } }
+}
+@media(hover:hover) and (pointer:fine) {
+  .front-sky a:hover,.front-player button:hover { box-shadow:0 0 0 3px #fff9 }
+}
+.front-sky a:active,.front-player button:active { filter:brightness(.88) }
+@media(min-width:761px) and (max-width:900px) {
+  .front-sky { padding-inline:4vw }
+  .front-player { right:4vw }
+  .listen-wave,.front-stars { display:none }
+}
+@media(max-width:760px) and (orientation:portrait), (max-width:480px) {
+  .front-sky { padding:0 5vw 56px; text-align:center }
+  .front-space { width:100%; height:min(89vw,46svh); object-position:center 38% }
+  .front-sky::before { height:min(89vw,46svh); background:linear-gradient(#080926a6,transparent 26%,transparent 53%,#101233 99%) }
+  .front-sky header { padding:10px 0; height:66px }
+  .front-sky strong { font-size:clamp(17px,5.1vw,24px); gap:6px }
+  .front-sky header a { font-size:14px; gap:4px; padding:0 12px; min-height:44px }
+  .front-invite { margin-top:calc(min(83vw,43svh) - 66px) }
+  .front-invite h1 { font-size:clamp(32px,9vw,56px); line-height:1.07 }
+  .front-invite em br { display:none }
+  .front-invite p { max-width:400px; margin:14px auto 20px; font-size:16px; text-wrap:balance }
+  .front-sky nav { justify-content:center; gap:8px }
+  .front-sky .bloom-world { min-height:54px; font-size:clamp(14px,4vw,18px); padding:0 8px; gap:5px; flex:1; max-width:225px }
+  .front-invite a svg { width:1.1em }
+  .front-player { position:static; margin:18px auto 0; width:fit-content }
+  .front-player button { padding:6px 18px 6px 8px; font-size:15px; gap:10px }
+  .front-stars i:nth-child(2) { left:90%; top:41%; font-size:20px }
+  .front-stars i:nth-child(3) { display:none }
+}
+@media(max-width:360px) {
+  .front-invite h1 { font-size:29px }
+  .front-invite p { font-size:14px; margin:10px auto 14px }
+  .front-sky .bloom-world { padding:0 4px; min-height:48px }
+  .front-invite a svg { display:none }
+  .front-player { margin-top:12px }
+}
+@media(min-width:481px) and (max-width:760px) and (orientation:landscape) {
+  .front-sky { padding-inline:4vw }
+  .front-player { right:4vw }
+  .listen-wave,.front-stars,.front-invite a svg { display:none }
+  .front-sky .bloom-world { font-size:14px; padding-inline:8px }
+  .front-player button { font-size:14px; padding:6px }
+}
+@media (max-height:560px) and (orientation:landscape) {
+  .front-sky { padding:0 4vw 48px }
+  .front-sky header { padding:6px 0 }
+  .front-invite { margin-top:8px }
+  .front-invite h1 { font-size:min(6.4vw,13svh) }
+  .front-invite p,.front-stars { display:none }
+  .front-sky nav { margin-top:16px }
+  .front-sky .bloom-world { min-height:48px; font-size:14px; padding:0 12px; gap:6px }
+  .front-player { right:4vw; bottom:48px }
+  .front-player button { padding:6px; font-size:14px }
+  .listen-wave { display:none }
+}
+@media(min-width:481px) and (max-width:549px) and (orientation:landscape) {
+  .front-sky .bloom-world { padding-inline:6px }
+  .front-player button { gap:4px; font-size:13px }
+}

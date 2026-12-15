@@ -14,6 +14,11 @@ const SITE = 'https://bloomjuniors.com'
 
 export const LANDING_PAGES = [
   {
+    path: '/families',
+    title: 'Bloom Juniors for Families | A Story Tonight, a Discovery Tomorrow',
+    description: 'Hear a bedtime story with Bumi and Nani, then explore space, shadows or floating with your child. Try three story and activity pairs without an account.',
+  },
+  {
     path: '/learning',
     title: 'Bloom Learning | Free EYFS & KS1 Learning Games | Bloom Juniors',
     description: 'Play with phonics, maths and science in Bloom Learning for children aged 3–9.',
