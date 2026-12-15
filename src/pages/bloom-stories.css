@@ -1,4 +1,4 @@
-﻿.bloom-listen { background:#101128; color:#fff6df; text-align:center; font:16px/1.5 Nunito,sans-serif }
+.bloom-listen { background:#101128; color:#fff6df; text-align:center; font:16px/1.5 Nunito,sans-serif }
 .bloom-listen section {
   position:relative; isolation:isolate; overflow:hidden; min-height:max(100svh,480px);
   background:center/cover; display:flex; flex-direction:column; justify-content:space-between;
@@ -83,3 +83,91 @@
   .bedtime-books img { margin-bottom:6px; border-radius:12px }
 }
 .bloom-listen header a { display:flex; align-items:center; color:inherit; text-decoration:none }
+.bedtime-shelf header { margin-bottom:18px }
+.bedtime-categories { display:flex; justify-content:center; flex-wrap:wrap; gap:8px; margin:0 auto 28px }
+.bedtime-categories a { display:flex; align-items:center; min-height:44px; padding:0 16px; border:1px solid #ffffff47; border-radius:99px; font-weight:800; color:#fff6df; background:#13142f80 }
+.bedtime-categories a[aria-current] { background:#ffda83; color:#171932 }
+.bedtime-categories a:is(:hover,:focus-visible) { outline:2px solid #fff6df; outline-offset:2px }
+@media(max-width:540px) {
+  .bedtime-shelf { padding-top:8px }
+  .bedtime-categories { gap:6px; margin-bottom:20px }
+  .bedtime-categories a { font-size:14px; padding:0 10px }
+}
+
+.bedtime-pick {
+  display:grid; grid-template-columns:46% 1fr; align-items:center; max-width:880px;
+  background:linear-gradient(115deg,#443576,#242347); color:inherit; text-decoration:none;
+  margin:0 auto 26px; overflow:hidden; border:1px solid #ffffff30; border-radius:26px;
+  box-shadow:0 12px 32px #08081c40
+}
+.bedtime-pick img { width:100%; height:100%; object-fit:cover; aspect-ratio:1.65 }
+.bedtime-pick div { padding:clamp(14px,3vw,32px) }
+.bedtime-pick span { letter-spacing:.1em; text-transform:uppercase }
+.bedtime-pick h2 { font:clamp(23px,3.2vw,36px)/1.08 Georgia,serif; margin:8px 0 20px; text-wrap:balance }
+.bedtime-pick b {
+  display:inline-flex; align-items:center; gap:10px; background:#ffda83; color:#171932;
+  border-radius:99px; min-height:46px; padding:0 18px; font-weight:900
+}
+.bedtime-pick i { font-style:normal; font-size:21px }
+.bedtime-pick:focus-visible { outline:3px solid #ffda83; outline-offset:4px }
+.moon-transport { display:flex; align-items:center; justify-content:center; gap:clamp(6px,2vw,18px) }
+.moon-transport button:not(.moon-play) {
+  flex:0 0 46px; min-height:46px; font-size:16px; background:#141630cf; color:white; border:1px solid #ffffff70
+}
+.moon-transport .moon-play { gap:8px; font-size:clamp(16px,4vw,19px) }
+.moon-restart { min-height:44px; color:#ffda83; font-weight:800 }
+@media(max-width:600px) {
+  .bedtime-pick { display:block; max-width:400px; margin-bottom:20px }
+  .bedtime-pick img { aspect-ratio:2.25 }
+  .bedtime-pick h2 { margin:4px 0 12px }
+}
+@media(max-height:500px) and (orientation:landscape) {
+  .moon-controls { grid-template-columns:minmax(0,1fr) minmax(240px,38%) }
+  .moon-transport { gap:5px }
+  .moon-transport .moon-play { font-size:15px }
+}
+
+.bedtime-categories small { font-size:.86em; margin-left:6px; opacity:.84 }
+.shelf-summary { margin:-10px auto 22px; text-align:center; color:#e2def7; font-weight:700 }
+.shelf-summary a { display:inline-flex; align-items:center; min-height:44px; color:#ffda83; text-decoration:underline }
+.bloom-listen header .story-auto[aria-pressed="true"] { color:#ffe39e; border-color:#ffda8399; background:#13152be6 }
+.story-queue { margin:6px auto 0; min-height:44px; display:flex; align-items:center; justify-content:center; color:#fff0ca; grid-column:1/-1 }
+.moon-controls .story-queue button {
+  display:flex; width:auto; max-width:100%; min-height:44px; padding:4px 14px; gap:8px;
+  color:#fff7e8; font:700 14px/1.2 Nunito,sans-serif; background:#13142fbb; border:1px solid #ffffff30;
+}
+.story-queue button span { color:#ffda83; flex-shrink:0 }
+.story-queue strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0 }
+@media(max-width:540px) {
+  .bloom-listen header { padding-inline:2vw; gap:4px }
+  .bloom-listen header :is(button,a) { padding:0 8px; font-size:clamp(12px,3.4vw,14px) }
+  .bedtime-categories a { padding:0 8px }
+  .moon-controls .story-queue button { font-size:13px; padding-inline:8px; gap:5px }
+  .moon-controls { padding-bottom:max(6px,env(safe-area-inset-bottom)) }
+}
+@media(max-height:500px) and (orientation:landscape) {
+  .story-queue { margin:0 }
+  .moon-controls { row-gap:2px }
+  .moon-caption p { font-size:14px; line-height:1.22 }
+}
+
+.story-settings { margin:auto; padding:20px; width:min(94vw,385px); max-height:90dvh; overflow:auto; color:#fff6df; background:#202345; border:1px solid #ffffff50; border-radius:24px; box-shadow:0 16px 60px #07081f99 }
+.story-settings::backdrop { background:#07091dbc }
+.story-settings div { display:flex; align-items:center; gap:6px; margin-bottom:8px; flex-wrap:wrap }
+.story-settings strong { flex:1; font-size:1.2rem }
+.story-settings fieldset { margin:14px 0; min-width:0 }
+.story-settings legend { color:#ffda83; margin-bottom:6px; font-weight:800 }
+.bloom-listen header .story-settings button { padding:0 6px; flex:1; min-width:44px; font-size:14px; color:inherit }
+.bloom-listen header .story-settings strong+button { flex:0 0 70px }
+.bloom-listen header .story-settings button[aria-pressed=true] { background:#ffda83; color:#171932 }
+.tomorrow { margin:0 auto 32px; text-align:center }
+.tomorrow h2 { font:600 clamp(22px,3vw,32px) Georgia,serif }
+.tomorrow div { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr)); gap:10px; margin-top:14px }
+.tomorrow a { display:grid; border-radius:16px; padding:14px; background:#ffffff10; color:#ffda83; font-weight:800; text-align:left }
+.tomorrow small { color:#fff6df }
+
+@media (max-width:360px) {
+  .story-settings { padding:12px }
+  .story-settings div { gap:4px }
+  .bloom-listen header .story-settings button { font-size:13px; padding:0 2px; flex-basis:0 }
+}

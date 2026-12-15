@@ -11,7 +11,7 @@ try{
   const page=await browser.newPage({viewport:{width,height},hasTouch:width<1100,isMobile:width<1100,serviceWorkers:'block',reducedMotion:'no-preference'})
   const errors=[];page.on('pageerror',e=>errors.push(e.message))
   await page.route('**/*',r=>{const u=new URL(r.request().url());return u.origin===origin&&!u.pathname.startsWith('/api/')?r.continue():r.abort()})
-  await page.goto(origin);const hero=page.getByRole('link',{name:'Play a free story',exact:false});await expect(hero).toBeVisible({timeout:30000});await page.evaluate(()=>document.fonts.ready)
+  await page.goto(origin + '/learning');const hero=page.getByRole('link',{name:'Play a free story',exact:false});await expect(hero).toBeVisible({timeout:30000});await page.evaluate(()=>document.fonts.ready)
   await expect(page.locator('.public-welcome')).toHaveCount(0)
   assert.equal(await page.locator('.bloom-public').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(251, 245, 229)','Landing owns its cream canvas instead of inheriting an older world override')
   const bounds=await hero.boundingBox();assert.ok(bounds.y>=0&&bounds.y+bounds.height<=height,`${width}: free play above fold ${JSON.stringify(bounds)}`)
@@ -36,7 +36,7 @@ try{
  }
  const page=await browser.newPage({viewport:{width:390,height:844},serviceWorkers:'block',reducedMotion:'reduce'})
  await page.route('**/*',r=>{const u=new URL(r.request().url());return u.origin===origin&&!u.pathname.startsWith('/api/')?r.continue():r.abort()})
- await page.goto(origin);await page.locator('.public-sign-in').click();await expect(page.getByLabel('Email Address',{exact:true})).toBeVisible({timeout:30000})
- await page.goto(origin);await page.getByRole('button',{name:'Create a family account',exact:true}).click();await expect(page.getByRole('heading',{name:'Parent Setup',exact:true})).toBeVisible({timeout:30000});assert.equal(await page.evaluate(()=>localStorage.getItem('eduapp_guardian_v1')),null)
+ await page.goto(origin + '/learning');await page.locator('.public-sign-in').click();await expect(page.getByLabel('Email Address',{exact:true})).toBeVisible({timeout:30000})
+ await page.goto(origin + '/learning');await page.getByRole('button',{name:'Create a family account',exact:true}).click();await expect(page.getByRole('heading',{name:'Parent Setup',exact:true})).toBeVisible({timeout:30000});assert.equal(await page.evaluate(()=>localStorage.getItem('eduapp_guardian_v1')),null)
  console.log('PASS landing sign-in and family setup entry; no account submitted or created')
 }catch(e){failure=e;console.error(e)}finally{await Promise.race([browser.close(),new Promise(r=>setTimeout(r,5000))]);process.exit(failure?1:0)}

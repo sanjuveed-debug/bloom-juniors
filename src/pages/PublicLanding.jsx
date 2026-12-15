@@ -10,11 +10,11 @@ export default function PublicLanding({ onGetStarted, onSignIn }) {
     <a className="public-skip" href="#main">Skip to content</a>
     <header className="public-nav">
       <a className="public-brand" href="/" aria-label="Bloom Juniors home"><BloomLogo /></a>
-      <nav className="public-desktop-nav" aria-label="Main navigation"><a href="#adventures">The adventures</a><a href="#families">For parents</a><a href="/blog/">Parent guides</a></nav>
+      <nav className="public-desktop-nav" aria-label="Main navigation"><a href="/stories">Stories</a><a href="#adventures">The adventures</a><a href="#families">For parents</a><a href="/blog/">Parent guides</a></nav>
       <button className="public-sign-in" onClick={onSignIn}>Sign in <span aria-hidden="true">↗</span></button>
       <details className="public-mobile-menu" onKeyDown={event => { if (event.key === 'Escape') { event.currentTarget.removeAttribute('open'); event.currentTarget.querySelector('summary').focus() } }}>
         <summary>Menu <span aria-hidden="true">☰</span></summary>
-        <nav aria-label="Mobile navigation"><a href="#adventures" onClick={closeMenu}>The adventures</a><a href="#families" onClick={closeMenu}>For parents</a><a href="/blog/">Parent guides</a></nav>
+        <nav aria-label="Mobile navigation"><a href="/stories" onClick={closeMenu}>Bloom Stories</a><a href="#adventures" onClick={closeMenu}>The adventures</a><a href="#families" onClick={closeMenu}>For parents</a><a href="/blog/">Parent guides</a></nav>
       </details>
     </header>
     <AppUpdateNotice />

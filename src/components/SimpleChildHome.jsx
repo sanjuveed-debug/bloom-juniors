@@ -64,14 +64,14 @@ export default function SimpleChildHome({ profileName = 'Explorer', nextId = 'ph
   const launch = (id, guided) => { stopSpeaking(); onLaunch(id, guided) }
   return <div className="child-home">
     <header className="child-header">
-      <button className="child-logo" aria-label="Bloom home" onClick={() => changeTab('home')}><BloomLogo/></button>
+      <button className="child-logo" aria-label="Bloom Juniors home" onClick={() => { window.location.href = '/' }}><BloomLogo/></button>
       <nav className="child-nav" aria-label="Child navigation">{[['home', 'Home'], ['explore', 'Explore'], ['discoveries', 'My discoveries']].map(([id, label]) => <button key={id} onClick={() => changeTab(id)} aria-current={tab === id ? 'page' : undefined}><NavIcon name={id}/><span>{label}</span></button>)}</nav>
       {onSwitchProfiles && <button className="child-parent" onClick={onSwitchProfiles}>Switch child</button>}
       <button className="child-parent" onClick={onParents}><svg width="17" height="20" viewBox="0 0 20 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="10" width="14" height="11" rx="3"/><path d="M6 10V7a4 4 0 0 1 8 0v3M10 14v3"/></svg> Parents</button>
     </header>
     <main className="child-main" id="child-main">
       {tab === 'home' && <>
-        <div className="child-greeting"><div><p className="child-eyebrow">YOUR LITTLE CORNER OF BLOOM</p><h1>Hello, {profileName}.</h1></div><span className="child-age">Little Stars <span>4–6 years</span></span></div>
+        <div className="child-greeting"><div><p className="child-eyebrow">YOUR LITTLE CORNER OF BLOOM</p><h1>Hello, {profileName}.</h1></div><a href="/stories" className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full bg-[#25254b] px-4 text-sm font-bold text-white"><span aria-hidden="true">🌙</span> Stories</a></div>
         {guestDiscoveries.length > 0 && onKeepGuest && <GuestDiscoveriesCard profileName={profileName} items={guestDiscoveries} status={guestImportStatus} onKeep={onKeepGuest} onSkip={onSkipGuest}/>}
         {guestImportStatus === 'saved' && <p className="child-guest-kept" role="status">Saved. <button onClick={() => changeTab('discoveries')}>See {profileName}’s discoveries →</button></p>}
         <ChildJourneyTrack progress={progress} activities={activities} profileName={profileName} onLaunch={id => launch(id, true)} onExplore={() => changeTab('explore')}/>

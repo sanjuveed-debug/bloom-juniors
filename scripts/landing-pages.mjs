@@ -14,6 +14,16 @@ const SITE = 'https://bloomjuniors.com'
 
 export const LANDING_PAGES = [
   {
+    path: '/learning',
+    title: 'Bloom Learning | Free EYFS & KS1 Learning Games | Bloom Juniors',
+    description: 'Play with phonics, maths and science in Bloom Learning for children aged 3–9.',
+  },
+  {
+    path: '/stories',
+    title: 'Bloom Stories | Illustrated Bedtime Stories | Bloom Juniors',
+    description: 'Listen to Bumi and Nani tell traditional tales, real-life stories, original adventures and fables.',
+  },
+  {
     path: '/curriculum-map',
     title: 'Curriculum Map for Ages 3-9 | Bloom Juniors',
     description: 'Explore Bloom Juniors learning modules for ages 3 to 9, with a curriculum map for families and teachers covering early language, maths and discovery.',

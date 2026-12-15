@@ -1,0 +1,65 @@
+.bloom-home {
+  isolation:isolate; position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  min-height:100svh; padding:max(20px,env(safe-area-inset-top)) 5vw max(12px,env(safe-area-inset-bottom));
+  font:700 18px/1.35 Nunito,sans-serif; color:#164943;
+  background:radial-gradient(ellipse at 50% 40%,#fffdf4 22%,transparent 75%),linear-gradient(#e1f4fa,#fff8e6 76%);
+}
+.world-hills { position:absolute; bottom:0; left:0; width:100%; height:20%; z-index:-1; pointer-events:none }
+.bloom-home header { text-align:center; margin-top:auto; margin-bottom:clamp(24px,5svh,56px) }
+.bloom-home h1,.bloom-home h2 { font-family:'Fredoka One',sans-serif; font-weight:400; line-height:1.1 }
+.bloom-home h1 { display:flex; gap:.21em; align-items:center; justify-content:center; font-size:clamp(36px,5vw,72px); letter-spacing:-.025em; color:#da511e }
+.bloom-home h1 svg { width:1em; height:1em }
+.bloom-home h1 b { color:#14665d; font-weight:inherit }
+.bloom-home header p { font-size:clamp(18px,2vw,26px); margin-top:14px; color:#385955; font-weight:800 }
+.bloom-home nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(18px,2.6vw,42px); width:min(100%,1170px) }
+.bloom-world { --ink:#292657; display:flex; flex-direction:column; overflow:hidden; background:var(--ink); color:#fffcef;
+  border-radius:clamp(22px,2.8vw,38px); box-shadow:0 0 0 6px #fff,0 8px 0 5px #26453715,0 18px 36px #2543351c;
+  text-decoration:none; touch-action:manipulation }
+.world-learning { --ink:#105c50 }
+.world-window { position:relative; overflow:hidden; aspect-ratio:2.01 }
+.world-window img { position:absolute; left:0; top:0; width:100%; max-width:none; height:auto }
+.world-learning img { top:auto; bottom:0 }
+.world-label { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:clamp(16px,2.1vw,30px); flex:1 }
+.world-label h2 { font-size:clamp(24px,2.65vw,38px); letter-spacing:-.015em; color:inherit }
+.world-label p { color:#fff; font-size:clamp(14px,1.3vw,18px); margin-top:6px; font-weight:700 }
+.world-label svg { width:clamp(44px,4.5vw,62px); flex:none; padding:clamp(10px,1vw,15px); border-radius:50%; color:var(--ink); background:#ffda78 }
+.world-learning .world-label svg { background:#cff4a2 }
+.bloom-home footer { display:flex; align-items:center; gap:14px; margin-top:auto; padding-top:24px; font-size:15px }
+.bloom-home footer a { min-height:44px; display:flex; align-items:center; color:#23534c; font-weight:800 }
+.bloom-home a:focus-visible { outline:4px solid #0663af; outline-offset:8px }
+.bloom-world:active { box-shadow:0 0 0 6px #ffcc64 }
+@media (hover:hover) {
+  .bloom-world:hover { box-shadow:0 0 0 6px white,0 8px 0 5px #26453720,0 18px 48px #2543353b }
+  .bloom-home footer a:hover { text-decoration:underline }
+}
+@media (max-width:680px) and (orientation:portrait), (max-width:480px) {
+  .bloom-home { padding-inline:6vw }
+  .bloom-home h1 { font-size:clamp(30px,8.8vw,48px) }
+  .bloom-home header { margin-bottom:clamp(16px,3.5svh,32px) }
+  .bloom-home header p { margin-top:5px; font-size:17px }
+  .bloom-home nav { width:min(100%,440px); grid-template-columns:1fr; gap:22px }
+  .bloom-world { box-shadow:0 0 0 4px white,0 5px 0 4px #26453716,0 8px 20px #25433518 }
+  .world-window { aspect-ratio:auto; height:min(43vw,23svh,218px) }
+  .world-window img { top:50%; transform:translateY(-25%) }
+  .world-learning img { transform:translateY(-75%) }
+  .world-label { padding:12px 16px }
+  .world-label h2 { font-size:clamp(22px,6vw,28px) }
+  .world-label p { font-size:clamp(12px,3.3vw,15px); margin-top:3px }
+  .bloom-home footer { padding-top:14px; font-size:14px }
+}
+@media (max-height:650px) {
+  .bloom-home { padding-block:12px 6px }
+  .bloom-home header { margin-bottom:18px }
+  .bloom-home header p { margin-top:4px }
+  .world-label { padding:10px 14px }
+  .world-label p { display:none }
+  .bloom-home footer { padding-top:8px }
+}
+@media (max-height:500px) and (orientation:landscape) {
+  .bloom-home header p { display:none }
+  .bloom-home h1 { font-size:30px }
+  .bloom-home nav { width:min(100%,155svh) }
+  .world-label h2 { font-size:clamp(17px,3vw,24px) }
+  .world-label svg { width:34px; padding:7px }
+  .bloom-home footer { font-size:13px }
+}

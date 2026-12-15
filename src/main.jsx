@@ -10,9 +10,18 @@ import { initErrorMonitor } from './utils/errorMonitor.js'
 import './index.css'
 import { LearningCompanionContext } from './components/LearningCompanionContext.jsx'
 
+const BloomHome = React.lazy(() => import('./pages/BloomHome.jsx'))
+// Account callbacks, reminders and existing learning shortcuts still open App.
+const entry = new URL(window.location.href)
+const modulePicker = ['/', '/blog/bloom/', '/blog/bloom'].includes(entry.pathname) &&
+  !entry.hash && !['app', 'teacher', 'target', 'profile', 'type', 'code', 'token', 'token_hash',
+    'access_token', 'error', 'error_code', 'error_description', 'invite'].some(key => entry.searchParams.has(key))
 const BloomStories = React.lazy(() => import('./pages/BloomStories.jsx'))
-const bedtime = /^\/stories\/?$/.test(window.location.pathname)
+// The /blog/ prefix is excluded from the navigation fallback in older installations.
+const bedtime = /^\/(?:blog\/)?stories\/?$/.test(window.location.pathname)
 const PlayFloat = React.lazy(() => import('./pages/PlayFloat.jsx'))
+const PlayOrbit = React.lazy(() => import('./pages/PlayOrbit.jsx'))
+const guestOrbit = window.location.pathname.replace(/\/$/, '') === '/play/orbit'
 const guestFloat = window.location.pathname.replace(/\/$/, '') === '/play/float'
 const PlayShadow = React.lazy(() => import('./pages/PlayShadow.jsx'))
 const guestShadow = window.location.pathname.replace(/\/$/, '') === '/play/shadow'
@@ -45,7 +54,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       <LearningCompanionContext.Provider value="bumi">
       <ErrorBoundary>
         <React.Suspense fallback={<p className="p-8 text-center" role="status">Getting Bloom ready...</p>}>
-        {bedtime ? <BloomStories /> : guestStory ? <React.Suspense fallback={<p className="p-8 text-center">Opening Bumi’s little theatre...</p>}><PlayStory /></React.Suspense> : guestPhonicsCheck ? <React.Suspense fallback={<p className="p-8 text-center">Getting the sounds ready...</p>}><CheckPhonics /></React.Suspense> : guestShadow ? <React.Suspense fallback={<p className="p-8 text-center">Getting the light theatre ready...</p>}><PlayShadow /></React.Suspense> : guestFloat ? <React.Suspense fallback={<p className="p-8 text-center">Getting the water lab ready...</p>}><PlayFloat /></React.Suspense> : guestMix ? <React.Suspense fallback={<p className="p-8 text-center">Getting the mixing lab ready...</p>}><PlayMix /></React.Suspense> : guestMaths ?<React.Suspense fallback={<p className="p-8 text-center">Getting the number dots ready...</p>}><PlayMaths /></React.Suspense> : guestPlay ? <React.Suspense fallback={<p className="p-8 text-center">Getting your picnic ready...</p>}><PlayPicnic /></React.Suspense> : <App />}
+        {modulePicker ? <BloomHome /> : bedtime ? <BloomStories /> : guestOrbit ? <PlayOrbit /> : guestStory ? <React.Suspense fallback={<p className="p-8 text-center">Opening Bumi’s little theatre...</p>}><PlayStory /></React.Suspense> : guestPhonicsCheck ? <React.Suspense fallback={<p className="p-8 text-center">Getting the sounds ready...</p>}><CheckPhonics /></React.Suspense> : guestShadow ? <React.Suspense fallback={<p className="p-8 text-center">Getting the light theatre ready...</p>}><PlayShadow /></React.Suspense> : guestFloat ? <React.Suspense fallback={<p className="p-8 text-center">Getting the water lab ready...</p>}><PlayFloat /></React.Suspense> : guestMix ? <React.Suspense fallback={<p className="p-8 text-center">Getting the mixing lab ready...</p>}><PlayMix /></React.Suspense> : guestMaths ?<React.Suspense fallback={<p className="p-8 text-center">Getting the number dots ready...</p>}><PlayMaths /></React.Suspense> : guestPlay ? <React.Suspense fallback={<p className="p-8 text-center">Getting your picnic ready...</p>}><PlayPicnic /></React.Suspense> : <App />}
         </React.Suspense>
       </ErrorBoundary>
       <VoiceStatusToast />

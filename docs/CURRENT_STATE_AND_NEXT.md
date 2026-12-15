@@ -1,5 +1,202 @@
 # Bloom Juniors: Current State and Next
 
+## Local Stories player and Discovery work — 2026-12-15
+
+Integrated directly into the existing feature/design-principles-20260911 checkout.
+Local only. Keep existing uncommitted work and production release af28117 separate.
+See docs/qa/2026-12-15-bedtime.md for the December 14/15 inventory and dependencies.
+No new child profile data, remote services or billing. The 36 recordings are unchanged.
+
+- /stories has Bedtime, Discovery, Favourites and Downloads in addition to existing shelves.
+  Open a story → Settings for favourites, offline storage, speed, timer and dialogue.
+  MP3 export remains separate. Workbox and storyDownloads.js share bloom-story-downloads-v1.
+  Test in a built preview with a registered worker. The Vite dev server alone cannot test cold offline.
+- /stories?shelf=Discovery links to /play/orbit (Kalpana), /play/float and /play/shadow.
+  The handoff is optional and outside the player. Existing accounts and progress are untouched.
+- Verification commands include npm test, scripts/verify-story-queue.mjs and
+  scripts/verify-bedtime-return.mjs with the /stories URL, plus
+  node scripts/verify-bedtime-tools.mjs http://127.0.0.1:25727 with optional engine name.
+  Production-mode build and all 812 Node tests passed. Chromium and Linux WebKit
+  both passed the two-story disconnected replay test, including seeking, timer
+  cancellation, art, offline range requests and deletion. See QA notes for Windows WebKit.
+  Physical iOS lock-screen audio, interruptions and sleep-timer suspension remain device QA.
+
+## Shared Bloom Juniors home - 2026-12-15
+
+Production Cloudflare Pages 0b9b368b from release/stories-live-20261214
+commit af28117. The homepage and PWA start now present two large illustrated
+links before checking any account. Bloom Stories opens /stories and Bloom
+Learning opens /learning with the existing guest or saved learning flow.
+Account, reminder and recovery links continue to App. For devices still
+running older workers, /blog/bloom/ opens the new picker and links to the
+legacy-safe story shelf. Keep root and /learning separate in routing tests.
+
+Run scripts/verify-bloom-home.mjs with the preview origin to test eight
+layout sizes, module navigation and a synthetic saved device. The public
+landing test now checks Learning. Build, 812 tests, both browser checks,
+guest startup, cache and category queue tests passed locally. No physical
+device or private account testing. Release worktree retains the production
+Learning design. The feature worktree still has its independent, unpublished
+PublicLanding.jsx draft. Do not publish it by accident.
+
+## Category autoplay and eight additional stories - 2026-12-15
+
+Production Cloudflare Pages 237cbe12, release/stories-live-20261214 commit
+3db6dd2. All shows 36 titles. New shows the latest eight with a link to All.
+Real lives 10, Fables 9, Bumi originals 7, Traditional tales 10. Playback
+follows the category even from All or New. It starts with the selected title,
+wraps once through the remaining titles and stops. Autoplay defaults on,
+remembers off in local storage and reuses the same audio element.
+Kalpana leads to Rakesh and then Bachendri. No automatic play on page load.
+
+Added four biographies, two animal fables, a Birbal tale and The Midnight
+Sock Theatre with 16 illustrations. Production scripts in tmp include
+set8-*.txt, batch8.mjs, mix8.py, art8.mjs and join8.cjs. The family framing
+and conversations are fictional. Biographical references include
+[Rakesh Sharma](https://www.upi.com/Archives/1984/04/07/Indias-first-man-in-space-said-Saturday-that-yoga/3312450162000/),
+[Bachendri Pal](https://www.indiatoday.in/magazine/sport/story/19840630-29-year-old-bachendri-pal-becomes-first-indian-woman-to-scale-mt-everest-803107-1984-06-29),
+[Salim Ali](https://www.bnhs.org/public/authorData/Stalwart%20issue%20%2817%29-Salim%20Ali.pdf)
+and [M. S. Subbulakshmi](https://musicacademymadras.in/catalogue/files/journals/Vol.40_1969.pdf).
+
+Build, 808 tests, 36 audio checks, 72 player checks, cache and guest tests
+passed. Run scripts/verify-story-queue.mjs to test automatic transitions,
+manual next, saved off preference and final stop. Bookmark tests passed on
+rerun after timeout under concurrent testing. Physical iPad, locked screen
+and full listening reviews remain unverified.
+
+## Older Bumi voice in Bloom Stories - 2026-12-15
+
+Cloudflare production fbd879a5 from release/stories-live-20261214 commits
+9fcbcf7 and 2b68533. The 28 school-v5 recordings replace all 305 Bumi
+turns with a British school-age sound. Stories only. For future recordings
+use en-GB-LibbyNeural at rate -13 with the processing in tmp/older-mix.py
+and tmp/school-final.py. Additional local tools are tmp/older.mjs and
+tmp/older-voice. Keep the original Nani and narrator. Dialogue is unchanged.
+The previousRecording fields restore the same cue and relative position
+from the prior MP3. Preserve old assets for existing cached versions.
+
+Production build, 807 tests, 28 audio checks, 56 browser playback tests,
+bookmark migration, guest startup and cache tests passed. Listened to
+sample passages in Kalpana, Squirrel and Kalam. Physical device and full
+listening review remain outstanding.
+
+## Tonight's pick and Kalpana audio revision - 2026-12-15
+
+Production 1507e013, release/stories-live-20261214 commit 00d6b84.
+Supersedes 4209a643 with queued skips to prevent overlapping audio seeks.
+Live rapid skips before play, resume, restart and storage-blocked playback
+passed in phone Chromium and tablet WebKit. All 28
+stories support ten-second skips and a local bookmark per recording. The
+All shelf offers the most recent unfinished title or a daily choice. These
+positions are shared on the browser, independent of accounts and cloud sync.
+The app works without storage but cannot restore a bookmark then.
+
+Kalpana’s Window now runs 10:08. A tapping sound opens the story, Bumi
+speaks at 0:04 and Nani introduces Kalpana at 0:19. Added paper, air and
+launch sounds. Reviewed opening excerpts against the supplied Arya sample.
+No reference audio used in the release. Other mixes unchanged. Keep the
+prior MP3 accessible for old installs. Tested 806 unit checks, 56 browser
+playbacks, cache fallback and guest startup. Run scripts/verify-bedtime-return.mjs
+for skips, resume, restart and blocked storage. Physical device, full listening
+and repeat use with children remain unverified.
+
+## Seven-minute bedtime library - 2026-12-15
+
+Cloudflare Pages production 5df0c3a3 from local release/stories-live-20261214
+commit aad949f. All 28 stories now run 7:00 to 9:47 with a 7:16 average.
+Added original scenes, recorded dialogue, music and matching captions to
+27 stories. Kalpana remains 9:47. Keep older audio URLs for cached versions.
+The library test and scripts/verify-bedtime.mjs enforce a 420-second minimum.
+Production build, 806 tests, audio decoding, 56 Chromium phone and WebKit
+tablet checks, guest startup and cache tests passed. Live shelf labels,
+navigation and playback of squirrel, train and hare verified through the
+public site. Use https://bloomjuniors.com/blog/stories/ for older installs.
+Full listening review and physical iPad playback remain unverified.
+
+## Returning browser story fix - 2026-12-15
+
+Production 4ac2c8d2 from local release/stories-live-20261214 commit 0706d19.
+A returning browser showed the 1:37 Kalpana even on the New shelf. Old
+workers answer navigations with saved HTML before checking the network.
+Use https://bloomjuniors.com/blog/stories/?story=kalpana to bypass that
+older navigation rule. Collection links preserve the entry path. Once the
+new worker activates, /stories fetches current HTML and falls back to the
+precached shell offline. No forced reload or clearing local progress.
+The build, 806 tests, guest startup, collection navigation and production
+worker checks passed. Run node scripts/verify-story-cache.mjs after building
+to simulate an older worker and check the online and offline paths.
+
+## 28 Bloom Stories published - 2026-12-14
+
+Live at https://bloomjuniors.com/stories?shelf=New, Cloudflare Pages
+7d15f974 from release/stories-live-20261214 commit 800bd27 in the
+tmp/stories-live-1214 release worktree. Main working copy synced for
+story changes only. Keep unrelated landing drafts separate.
+
+Added 18 three-voice stories with original music baked into each MP3,
+36 illustrations and category navigation. The previous ten retain their
+scores. The shelf displays about 102 minutes across 28 titles. Move the
+isNew flag to the next batch when publishing again. Local production tools
+and scripts in tmp include books.txt, book-voices.mjs, mixbooks.py, art28.mjs,
+join28.cjs, audio28.cjs and shelf28.mjs. Background music was measured in
+speech gaps on every track. All files decoded, with no clipped sample peaks.
+Production build, 806 tests, guest startup guard, 56 player walkthroughs
+(Chromium 320x568 and WebKit 1024x768), category and back checks passed.
+Physical-device and full listening reviews remain outstanding.
+
+References for the new biographies include [Raman's Nobel lecture](https://iacs.res.in/waterways/admin/ckeditor/ckfinder/userfiles/files/noble-lecture_sir_cv_raman.pdf),
+[INSA on Janaki Ammal](https://insaindia.res.in/07062023_no.php?id=N57-0341)
+and [Milkha Singh's race record](https://www.olympedia.org/athletes/71424).
+
+## Ten narrated bedtime stories live - 2026-12-14
+
+Cloudflare Pages 5cbda5aa, production https://bloomjuniors.com/stories,
+release/stories-live-20261214 commit ec396cd in tmp/stories-live-1214.
+This supersedes eb0704c0. The main working copy also has the story edits.
+Keep the published landing separate from the rejected homepage drafts.
+
+All ten stories now use versioned -night.mp3 files and bedtime-library.json
+with explicit speakers, caption starts, dialogue turns for scene selection,
+and speech-only animation levels. The third voice is a synthetic narrator.
+Original music and effects are mixed into the files. No reference audio used
+in the mix. Approximate total 41m35s. Kalpana 9m47s, others 3m22s to 3m46s.
+Local generation helpers retained in tmp (narration.txt, narrate.mjs, score.py).
+Keep old recordings for cached clients. The new recordings are pre-rendered.
+
+Build, guest startup guard and 806 tests passed. scripts/verify-bedtime.mjs
+passed for all ten in Chromium 320x568 and WebKit 1024x768 with seeking,
+captions, speaker names, images and stable controls. All ten files decoded
+without clipped peaks. No complete listening review or physical iPad check.
+
+## Story navigation and longer Kalpana recording - 2026-12-14
+
+Cloudflare Pages eb0704c0 from local release/stories-live-20261214 cf8cff3
+in tmp/stories-live-1214 supersedes d21fa7cb and d54bade1. Use
+https://bloomjuniors.com/stories?story=kalpana. Earlier deployment links
+will always show shorter recordings. A returning browser showed the child
+dashboard at /stories, consistent with an old app shell. Close all Bloom tabs
+to allow waiting updates. Keep the no-interruption update policy.
+
+Public homepage, navigation, GuardianLogin and Little Stars greeting now
+link to the shelf. Preserve these when working on the separate landing draft.
+Kalpana's Window is 450.2s with 62 turns, 4 extra pictures and versioned
+kalpana-full.mp3. The other nine stories remain short. Build, 806 tests,
+preview playback through ending after seeks at 320x568 and 1024x768 passed.
+The local child fixture reached all ten titles. Still needs a full listening
+review and real-device testing. See NASA biography linked below.
+
+## Bloom Stories published - 2026-12-14
+
+Live at https://bloomjuniors.com/stories on Cloudflare Pages d54bade1.
+Release worktree tmp/stories-live-1214 at 8a7f98d used the published baseline
+7eece90 plus just the story code, assets and tests from 975470b. Preserve
+the existing homepage. Neither ec03a82 nor subsequent landing edits shipped.
+The shelf is a standalone link without a new homepage menu item.
+Production build, 806 tests, guest startup and live release checks passed.
+All ten live MP3s matched the release files byte for byte. Live Chromium
+1024x768 and WebKit 375x667 verified playback, pause, captions, images and steady controls
+across seeks for all ten stories. Physical tablet listening still pending.
+
 ## Bloom Stories library - 2026-12-14
 
 The standalone guest route /stories lists ten illustrated Bumi and Nani conversations.
@@ -16,6 +213,77 @@ Production build and 806 tests passed. Checked all ten for playback, seeking,
 captions, loaded images and stable button position in Chromium 1024x768 and
 WebKit 375x667. Still needs physical tablet and pronunciation review.
 No production deployment.
+
+## One Moonbeam talking scenes — 2026-12-14
+
+Local /stories now fills the player background with each illustration, using
+a blurred extension around the sharp artwork. Dialogue on/off toggles captions
+for all 16 turns. Visible speaking faces have subtle SVG mouth movement driven
+by 12 audio levels per second in moonbeam-levels.txt. This is approximate,
+not phoneme alignment. The flower scene shows both characters from behind.
+Retiming or replacing audio requires updating the cue times and levels.
+Read along and Save audio remain below the player. Chromium and WebKit checks
+at 320×568, 390×844, 844×390, 1024×768 and 1440×900 covered captions, seeking,
+pause, mouth visibility and steady controls. Opening phone crop adjusted and
+rechecked to retain the moon. No production deployment or physical iPad test.
+
+## One Moonbeam illustrations — 2026-12-14
+
+The local /stories player uses four original WebP illustrations based on
+Bloom's Bumi avatar. Playback time selects the window, walk, flower, window
+again and goodnight scenes. The fixed 3:2 frame keeps controls in place.
+Reduced motion skips fades. The earlier moonbeam.svg remains the fallback.
+The approved recording is unchanged. Local Chromium and WebKit checks at
+320×568 and 1024×768 passed image decoding, seeking both ways, stable button
+position, pause, ending and replay. No device test or deployment.
+
+## Bloom Stories voice selection and local player — 2026-12-14
+
+The founder chose the older, clearer Bumi voice after comparing two readings
+of One Moonbeam. Use this voice for Bloom Stories going forward. Keep Nani.
+The original comparison remains in tmp/bloom-listen. The exact approved mix
+is public/stories/one-moonbeam-v1.mp3, with 16 turns and a duration of 87.6 s.
+For future renders use AnaNeural (en-US) at -7% for Bumi, AvaMultilingualNeural
+(en-US) at -12% for Nani, both at -18% from turn 12 in this sample. After
+trimming silence apply this FFmpeg filter only to Bumi before assembly:
+`aresample=24000,asetrate=22200,aresample=24000,highpass=f=90,equalizer=f=3100:t=q:w=0.85:g=2.4,volume=1.2dB`.
+Master the assembled mono track with loudnorm=I=-19:TP=-2:LRA=8, 24 kHz, 96 kbps.
+
+Local /stories opens BloomStories.jsx directly without a learning menu or
+account. One Moonbeam is the first short pilot. No public deployment. Local
+Chromium and WebKit checks at 320x568 and 1024x768 passed play, pause, resume,
+seek near end, natural stop, replay and 16 transcript turns. Real iPad audio
+and locked-screen playback remain unverified. Keep the bedtime experience
+conversational and uninterrupted, with no quiz or required responses.
+
+## Landing visual revision after rejection - 2026-12-09
+
+User rejected the local storybook implementation ec03a82 as unappealing and
+not modern. That commit was pushed with explicit approval but never deployed.
+Do not treat either prior visual direction as approved final UI.
+
+New LOCAL revision in PublicLanding.jsx/public-landing.css: neutral off-white
+canvas, dark system-sans headings, violet primary action, lilac graphic scene
+with lime accents. Removed photographic fantasy landscape, cream palette,
+bubble headings and tilted speech bubble. Bumi is larger, retains his existing
+gestures/tap response, stands inside a reserved scene with CSS hills/path.
+Three existing ActivityArtwork drawings help identify story/water/picnic links;
+three more samples remain beneath. Navigation, parent callbacks, update notice,
+analytics and all six guest destinations retained. Analytics design is now
+bloom-curiosity-studio. No new dependencies/downloaded artwork or game changes.
+
+Fresh local development preview: http://127.0.0.1:5176/ . Production-build
+preview is on port 5188. Neither is public; production remains 878b28ea.
+Source changes remain local pending visual feedback. Do not deploy or push
+this replacement as if the user has accepted its visual execution.
+
+805 unit tests and production build pass. Chromium 1440x1000, 1024x768,
+768x1024, 844x390, 390x844, 320x568 and WebKit 1024x768/390x844 checks cover
+stable/unobstructed first-screen Play, no overflow/page errors, all six links,
+recognizable artwork, Bumi tap -> celebrate, real guest story entry, mobile
+menu/Escape/link dismissal and sign-in/family setup without account submission.
+Screenshots inspected at desktop/phone sizes and kept local in
+tmp/landing-redesign/. Real-device sound/touch and child appeal remain untested.
 
 ## Storybook landing implementation - 2026-12-09
 
@@ -2650,8 +2918,25 @@ the direction to this session.
   4/5/4/5; v4 fixes v3's crops, stale sticker, late brand and long end card,
   unreviewed. Lesson: a quiz dare needs a fact, not an opinion; paper plus
   text-to-speech caps share at 4; the lift is a real hand, toy and torch.
-- Film C waits for the bedtime story result (its true version shows the
-  bedtime mode if that becomes real).
+- Film C (built 2026-12-03 after the founder asked again for the viral video):
+  `marketing/viral/out/film-C-one-more-question-v4.mp4` (42 s, 9:16) and
+  `-v4-square.mp4`; source `marketing/viral/film-c/` (`src/main.ts`, versions
+  `main-v1..v4.ts`). Line-art bedtime: "8:47 pm, lights off at 8:15, bedtime
+  question no. 11"; the mum does not know, sticks the question on the wall; in
+  the morning she finds the matching question in the app (real languages
+  lesson, `capture/lang/`, `languages-words-v1`), the child guesses wrong, the
+  app's own story text answers, the mum learns it too; end "What was your
+  no. 11 tonight? Tag the parent who got it." Cards and captions use the app's
+  Fredoka One and Nunito (woff2 copied into `marketing/viral/assets/`). Three
+  cold reviewers: v1 6/6/4/5, v2 5/4/3/4, v3 3/7/4/5; v4 applies the cheap
+  fixes unreviewed. Open: the night is one framing for 19 s (needs three
+  framings and face states), the app text is small on a phone, night and day
+  line weights differ. All three code routes land at 5 overall; the next film
+  needs the founder's own hands or voice, or a priced paid route.
+- Reviewer product nits from film C: the prediction option "Some languages are
+  mistakes" makes parents pause for the wrong reason; "Foundation Adventure
+  1 of 5" reads as course jargon to a stranger; the harness pause button
+  renders as a serif "II".
 
 ## Viral short: three moving tests - 2026-12-02
 

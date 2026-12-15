@@ -232,11 +232,7 @@ export default function GuardianLogin({ guardianName, guardianEmail = '', authEr
       >
         {/* Header */}
         <div className="guardian-login-heading text-center mb-4">
-          <motion.div className="text-3xl mb-1 inline-block"
-            animate={{ rotate: [0, 10, -10, 0] }}
-            transition={{ duration: 3, repeat: Infinity, repeatDelay: 2 }}>
-            🛡️
-          </motion.div>
+          <a href="/" className="inline-flex min-h-[44px] items-center font-bold text-[#205647]">‹ &nbsp; Bloom Juniors</a>
           <h1 className="font-bubble text-3xl" style={{ color: TEXT }}>
             Welcome back!
           </h1>

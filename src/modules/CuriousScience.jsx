@@ -64,7 +64,7 @@ const QUESTIONS = [
   {
     cat: '🪐 Space', emoji: '🪐', color: '#34D399',
     q: 'Why do planets orbit the sun?',
-    a: 'The Sun is so massive that its gravity pulls everything towards it. But planets are moving sideways really fast at the same time. These two forces balance perfectly — the planet keeps falling towards the sun but always misses it. That is an orbit!',
+    a: 'The Sun is so massive that its gravity pulls everything towards it. But planets are moving sideways really fast at the same time. Gravity bends the path of each moving planet, so it keeps falling around the Sun. That is an orbit!',
   },
   // Animals
   {

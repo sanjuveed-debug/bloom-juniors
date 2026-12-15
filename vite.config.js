@@ -51,10 +51,28 @@ export default defineConfig(({ command, mode }) => {
       workbox: {
         importScripts: ['/push-handler.js'],
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api\//, /^\/blog\//],
+        navigateFallbackDenylist: [/^\/api\//, /^\/blog\//, /^\/stories\/?(?:\?|$)/],
         // The 3D Bumi viewer is fetched only when a child opens the preview, never precached.
         globIgnores: ['**/node_modules/**/*', '**/Bumi3DViewer-*.js'],
         runtimeCaching: [
+          {
+            urlPattern: ({sameOrigin, url}) => sameOrigin && /^\/stories\/.*\.(mp3|webp)$/.test(url.pathname),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'bloom-story-downloads-v1',
+              rangeRequests: true,
+              // Only the download button writes full responses, never streamed fragments.
+              cacheableResponse: { headers: { 'X-Bloom-Explicit-Download': 'yes' } }
+            }
+          },
+          // The app shell embeds a versioned catalogue. Prefer a fresh shell
+          // for Stories, even while other tabs keep a game update waiting.
+          {
+            urlPattern: ({ request, url, sameOrigin }) =>
+              sameOrigin && request.mode === 'navigate' && /^\/(?:blog\/)?stories\/?$/.test(url.pathname),
+            handler: 'NetworkOnly',
+            options: { precacheFallback: { fallbackURL: '/index.html' } }
+          },
           {
             urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\/.*/i,
             handler: 'CacheFirst',
